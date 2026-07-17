@@ -239,29 +239,22 @@
   }
   .plain-lang strong { color: var(--accent); }
 
-  /* fx-card-grid: one fixed layout at every width, deliberately not responsive —
-     a rectangle (exchange rate), exactly half the width of each square card, sits
-     between the two squares (real, nominal). If the viewport is too narrow to fit
-     all three, the row scrolls horizontally rather than reflowing or clipping. */
-  .fx-card-grid {
+  /* calc-cards: one simple rule at every width — equal-size square cards, as many
+     per row as fit, always centered as a group. No manual breakpoints, no shape
+     switching: 1 fits -> one centered column, 2 fit -> two, and so on. */
+  .calc-cards {
     display: grid;
-    grid-template-columns: 1fr 0.5fr 1fr;
-    grid-template-areas: "real fx nominal";
+    grid-template-columns: repeat(auto-fit, minmax(230px, 260px));
+    justify-content: center;
     gap: 14px;
     margin-top: 6px;
-    align-items: stretch;
-    overflow-x: auto;
-    padding-bottom: 2px;
   }
-  .fx-card-fx { grid-area: fx; min-width: 140px; }
-  .fx-card-nominal { grid-area: nominal; aspect-ratio: 1 / 1; min-width: 220px; }
-  .fx-card-real { grid-area: real; aspect-ratio: 1 / 1; min-width: 220px; }
-  .fx-card {
+  .calc-card {
+    aspect-ratio: 1 / 1;
     background: var(--page-plane); border: 1px solid var(--line); border-radius: 14px;
-    padding: 16px 16px 14px; display: flex; flex-direction: column; gap: 10px; height: 100%;
+    padding: 16px 16px 14px; display: flex; flex-direction: column; gap: 10px;
   }
-  .fx-card h3 { font-family: 'Assistant', 'Heebo', sans-serif; font-size: 13.5px; font-weight: 700; color: var(--ink-soft); margin: 0; text-align: center; }
-  .fx-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; flex: 1; }
+  .calc-card h3 { font-family: 'Assistant', 'Heebo', sans-serif; font-size: 13.5px; font-weight: 700; color: var(--ink-soft); margin: 0; text-align: center; }
   .fx-quad { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; gap: 10px; flex: 1; }
   .fx-cell {
     background: var(--surface); border: 1px solid var(--line); border-radius: 10px;
@@ -272,6 +265,14 @@
   .fx-cell-value { font-size: 18px; font-weight: 700; font-variant-numeric: tabular-nums; direction: ltr; unicode-bidi: isolate; color: var(--ink); }
   .fx-cell-value.good { color: var(--good); }
   .fx-cell-value.critical { color: var(--critical); }
+
+  .insight-box {
+    margin-top: 16px; background: var(--accent-soft); border: 1px solid var(--accent-soft-line);
+    border-radius: 12px; padding: 14px 16px; display: flex; gap: 10px; align-items: flex-start;
+  }
+  .insight-box .insight-icon { font-size: 19px; line-height: 1; margin-top: 1px; }
+  .insight-box .insight-body { font-size: 14px; color: var(--ink); line-height: 1.6; }
+  .insight-box .insight-label { display: block; font-size: 11px; font-weight: 700; color: var(--accent); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 4px; }
 
   table.data-table { width: 100%; border-collapse: collapse; font-size: 14px; }
   table.data-table th {
@@ -391,6 +392,7 @@
       </div>
       <div id="p2pRangeHint" class="info-box"></div>
       <div class="stat-grid" id="p2pResults" style="margin-top:18px;"></div>
+      <div id="p2pInsight"></div>
       <p class="source-line">מקורות: מדד המחירים לישראל וארה"ב, שער הדולר-שקל, ותשואת S&amp;P 500 — ראו קישורים בתחתית העמוד.</p>
     </section>
 
@@ -424,6 +426,7 @@
       <div id="dcaSummary"></div>
       <div class="stat-grid" id="dcaResults" style="margin-top:6px;"></div>
       <div class="chart-wrap" id="dcaChartWrap"></div>
+      <div id="dcaInsight"></div>
       <p class="source-line">מבוסס על נתוני S&amp;P 500 החודשיים המלאים (רוברט שילר, ייל) — ראו קישורים בתחתית העמוד. תשואה כוללת דיבידנדים מחדש-מושקעים.</p>
     </section>
 
@@ -464,7 +467,8 @@
       </div>
       <div id="fxRangeHint" class="info-box"></div>
       <div id="fxSummary"></div>
-      <div class="fx-card-grid" id="fxResults"></div>
+      <div class="calc-cards" id="fxResults"></div>
+      <div id="fxInsight"></div>
       <p class="source-line">מקורות: שער דולר-שקל, מדד המחירים בישראל ובארה"ב, ותשואת S&amp;P 500 (כולל דיבידנדים) — ראו קישורים בתחתית העמוד. הטווח מוגבל למרץ 2025 בשל זמינות מדד המחירים הישראלי.</p>
     </section>
 
@@ -570,6 +574,17 @@
     return '<div class="stat-tile ' + (cls||'') + '"><div class="stat-label">' + label + '</div>' +
       '<div class="stat-value num">' + value + '</div>' +
       (sub ? '<div class="stat-sub">' + sub + '</div>' : '') + '</div>';
+  }
+
+  // Each calculator's takeaway: a computed, data-driven read of that specific result
+  // (not a canned string) rendered as a distinct "insight" callout. It runs entirely
+  // from the same numbers already on screen — there is no live model call here (a
+  // static page can't safely call an API), so think of it as the analysis a person
+  // would write after reading the numbers, generated deterministically from them.
+  function insightBox(targetId, html){
+    document.getElementById(targetId).innerHTML =
+      '<div class="insight-box"><div class="insight-icon" aria-hidden="true">💡</div>' +
+      '<div class="insight-body"><span class="insight-label">תובנה</span>' + html + '</div></div>';
   }
 
   /* ==================================================================
@@ -736,6 +751,23 @@
       }
     }
     document.getElementById('p2pResults').innerHTML = out.join('');
+
+    var insightParts = [];
+    if (typeof chg === 'number' && typeof ichg === 'number' && typeof uchg === 'number') {
+      // strips out the pure inflation-differential effect (and, for spans crossing
+      // 1985, the currency-redenomination artifact baked into both series) to leave
+      // the real move in the shekel's value against the dollar.
+      var realShekelMove = (1 + chg/100) * (1 + uchg/100) / (1 + ichg/100) * 100 - 100;
+      insightParts.push('בנטרול פערי האינפלציה בין המדינות (ולא רק השינוי הנומינלי בשער), השקל ' +
+        (realShekelMove >= 0 ? 'נחלש' : 'התחזק') + ' ריאלית מול הדולר בכ-<strong class="num">' +
+        fmtPct1.format(Math.abs(realShekelMove)) + '%</strong> בתקופה שנבחרה.');
+    }
+    if (typeof nchg === 'number' && typeof rchg === 'number') {
+      insightParts.push('מתוך התשואה הנומינלית של S&amp;P 500 (<strong class="num">' + pctStr(nchg) +
+        '</strong>), האינפלציה האמריקאית השאירה תשואה ריאלית של <strong class="num">' + pctStr(rchg) + '</strong>.');
+    }
+    if (insightParts.length) { insightBox('p2pInsight', insightParts.join(' ')); }
+    else { document.getElementById('p2pInsight').innerHTML = ''; }
   }
   document.getElementById('p2pCalc').addEventListener('click', runP2P);
   runP2P();
@@ -785,6 +817,7 @@
       document.getElementById('dcaSummary').innerHTML = '<p class="info-box">אין מספיק היסטוריה לתקופה שנבחרה (' + years + ' שנים). נסו תקופה קצרה יותר.</p>';
       document.getElementById('dcaResults').innerHTML = '';
       document.getElementById('dcaChartWrap').innerHTML = '';
+      document.getElementById('dcaInsight').innerHTML = '';
       return;
     }
 
@@ -809,6 +842,15 @@
     document.getElementById('dcaResults').innerHTML = out.join('');
 
     renderDcaChart(ls, ds);
+
+    var worstGapPts = (ls.min - ds.min) * 100;
+    var avgGapPts = (ls.avg - ds.avg) * 100;
+    var riskLine = worstGapPts < 0
+      ? 'בתרחיש הגרוע ביותר שנבדק, המיצוע דווקא הפסיד לחד-פעמי בכ-<strong class="num">' + fmtPct1.format(Math.abs(worstGapPts)) + '</strong> נקודות אחוז — כלומר גם הוא לא חיסן לגמרי מפני תקופה גרועה.'
+      : 'בתרחיש הגרוע ביותר שנבדק, המיצוע צמצם את ההפסד לעומת חד-פעמי בכ-<strong class="num">' + fmtPct1.format(worstGapPts) + '</strong> נקודות אחוז — כלומר הוא סיפק הגנה מסוימת בדיוק כשהיא נדרשה הכי הרבה.';
+    insightBox('dcaInsight',
+      'בממוצע ההיסטורי, חד-פעמי הניב תשואה גבוהה ב-<strong class="num">' + fmtPct1.format(Math.abs(avgGapPts)) + '</strong> נקודות אחוז ' +
+      (avgGapPts >= 0 ? 'מהמיצוע' : '(כלומר בפועל נמוכה יותר מהמיצוע)') + '. ' + riskLine);
   }
 
   function renderDcaChart(ls, ds){
@@ -890,8 +932,8 @@
     return cnt ? sum / cnt : valNearest(DATA.fx, dateStr);
   }
 
-  function fxCard(title, gridClass, cellsHtml){
-    return '<div class="fx-card ' + gridClass.card + '"><h3>' + title + '</h3><div class="' + gridClass.inner + '">' + cellsHtml + '</div></div>';
+  function fxCard(title, cellsHtml){
+    return '<div class="calc-card"><h3>' + title + '</h3><div class="fx-quad">' + cellsHtml + '</div></div>';
   }
   function fxCell(label, value, cls){
     return '<div class="fx-cell"><div class="fx-cell-label">' + label + '</div><div class="fx-cell-value ' + (cls||'') + '">' + value + '</div></div>';
@@ -945,9 +987,14 @@
 
     document.getElementById('fxSummary').innerHTML =
       '<div class="plain-lang">הושקעו סה"כ <strong class="num">' + fmtILS.format(totalILS) + '</strong> (≈<span class="num">' + fmtUSD.format(totalUSD) + '</span>), ' +
-      'ששווים בסיום התקופה <strong class="num">' + fmtILS.format(finalILS) + '</strong> (≈<span class="num">' + fmtUSD.format(finalUSD) + '</span>). ' + rateNote + '.</div>';
+      'ששווים בסיום התקופה <strong class="num">' + fmtILS.format(finalILS) + '</strong> (≈<span class="num">' + fmtUSD.format(finalUSD) + '</span>). ' +
+      'שער הדולר-שקל: <strong class="num">' + fmtNum4.format(fxStartShown) + '</strong> ₪/$ בתחילת ההשקעה, מול <strong class="num">' + fmtNum4.format(fxEnd) + '</strong> ₪/$ בסיום (' + rateNote + ').</div>';
 
-    var fxCells = fxCell('שער בתחילת ההשקעה', fmtNum4.format(fxStartShown) + ' ₪/$') + fxCell('שער בסיום', fmtNum4.format(fxEnd) + ' ₪/$');
+    var amountCells =
+      fxCell('הושקע — דולר', fmtUSD.format(totalUSD)) +
+      fxCell('הושקע — ש"ח', fmtILS.format(totalILS)) +
+      fxCell('שווי סופי — דולר', fmtUSD.format(finalUSD)) +
+      fxCell('שווי סופי — ש"ח', fmtILS.format(finalILS));
     var nominalCells =
       fxCell('אחוז — דולר', pctStr(nominalProfitUSD/totalUSD*100), signClass(nominalProfitUSD)) +
       fxCell('אחוז — ש"ח', pctStr(nominalProfitILS/totalILS*100), signClass(nominalProfitILS)) +
@@ -959,10 +1006,22 @@
       fxCell('סכום — דולר', fmtUSD.format(realProfitUSD), signClass(realProfitUSD)) +
       fxCell('סכום — ש"ח', fmtILS.format(realProfitILS), signClass(realProfitILS));
 
+    // order matters: nominal must land right-of/above real at every column count the
+    // auto-fit grid can wrap to, so the two keep the same fixed relationship always.
     document.getElementById('fxResults').innerHTML =
-      fxCard('שער דולר-שקל', {card:'fx-card-fx', inner:'fx-pair'}, fxCells) +
-      fxCard('רווח נומינלי (לפני אינפלציה)', {card:'fx-card-nominal', inner:'fx-quad'}, nominalCells) +
-      fxCard('רווח ריאלי (בכוח קנייה)', {card:'fx-card-real', inner:'fx-quad'}, realCells);
+      fxCard('רווח נומינלי (לפני אינפלציה)', nominalCells) +
+      fxCard('רווח ריאלי (בכוח קנייה)', realCells) +
+      fxCard('סכום ההשקעה', amountCells);
+
+    var nomPctILS = nominalProfitILS/totalILS*100, realPctILS = realProfitILS/realPrincipalILS*100;
+    var nomPctUSD = nominalProfitUSD/totalUSD*100, realPctUSD = realProfitUSD/realPrincipalUSD*100;
+    var currencyEffect = realPctILS - realPctUSD;
+    insightBox('fxInsight',
+      'האינפלציה כרסמה <strong class="num">' + fmtPct1.format(nomPctUSD - realPctUSD) + '</strong> נקודות אחוז מהתשואה בדולר, ו-<strong class="num">' +
+      fmtPct1.format(nomPctILS - realPctILS) + '</strong> נקודות אחוז מהתשואה בשקל. ' +
+      'בנטרול אינפלציה, ההחזקה ב' + (currencyEffect >= 0 ? 'שקלים יצאה עדיפה' : 'דולרים יצאה עדיפה') + ' בכ-<strong class="num">' +
+      fmtPct1.format(Math.abs(currencyEffect)) + '</strong> נקודות אחוז — כלומר השקל ' + (currencyEffect >= 0 ? 'התחזק' : 'נחלש') +
+      ' ריאלית מול הדולר לאורך התקופה שנבחרה.');
   }
   document.getElementById('fxCalc').addEventListener('click', runFX);
   runFX();
