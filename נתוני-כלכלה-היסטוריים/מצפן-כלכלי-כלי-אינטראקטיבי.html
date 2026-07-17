@@ -905,13 +905,19 @@
   // is the start of the new-shekel era, not the earliest data point.
   var NEW_SHEKEL_START = '1986-01';
   var FX_FLOOR = maxDate([DATA.fx.start, DATA.ilCpi.start, DATA.usCpi.start, sp.start, NEW_SHEKEL_START]);
-  var FX_CEIL = minDate([seriesEnd(DATA.fx), seriesEnd(DATA.ilCpi), seriesEnd(DATA.usCpi), seriesEnd(sp)]);
+  // The ceiling is driven by FX/US-CPI/S&P (all current through last month) — Israeli CPI
+  // alone stops in March 2025 at the source, so it's deliberately left out of this bound
+  // rather than dragging every date picker back over a year. Dates past its real coverage
+  // fall back to its last known value (see valNearest), which the hint below calls out.
+  var FX_CEIL = minDate([seriesEnd(DATA.fx), seriesEnd(DATA.usCpi), seriesEnd(sp)]);
+  var IL_CPI_END = seriesEnd(DATA.ilCpi);
   var fxFrom = document.getElementById('fxFrom'), fxTo = document.getElementById('fxTo');
   fxFrom.min = FX_FLOOR; fxFrom.max = FX_CEIL; fxFrom.value = FX_FLOOR;
   fxTo.min = FX_FLOOR; fxTo.max = FX_CEIL; fxTo.value = FX_CEIL;
   document.getElementById('fxRangeHint').innerHTML =
     'הטווח הזמין לחישוב זה: <b class="num">' + FX_FLOOR + '</b> עד <b class="num">' + FX_CEIL + '</b>. ' +
-    'הטווח מתחיל בינואר 1986 — תחילת עידן השקל החדש — כדי שהסכום שתזינו ישקף מטבע שבאמת היה קיים באותו זמן (לפני כן היו לירה ושקל ישן, ביחסי המרה שונים לגמרי).';
+    'הטווח מתחיל בינואר 1986 — תחילת עידן השקל החדש — כדי שהסכום שתזינו ישקף מטבע שבאמת היה קיים באותו זמן (לפני כן היו לירה ושקל ישן, ביחסי המרה שונים לגמרי). ' +
+    'מדד המחירים הישראלי במקור הנגיש מתעדכן רק עד <b class="num">' + IL_CPI_END + '</b> — לתאריכים מאוחרים יותר, החישוב הריאלי בשקלים משתמש בערכו האחרון הידוע (בלי לשקף אינפלציה ישראלית נוספת מאז).';
 
   var fxModeState = 'lump';
   document.querySelectorAll('#fxMode button').forEach(function(btn){
@@ -992,6 +998,14 @@
     document.getElementById('fxSummary').innerHTML =
       '<div class="plain-lang">שער הדולר-שקל: <strong class="num">' + fmtNum4.format(fxStartShown) + '</strong> ₪/$ בתחילת ההשקעה, מול <strong class="num">' + fmtNum4.format(fxEnd) + '</strong> ₪/$ בסיום (' + rateNote + ').</div>';
 
+    // exact (that month's own rate) vs. averaged (the fxAvgMonths window) — the two
+    // columns the calculation itself sits between; the plain-lang summary above already
+    // states which one was actually used, this card is the transparency/reference view.
+    var fxRateCells =
+      fxCell('התחלה — מדויק', fmtNum4.format(avgFxRate(from, 1)) + ' ₪/$') +
+      fxCell('התחלה — ממוצע', fmtNum4.format(fxStartShown) + ' ₪/$') +
+      fxCell('סיום — מדויק', fmtNum4.format(avgFxRate(to, 1)) + ' ₪/$') +
+      fxCell('סיום — ממוצע', fmtNum4.format(fxEnd) + ' ₪/$');
     var amountCells =
       fxCell('הושקע — דולר', fmtUSD.format(totalUSD)) +
       fxCell('הושקע — ש"ח', fmtILS.format(totalILS)) +
@@ -1009,9 +1023,10 @@
       fxCell('סכום — ש"ח', fmtILS.format(realProfitILS), signClass(realProfitILS));
 
     // order matters: first in DOM = top when stacked, rightmost when in a row (RTL
-    // auto-placement) — investment amount leads, then nominal, then real, so nominal
-    // still lands right-of/above real at every column count the grid wraps to.
+    // auto-placement) — exchange rate leads, then investment amount, then nominal,
+    // then real, so nominal still lands right-of/above real at every column count.
     document.getElementById('fxResults').innerHTML =
+      fxCard('שער דולר-שקל', fxRateCells) +
       fxCard('סכום ההשקעה', amountCells) +
       fxCard('רווח נומינלי (לפני אינפלציה)', nominalCells) +
       fxCard('רווח ריאלי (בכוח קנייה)', realCells);
