@@ -239,27 +239,23 @@
   }
   .plain-lang strong { color: var(--accent); }
 
-  /* fx-card-grid: a portrait rectangle (exchange rate) flanked by two square cards on
-     wide screens; the same rectangle turns landscape and sits above the two squares
-     on narrow screens — same three cards, shape swaps with available width. */
+  /* fx-card-grid: one fixed layout at every width, deliberately not responsive —
+     a rectangle (exchange rate), exactly half the width of each square card, sits
+     between the two squares (real, nominal). If the viewport is too narrow to fit
+     all three, the row scrolls horizontally rather than reflowing or clipping. */
   .fx-card-grid {
     display: grid;
-    grid-template-columns: 1fr 1fr;
-    grid-template-areas: "fx fx" "real nominal";
+    grid-template-columns: 1fr 0.5fr 1fr;
+    grid-template-areas: "real fx nominal";
     gap: 14px;
     margin-top: 6px;
+    align-items: stretch;
+    overflow-x: auto;
+    padding-bottom: 2px;
   }
-  .fx-card-fx { grid-area: fx; aspect-ratio: 2.4 / 1; }
-  .fx-card-nominal { grid-area: nominal; aspect-ratio: 1 / 1; }
-  .fx-card-real { grid-area: real; aspect-ratio: 1 / 1; }
-  @media (min-width: 720px) {
-    .fx-card-grid {
-      grid-template-columns: 1fr 0.82fr 1fr;
-      grid-template-areas: "real fx nominal";
-      align-items: start;
-    }
-    .fx-card-fx { aspect-ratio: 3 / 4; }
-  }
+  .fx-card-fx { grid-area: fx; min-width: 140px; }
+  .fx-card-nominal { grid-area: nominal; aspect-ratio: 1 / 1; min-width: 220px; }
+  .fx-card-real { grid-area: real; aspect-ratio: 1 / 1; min-width: 220px; }
   .fx-card {
     background: var(--page-plane); border: 1px solid var(--line); border-radius: 14px;
     padding: 16px 16px 14px; display: flex; flex-direction: column; gap: 10px; height: 100%;
@@ -459,7 +455,7 @@
         </div>
         <div class="field">
           <label for="fxAvgMonths">טווח ממוצע לשער החליפין (בחודשים)</label>
-          <input type="number" id="fxAvgMonths" min="1" max="36" value="1" step="1">
+          <input type="number" id="fxAvgMonths" min="1" max="36" value="12" step="1">
           <span class="hint">1 = השער המדויק של אותו חודש. יותר מ-1 = ממוצע שער הקנייה/המכירה על פני כמה חודשים אחרונים, כדי לרכך תנודתיות רגעית</span>
         </div>
         <div class="field">
@@ -906,7 +902,7 @@
     var to = clampDate(fxTo.value, FX_FLOOR, FX_CEIL);
     if (from > to) { var t = from; from = to; to = t; }
     var amount = Math.max(1, parseFloat(document.getElementById('fxAmount').value) || 0);
-    var avgMonths = Math.max(1, Math.min(36, parseInt(document.getElementById('fxAvgMonths').value, 10) || 1));
+    var avgMonths = Math.max(1, Math.min(36, parseInt(document.getElementById('fxAvgMonths').value, 10) || 12));
 
     var fxEnd = avgFxRate(to, avgMonths);
     var spEnd = valNearest(sp, to, 'nominalTR');
