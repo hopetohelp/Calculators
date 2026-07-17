@@ -4,6 +4,9 @@
 <meta charset="utf-8">
 <title>מצפן כלכלי — נתוני שוק היסטוריים</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
 <style>
   :root {
     color-scheme: light;
@@ -156,6 +159,13 @@
     cursor: pointer; display: flex; align-items: center; gap: 6px;
   }
   .theme-toggle:hover { border-color: var(--accent); color: var(--accent); }
+  .feedback-btn {
+    position: absolute; inset-block-start: 20px; inset-inline-start: 20px;
+    background: var(--surface); border: 1px solid var(--line-strong);
+    border-radius: 999px; padding: 7px 14px; font-size: 13px; color: var(--ink-soft);
+    cursor: pointer; display: flex; align-items: center; gap: 6px; text-decoration: none;
+  }
+  .feedback-btn:hover { border-color: var(--accent); color: var(--accent); }
 
   nav.tabs {
     display: flex; gap: 6px; margin-bottom: -1px; overflow-x: auto;
@@ -196,19 +206,22 @@
   section.tabpanel h2 { font-size: 22px; margin-bottom: 6px; }
   .panel-intro { color: var(--ink-soft); font-size: 15px; max-width: 68ch; margin-bottom: 20px; }
 
+  /* CSS grid, not flex-wrap: every row snaps to the same column tracks, so fields always
+     line up cleanly no matter how many end up in the last row — flex-wrap let a radiogroup
+     field (wider) and a plain field (narrower) throw off the rest of that row's alignment. */
   .controls {
-    display: flex; flex-wrap: wrap; gap: 16px 20px; align-items: end; justify-content: center;
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); max-width: 900px;
+    gap: 16px 20px; align-items: end; justify-content: center; margin: 0 auto 22px;
     background: var(--page-plane); border: 1px solid var(--line);
-    border-radius: 12px; padding: 18px 20px; margin-bottom: 22px;
+    border-radius: 12px; padding: 18px 20px;
   }
   /* every field in every calculator's control box is the same fixed width — long hint
      text wraps inside it instead of stretching the input out to fit one line. */
-  .field { display: flex; flex-direction: column; gap: 6px; width: 190px; flex: 0 0 190px; }
+  .field { display: flex; flex-direction: column; gap: 6px; }
   .field label { font-size: 12.5px; color: var(--ink-soft); font-weight: 700; }
   .field .hint { font-size: 11.5px; color: var(--muted); }
   .field input, .field select { width: 100%; }
-  .field-grow { flex: 1 1 200px; width: auto; }
-  .field:has(.radiogroup) { width: 240px; flex: 0 0 240px; }
+  .field-grow { grid-column: span 2; }
   /* every radiogroup is a fixed width and its buttons split it exactly in half — so a
      pair like "כל ההיסטוריה" / "תאריך ספציפי" never renders as one wide button next to
      a narrow one just because the labels are different lengths. */
@@ -286,6 +299,9 @@
      column (right) and a shekel column (left) — each column stacks worst/average/best,
      with only the average bold and large. */
   .hedge-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 360px)); justify-content: center; gap: 14px; }
+  /* tab 3's cards are single-column (no dollar/shekel split), so they don't need the same
+     width as tab 4's two-column split cards — narrower keeps them from looking oversized. */
+  #dcaDistCards { grid-template-columns: repeat(auto-fit, minmax(180px, 220px)); }
   .hedge-card { background: var(--page-plane); border: 1px solid var(--line); border-radius: 14px; padding: 18px 20px 20px; }
   .hedge-card h3 { font-family: 'Assistant', 'Heebo', sans-serif; font-size: 14px; font-weight: 700; color: var(--ink-soft); margin: 0 0 14px; text-align: center; }
   .hedge-split { display: grid; grid-template-columns: 1fr 1fr; }
@@ -322,7 +338,9 @@
   .pager button:disabled { opacity: 0.4; cursor: not-allowed; }
 
   .source-line { margin-top: 24px; font-size: 12.5px; color: var(--muted); border-top: 1px solid var(--line); padding-top: 14px; }
-  .source-line a { color: var(--muted); text-decoration-color: var(--line-strong); }
+  .source-line a { color: var(--accent); text-decoration: underline; text-decoration-color: var(--accent-soft-line); }
+  footer.app-footer a { color: var(--muted); text-decoration: underline; text-decoration-color: var(--line-strong); }
+  footer.app-footer a:hover, .source-line a:hover { color: var(--accent); }
 
   .chart-wrap { margin-top: 18px; }
   .chart-wrap svg { width: 100%; height: auto; overflow: visible; }
@@ -353,9 +371,12 @@
     <button class="theme-toggle" id="themeToggle" type="button" aria-label="החלף מצב תצוגה בהיר/כהה">
       <span id="themeIcon" aria-hidden="true">🌓</span> <span id="themeLabel">מצב תצוגה</span>
     </button>
+    <a class="feedback-btn" id="feedbackBtn" href="#" aria-label="שליחת משוב על הכלי">
+      <span aria-hidden="true">✉️</span> <span>משוב</span>
+    </a>
     <span class="eyebrow">כלי חופשי · ללא עלות · הנתונים בעברית פשוטה</span>
     <h1>מצפן כלכלי — שקל, דולר ומדד S&amp;P 500 לאורך ההיסטוריה</h1>
-    <p class="lede">כלי לצפייה ולחישוב על סמך נתוני אינפלציה בישראל ובארה"ב, שער דולר-שקל, ותשואת מדד S&amp;P 500 — ישירות מהמקורות הרשמיים (ראו קישורים בתחתית העמוד). כל החישובים רצים במחשב שלכם, מיידית, בלי לשלוח נתונים לשום שרת.</p>
+    <p class="lede">כלי לצפייה ולחישוב על סמך נתוני אינפלציה בישראל ובארה"ב, שער דולר-שקל, ותשואת מדד S&amp;P 500 — ישירות מהמקורות הרשמיים (קישורים בתחתית כל טאב ובתחתית העמוד). כל החישובים רצים במחשב שלכם, מיידית, בלי לשלוח נתונים לשום שרת.</p>
   </header>
 
   <nav class="tabs" role="tablist" aria-label="בחירת כלי">
@@ -419,7 +440,7 @@
       <div id="p2pRangeHint" class="info-box"></div>
       <div class="stat-grid" id="p2pResults" style="margin-top:18px;"></div>
       <div id="p2pInsight"></div>
-      <p class="source-line">מקורות: מדד המחירים לישראל וארה"ב, שער הדולר-שקל, ותשואת S&amp;P 500 — ראו קישורים בתחתית העמוד.</p>
+      <p class="source-line">מקורות: מדד המחירים ל<a href="https://api.cbs.gov.il/index/data/price?id=120010" target="_blank" rel="noopener">ישראל</a> ול<a href="https://fred.stlouisfed.org/series/CPIAUCNS" target="_blank" rel="noopener">ארה"ב</a>, <a href="https://fred.stlouisfed.org/series/CCUSMA02ILM618N" target="_blank" rel="noopener">שער הדולר-שקל</a>, ותשואת <a href="https://shillerdata.com/" target="_blank" rel="noopener">S&amp;P 500</a>.</p>
     </section>
 
     <!-- TAB 3: LUMP SUM VS DCA -->
@@ -464,13 +485,12 @@
           <button class="btn-primary" id="dcaCalc" type="button">הרץ בדיקה</button>
         </div>
       </div>
-      <div id="dcaSummary"></div>
       <div class="hedge-cards" id="dcaDistCards" style="margin-top:6px;"></div>
       <div class="stat-grid" id="dcaResults" style="margin-top:12px;"></div>
       <div class="calc-cards" id="dcaPointResults" style="margin-top:6px;"></div>
       <div class="chart-wrap" id="dcaChartWrap"></div>
       <div id="dcaInsight"></div>
-      <p class="source-line">מבוסס על נתוני S&amp;P 500 החודשיים המלאים (רוברט שילר, ייל) — ראו קישורים בתחתית העמוד. תשואה כוללת דיבידנדים מחדש-מושקעים.</p>
+      <p class="source-line">מבוסס על נתוני <a href="https://shillerdata.com/" target="_blank" rel="noopener">S&amp;P 500</a> החודשיים המלאים (רוברט שילר, ייל). תשואה כוללת דיבידנדים מחדש-מושקעים.</p>
     </section>
 
     <!-- TAB 4: NIS vs REAL -->
@@ -523,13 +543,13 @@
       <div class="chart-wrap" id="fxHedgeChartWrap"></div>
       <div id="fxInsight"></div>
       <div id="fxRangeHint" class="info-box" style="margin-top:16px;"></div>
-      <p class="source-line">מקורות: שער דולר-שקל, מדד המחירים בישראל ובארה"ב, ותשואת S&amp;P 500 (כולל דיבידנדים) — ראו קישורים בתחתית העמוד.</p>
+      <p class="source-line">מקורות: <a href="https://fred.stlouisfed.org/series/CCUSMA02ILM618N" target="_blank" rel="noopener">שער דולר-שקל</a>, מדד המחירים ב<a href="https://api.cbs.gov.il/index/data/price?id=120010" target="_blank" rel="noopener">ישראל</a> וב<a href="https://fred.stlouisfed.org/series/CPIAUCNS" target="_blank" rel="noopener">ארה"ב</a>, ותשואת <a href="https://shillerdata.com/" target="_blank" rel="noopener">S&amp;P 500</a> (כולל דיבידנדים).</p>
     </section>
 
   </main>
 
   <footer class="app-footer">
-    <p>נבנה על נתונים מ־FRED (הבנק הפדרלי של סנט לואיס), רוברט שילר (אוניברסיטת ייל), הלמ"ס ובנק ישראל. לא ייעוץ השקעות.</p>
+    <p>נבנה על נתונים מ־<a href="https://fred.stlouisfed.org/" target="_blank" rel="noopener">FRED</a> (הבנק הפדרלי של סנט לואיס), <a href="https://shillerdata.com/" target="_blank" rel="noopener">רוברט שילר</a> (אוניברסיטת ייל), <a href="https://api.cbs.gov.il/index/data/price?id=120010" target="_blank" rel="noopener">הלמ"ס</a> ו<a href="https://www.boi.org.il/roles/markets/exchangerates/usdollar/" target="_blank" rel="noopener">בנק ישראל</a>. לא ייעוץ השקעות.</p>
   </footer>
 </div>
 
@@ -557,6 +577,13 @@
     paintThemeLabel();
   });
   paintThemeLabel();
+
+  /* ---------- feedback (mailto — no backend to send an in-app message to) ---------- */
+  (function(){
+    var subject = encodeURIComponent('משוב על מצפן כלכלי');
+    var body = encodeURIComponent('שלום,\n\nרציתי לשתף משוב על הכלי (מצפן כלכלי):\n\n');
+    document.getElementById('feedbackBtn').href = 'mailto:m0583230987@gmail.com?subject=' + subject + '&body=' + body;
+  })();
 
   /* ---------- date/month helpers ---------- */
   function ym(s){ return {y: parseInt(s.slice(0,4),10), m: parseInt(s.slice(5,7),10)}; }
@@ -919,11 +946,10 @@
     var lumpReturns = scan.lumpReturns, dcaReturns = scan.dcaReturns;
 
     if (!lumpReturns.length) {
-      document.getElementById('dcaSummary').innerHTML = '<p class="info-box">אין מספיק היסטוריה לתקופה שנבחרה (' + years + ' שנים). נסו תקופה קצרה יותר.</p>';
       document.getElementById('dcaResults').innerHTML = '';
       document.getElementById('dcaDistCards').innerHTML = '';
       document.getElementById('dcaChartWrap').innerHTML = '';
-      document.getElementById('dcaInsight').innerHTML = '';
+      document.getElementById('dcaInsight').innerHTML = '<p class="info-box">אין מספיק היסטוריה לתקופה שנבחרה (' + years + ' שנים). נסו תקופה קצרה יותר.</p>';
       return;
     }
 
@@ -931,10 +957,6 @@
     var losses = 0;
     for (var w = 0; w < lumpReturns.length; w++) { if (lumpReturns[w] < dcaReturns[w]) losses++; }
     var lossPct = losses / lumpReturns.length * 100;
-
-    document.getElementById('dcaSummary').innerHTML =
-      '<div class="plain-lang">נבדקו <strong class="num">' + fmtInt.format(lumpReturns.length) + '</strong> תקופות היסטוריות אפשריות של ' + years + ' שנים (' + (dcaBasisState==='real'?'תשואה ריאלית':'תשואה נומינלית') + '). ' +
-      'ב-<strong class="num">' + fmtInt.format(losses) + '</strong> מתוכן (<strong class="num">' + fmtPct1.format(lossPct) + '%</strong>) ההשקעה החד-פעמית הניבה תשואה נמוכה יותר מהמיצוע.</div>';
 
     document.getElementById('dcaResults').innerHTML =
       statTile('פעמים שחד-פעמי הפסיד למיצוע', fmtInt.format(losses) + ' / ' + fmtInt.format(lumpReturns.length), fmtPct1.format(lossPct) + '% מהתקופות', losses > lumpReturns.length/2 ? 'critical' : '');
@@ -952,12 +974,13 @@
       ? 'בתרחיש הגרוע ביותר שנבדק, המיצוע דווקא הפסיד לחד-פעמי בכ-<strong class="num">' + fmtPct1.format(Math.abs(worstGapPts)) + '</strong> נקודות אחוז — כלומר גם הוא לא חיסן לגמרי מפני תקופה גרועה.'
       : 'בתרחיש הגרוע ביותר שנבדק, המיצוע צמצם את ההפסד לעומת חד-פעמי בכ-<strong class="num">' + fmtPct1.format(worstGapPts) + '</strong> נקודות אחוז — כלומר הוא סיפק הגנה מסוימת בדיוק כשהיא נדרשה הכי הרבה.';
     insightBox('dcaInsight',
+      'נבדקו <strong class="num">' + fmtInt.format(lumpReturns.length) + '</strong> תקופות היסטוריות אפשריות של ' + years + ' שנים (' + (dcaBasisState==='real'?'תשואה ריאלית':'תשואה נומינלית') + '). ' +
+      'ב-<strong class="num">' + fmtInt.format(losses) + '</strong> מתוכן (<strong class="num">' + fmtPct1.format(lossPct) + '%</strong>) ההשקעה החד-פעמית הניבה תשואה נמוכה יותר מהמיצוע. ' +
       'בממוצע ההיסטורי, חד-פעמי הניב תשואה גבוהה ב-<strong class="num">' + fmtPct1.format(Math.abs(avgGapPts)) + '</strong> נקודות אחוז ' +
       (avgGapPts >= 0 ? 'מהמיצוע' : '(כלומר בפועל נמוכה יותר מהמיצוע)') + '. ' + riskLine);
   }
 
   function runDCAPoint(){
-    document.getElementById('dcaSummary').innerHTML = '';
     document.getElementById('dcaResults').innerHTML = '';
     document.getElementById('dcaDistCards').innerHTML = '';
     var from = clampDate(document.getElementById('dcaPointFrom').value, sp.start, seriesEnd(sp));
