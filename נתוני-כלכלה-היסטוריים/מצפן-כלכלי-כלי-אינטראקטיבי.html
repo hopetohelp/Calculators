@@ -461,14 +461,14 @@
           <input type="number" id="fxAmount" min="1" value="10000" step="100">
         </div>
         <div class="field">
-          <label for="fxAvgMonths">טווח ממוצע לשער החליפין (בחודשים)</label>
+          <label for="fxAvgMonths">ממוצע שער חליפין (בחודשים)</label>
           <input type="number" id="fxAvgMonths" min="1" max="36" value="12" step="1">
-          <span class="hint">1 = השער המדויק של אותו חודש. יותר מ-1 = ממוצע שער הקנייה/המכירה על פני כמה חודשים אחרונים, כדי לרכך תנודתיות רגעית</span>
         </div>
         <div class="field">
           <button class="btn-primary" id="fxCalc" type="button">חשב</button>
         </div>
       </div>
+      <div class="info-box">1 = השער המדויק של אותו חודש. יותר מ-1 = ממוצע שער הקנייה/המכירה על פני כמה חודשים אחרונים, כדי לרכך תנודתיות רגעית.</div>
       <div id="fxRangeHint" class="info-box"></div>
       <div id="fxSummary"></div>
       <div class="calc-cards" id="fxResults"></div>
@@ -1008,12 +1008,13 @@
       fxCell('סכום — דולר', fmtUSD.format(realProfitUSD), signClass(realProfitUSD)) +
       fxCell('סכום — ש"ח', fmtILS.format(realProfitILS), signClass(realProfitILS));
 
-    // order matters: nominal must land right-of/above real at every column count the
-    // auto-fit grid can wrap to, so the two keep the same fixed relationship always.
+    // order matters: first in DOM = top when stacked, rightmost when in a row (RTL
+    // auto-placement) — investment amount leads, then nominal, then real, so nominal
+    // still lands right-of/above real at every column count the grid wraps to.
     document.getElementById('fxResults').innerHTML =
+      fxCard('סכום ההשקעה', amountCells) +
       fxCard('רווח נומינלי (לפני אינפלציה)', nominalCells) +
-      fxCard('רווח ריאלי (בכוח קנייה)', realCells) +
-      fxCard('סכום ההשקעה', amountCells);
+      fxCard('רווח ריאלי (בכוח קנייה)', realCells);
 
     var nomPctILS = nominalProfitILS/totalILS*100, realPctILS = realProfitILS/realPrincipalILS*100;
     var nomPctUSD = nominalProfitUSD/totalUSD*100, realPctUSD = realProfitUSD/realPrincipalUSD*100;
