@@ -282,6 +282,23 @@
   .insight-box .insight-body { font-size: 14px; color: var(--ink); line-height: 1.6; }
   .insight-box .insight-label { display: block; font-size: 11px; font-weight: 700; color: var(--accent); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 4px; }
 
+  /* hedge-cards: two cards (nominal / real), each split by a center line into a dollar
+     column (right) and a shekel column (left) — each column stacks worst/average/best,
+     with only the average bold and large. */
+  .hedge-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 360px)); justify-content: center; gap: 14px; }
+  .hedge-card { background: var(--page-plane); border: 1px solid var(--line); border-radius: 14px; padding: 18px 20px 20px; }
+  .hedge-card h3 { font-family: 'Assistant', 'Heebo', sans-serif; font-size: 14px; font-weight: 700; color: var(--ink-soft); margin: 0 0 14px; text-align: center; }
+  .hedge-split { display: grid; grid-template-columns: 1fr 1fr; }
+  .hedge-col { display: flex; flex-direction: column; gap: 14px; align-items: center; text-align: center; padding: 0 12px; }
+  .hedge-col.divider { border-inline-start: 1px solid var(--line-strong); }
+  .hedge-currency { font-size: 12.5px; font-weight: 700; color: var(--accent); padding-bottom: 2px; border-bottom: 1px solid var(--line); width: 100%; }
+  .hedge-row { display: flex; flex-direction: column; gap: 3px; }
+  .hedge-label { font-size: 11px; color: var(--ink-soft); font-weight: 700; }
+  .hedge-value { font-size: 16px; font-weight: 600; color: var(--ink); font-variant-numeric: tabular-nums; direction: ltr; unicode-bidi: isolate; }
+  .hedge-value.avg-value { font-size: 27px; font-weight: 800; }
+  .hedge-value.avg-value.good { color: var(--good); }
+  .hedge-value.avg-value.critical { color: var(--critical); }
+
   table.data-table { width: 100%; border-collapse: collapse; font-size: 14px; }
   table.data-table th {
     position: sticky; top: 0; background: var(--page-plane); color: var(--ink-soft);
@@ -500,7 +517,7 @@
         </div>
       </div>
       <div class="calc-cards" id="fxResults"></div>
-      <div class="stat-grid" id="fxHedgeResults" style="margin-top:6px;"></div>
+      <div class="hedge-cards" id="fxHedgeResults" style="margin-top:6px;"></div>
       <div class="chart-wrap" id="fxHedgeChartWrap"></div>
       <div id="fxInsight"></div>
       <div id="fxRangeHint" class="info-box" style="margin-top:16px;"></div>
@@ -1229,12 +1246,23 @@
     }
 
     var sNomILS = stats(scan.nomILS), sNomUSD = stats(scan.nomUSD), sRealILS = stats(scan.realILS), sRealUSD = stats(scan.realUSD);
-    var out = [];
-    out.push(statTile('רווח נומינלי — שקל — ממוצע', pctStr(sNomILS.avg*100), 'תרחיש עליון ' + pctStr(sNomILS.max*100) + ' · תרחיש תחתון ' + pctStr(sNomILS.min*100), signClass(sNomILS.avg)));
-    out.push(statTile('רווח נומינלי — דולר — ממוצע', pctStr(sNomUSD.avg*100), 'תרחיש עליון ' + pctStr(sNomUSD.max*100) + ' · תרחיש תחתון ' + pctStr(sNomUSD.min*100), signClass(sNomUSD.avg)));
-    out.push(statTile('רווח ריאלי — שקל — ממוצע', pctStr(sRealILS.avg*100), 'תרחיש עליון ' + pctStr(sRealILS.max*100) + ' · תרחיש תחתון ' + pctStr(sRealILS.min*100), signClass(sRealILS.avg)));
-    out.push(statTile('רווח ריאלי — דולר — ממוצע', pctStr(sRealUSD.avg*100), 'תרחיש עליון ' + pctStr(sRealUSD.max*100) + ' · תרחיש תחתון ' + pctStr(sRealUSD.min*100), signClass(sRealUSD.avg)));
-    document.getElementById('fxHedgeResults').innerHTML = out.join('');
+
+    function hedgeCol(stat, currencyLabel, extraCls){
+      return '<div class="hedge-col' + (extraCls ? ' ' + extraCls : '') + '">' +
+        '<div class="hedge-currency">' + currencyLabel + '</div>' +
+        '<div class="hedge-row"><span class="hedge-label">תרחיש גרוע</span><span class="hedge-value">' + pctStr(stat.min*100) + '</span></div>' +
+        '<div class="hedge-row"><span class="hedge-label">ממוצע</span><span class="hedge-value avg-value ' + signClass(stat.avg) + '">' + pctStr(stat.avg*100) + '</span></div>' +
+        '<div class="hedge-row"><span class="hedge-label">תרחיש אופטימי</span><span class="hedge-value">' + pctStr(stat.max*100) + '</span></div>' +
+      '</div>';
+    }
+    function hedgeCard(title, usdStat, ilsStat){
+      // right column = dollar, left column = shekel; the divider sits on the shekel
+      // column's start edge (right side of it in RTL) — the line down the middle.
+      return '<div class="hedge-card"><h3>' + title + '</h3><div class="hedge-split">' + hedgeCol(usdStat, 'דולר') + hedgeCol(ilsStat, 'שקל', 'divider') + '</div></div>';
+    }
+    document.getElementById('fxHedgeResults').innerHTML =
+      hedgeCard('רווח נומינלי', sNomUSD, sNomILS) +
+      hedgeCard('רווח ריאלי', sRealUSD, sRealILS);
 
     renderComparisonChart('fxHedgeChartWrap', [
       {label:'נומינלי — שקל', stat: sNomILS, color:'var(--accent)'},
