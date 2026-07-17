@@ -289,6 +289,7 @@
   .hedge-card { background: var(--page-plane); border: 1px solid var(--line); border-radius: 14px; padding: 18px 20px 20px; }
   .hedge-card h3 { font-family: 'Assistant', 'Heebo', sans-serif; font-size: 14px; font-weight: 700; color: var(--ink-soft); margin: 0 0 14px; text-align: center; }
   .hedge-split { display: grid; grid-template-columns: 1fr 1fr; }
+  .hedge-split.single { grid-template-columns: 1fr; max-width: 200px; margin: 0 auto; }
   .hedge-col { display: flex; flex-direction: column; gap: 14px; align-items: center; text-align: center; padding: 0 12px; }
   .hedge-col.divider { border-inline-start: 1px solid var(--line-strong); }
   .hedge-currency { font-size: 12.5px; font-weight: 700; color: var(--accent); padding-bottom: 2px; border-bottom: 1px solid var(--line); width: 100%; }
@@ -464,7 +465,8 @@
         </div>
       </div>
       <div id="dcaSummary"></div>
-      <div class="stat-grid" id="dcaResults" style="margin-top:6px;"></div>
+      <div class="hedge-cards" id="dcaDistCards" style="margin-top:6px;"></div>
+      <div class="stat-grid" id="dcaResults" style="margin-top:12px;"></div>
       <div class="calc-cards" id="dcaPointResults" style="margin-top:6px;"></div>
       <div class="chart-wrap" id="dcaChartWrap"></div>
       <div id="dcaInsight"></div>
@@ -859,6 +861,25 @@
     for (var k = 0; k < arr.length; k++) { sum += arr[k]; if (arr[k]<min) min=arr[k]; if (arr[k]>max) max=arr[k]; }
     return { avg: sum/arr.length, min: min, max: max };
   }
+
+  // shared worst/average/best card, used by both tab 3 (single column per strategy) and
+  // tab 4's hedge mode (two columns — dollar/shekel — split by a center divider).
+  function hedgeCol(stat, currencyLabel, extraCls){
+    return '<div class="hedge-col' + (extraCls ? ' ' + extraCls : '') + '">' +
+      (currencyLabel ? '<div class="hedge-currency">' + currencyLabel + '</div>' : '') +
+      '<div class="hedge-row"><span class="hedge-label">תרחיש גרוע</span><span class="hedge-value">' + pctStr(stat.min*100) + '</span></div>' +
+      '<div class="hedge-row"><span class="hedge-label">ממוצע</span><span class="hedge-value avg-value ' + signClass(stat.avg) + '">' + pctStr(stat.avg*100) + '</span></div>' +
+      '<div class="hedge-row"><span class="hedge-label">תרחיש אופטימי</span><span class="hedge-value">' + pctStr(stat.max*100) + '</span></div>' +
+    '</div>';
+  }
+  function hedgeCard(title, usdStat, ilsStat){
+    // right column = dollar, left column = shekel; the divider sits on the shekel
+    // column's start edge (right side of it in RTL) — the line down the middle.
+    return '<div class="hedge-card"><h3>' + title + '</h3><div class="hedge-split">' + hedgeCol(usdStat, 'דולר') + hedgeCol(ilsStat, 'שקל', 'divider') + '</div></div>';
+  }
+  function hedgeCardSingle(title, stat){
+    return '<div class="hedge-card"><h3>' + title + '</h3><div class="hedge-split single">' + hedgeCol(stat) + '</div></div>';
+  }
   // rolling-window scan shared by both DCA modes: every possible periodMonths-long window
   // over `vals`, lump-sum return vs DCA return (spread over the first avgMonths of each
   // window) — O(n) after the O(n) prefix-sum pass, so it stays instant at any parameters.
@@ -900,6 +921,7 @@
     if (!lumpReturns.length) {
       document.getElementById('dcaSummary').innerHTML = '<p class="info-box">אין מספיק היסטוריה לתקופה שנבחרה (' + years + ' שנים). נסו תקופה קצרה יותר.</p>';
       document.getElementById('dcaResults').innerHTML = '';
+      document.getElementById('dcaDistCards').innerHTML = '';
       document.getElementById('dcaChartWrap').innerHTML = '';
       document.getElementById('dcaInsight').innerHTML = '';
       return;
@@ -914,11 +936,10 @@
       '<div class="plain-lang">נבדקו <strong class="num">' + fmtInt.format(lumpReturns.length) + '</strong> תקופות היסטוריות אפשריות של ' + years + ' שנים (' + (dcaBasisState==='real'?'תשואה ריאלית':'תשואה נומינלית') + '). ' +
       'ב-<strong class="num">' + fmtInt.format(losses) + '</strong> מתוכן (<strong class="num">' + fmtPct1.format(lossPct) + '%</strong>) ההשקעה החד-פעמית הניבה תשואה נמוכה יותר מהמיצוע.</div>';
 
-    var out = [];
-    out.push(statTile('חד-פעמי — ממוצע', pctStr(ls.avg*100), 'תרחיש עליון ' + pctStr(ls.max*100) + ' · תרחיש תחתון ' + pctStr(ls.min*100), signClass(ls.avg)));
-    out.push(statTile('מיצוע — ממוצע', pctStr(ds.avg*100), 'תרחיש עליון ' + pctStr(ds.max*100) + ' · תרחיש תחתון ' + pctStr(ds.min*100), signClass(ds.avg)));
-    out.push(statTile('פעמים שחד-פעמי הפסיד למיצוע', fmtInt.format(losses) + ' / ' + fmtInt.format(lumpReturns.length), fmtPct1.format(lossPct) + '% מהתקופות', losses > lumpReturns.length/2 ? 'critical' : ''));
-    document.getElementById('dcaResults').innerHTML = out.join('');
+    document.getElementById('dcaResults').innerHTML =
+      statTile('פעמים שחד-פעמי הפסיד למיצוע', fmtInt.format(losses) + ' / ' + fmtInt.format(lumpReturns.length), fmtPct1.format(lossPct) + '% מהתקופות', losses > lumpReturns.length/2 ? 'critical' : '');
+    document.getElementById('dcaDistCards').innerHTML =
+      hedgeCardSingle('חד-פעמי', ls) + hedgeCardSingle('מיצוע', ds);
 
     renderComparisonChart('dcaChartWrap', [
       {label:'חד-פעמי', stat: ls, color:'var(--accent)'},
@@ -938,6 +959,7 @@
   function runDCAPoint(){
     document.getElementById('dcaSummary').innerHTML = '';
     document.getElementById('dcaResults').innerHTML = '';
+    document.getElementById('dcaDistCards').innerHTML = '';
     var from = clampDate(document.getElementById('dcaPointFrom').value, sp.start, seriesEnd(sp));
     var to = clampDate(document.getElementById('dcaPointTo').value, sp.start, seriesEnd(sp));
     if (from > to) { var t = from; from = to; to = t; }
@@ -1247,19 +1269,6 @@
 
     var sNomILS = stats(scan.nomILS), sNomUSD = stats(scan.nomUSD), sRealILS = stats(scan.realILS), sRealUSD = stats(scan.realUSD);
 
-    function hedgeCol(stat, currencyLabel, extraCls){
-      return '<div class="hedge-col' + (extraCls ? ' ' + extraCls : '') + '">' +
-        '<div class="hedge-currency">' + currencyLabel + '</div>' +
-        '<div class="hedge-row"><span class="hedge-label">תרחיש גרוע</span><span class="hedge-value">' + pctStr(stat.min*100) + '</span></div>' +
-        '<div class="hedge-row"><span class="hedge-label">ממוצע</span><span class="hedge-value avg-value ' + signClass(stat.avg) + '">' + pctStr(stat.avg*100) + '</span></div>' +
-        '<div class="hedge-row"><span class="hedge-label">תרחיש אופטימי</span><span class="hedge-value">' + pctStr(stat.max*100) + '</span></div>' +
-      '</div>';
-    }
-    function hedgeCard(title, usdStat, ilsStat){
-      // right column = dollar, left column = shekel; the divider sits on the shekel
-      // column's start edge (right side of it in RTL) — the line down the middle.
-      return '<div class="hedge-card"><h3>' + title + '</h3><div class="hedge-split">' + hedgeCol(usdStat, 'דולר') + hedgeCol(ilsStat, 'שקל', 'divider') + '</div></div>';
-    }
     document.getElementById('fxHedgeResults').innerHTML =
       hedgeCard('רווח נומינלי', sNomUSD, sNomILS) +
       hedgeCard('רווח ריאלי', sRealUSD, sRealILS);
