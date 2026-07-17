@@ -239,6 +239,44 @@
   }
   .plain-lang strong { color: var(--accent); }
 
+  /* fx-card-grid: a portrait rectangle (exchange rate) flanked by two square cards on
+     wide screens; the same rectangle turns landscape and sits above the two squares
+     on narrow screens — same three cards, shape swaps with available width. */
+  .fx-card-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-template-areas: "fx fx" "real nominal";
+    gap: 14px;
+    margin-top: 6px;
+  }
+  .fx-card-fx { grid-area: fx; aspect-ratio: 2.4 / 1; }
+  .fx-card-nominal { grid-area: nominal; aspect-ratio: 1 / 1; }
+  .fx-card-real { grid-area: real; aspect-ratio: 1 / 1; }
+  @media (min-width: 720px) {
+    .fx-card-grid {
+      grid-template-columns: 1fr 0.82fr 1fr;
+      grid-template-areas: "real fx nominal";
+      align-items: start;
+    }
+    .fx-card-fx { aspect-ratio: 3 / 4; }
+  }
+  .fx-card {
+    background: var(--page-plane); border: 1px solid var(--line); border-radius: 14px;
+    padding: 16px 16px 14px; display: flex; flex-direction: column; gap: 10px; height: 100%;
+  }
+  .fx-card h3 { font-family: 'Assistant', 'Heebo', sans-serif; font-size: 13.5px; font-weight: 700; color: var(--ink-soft); margin: 0; text-align: center; }
+  .fx-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; flex: 1; }
+  .fx-quad { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; gap: 10px; flex: 1; }
+  .fx-cell {
+    background: var(--surface); border: 1px solid var(--line); border-radius: 10px;
+    padding: 10px 8px; text-align: center; display: flex; flex-direction: column;
+    justify-content: center; align-items: center; gap: 4px;
+  }
+  .fx-cell-label { font-size: 11px; color: var(--ink-soft); font-weight: 700; }
+  .fx-cell-value { font-size: 18px; font-weight: 700; font-variant-numeric: tabular-nums; direction: ltr; unicode-bidi: isolate; color: var(--ink); }
+  .fx-cell-value.good { color: var(--good); }
+  .fx-cell-value.critical { color: var(--critical); }
+
   table.data-table { width: 100%; border-collapse: collapse; font-size: 14px; }
   table.data-table th {
     position: sticky; top: 0; background: var(--page-plane); color: var(--ink-soft);
@@ -420,11 +458,17 @@
           <input type="number" id="fxAmount" min="1" value="10000" step="100">
         </div>
         <div class="field">
+          <label for="fxAvgMonths">טווח ממוצע לשער החליפין (בחודשים)</label>
+          <input type="number" id="fxAvgMonths" min="1" max="36" value="1" step="1">
+          <span class="hint">1 = השער המדויק של אותו חודש. יותר מ-1 = ממוצע שער הקנייה/המכירה על פני כמה חודשים אחרונים, כדי לרכך תנודתיות רגעית</span>
+        </div>
+        <div class="field">
           <button class="btn-primary" id="fxCalc" type="button">חשב</button>
         </div>
       </div>
       <div id="fxRangeHint" class="info-box"></div>
-      <div class="stat-grid" id="fxResults" style="margin-top:18px;"></div>
+      <div id="fxSummary"></div>
+      <div class="fx-card-grid" id="fxResults"></div>
       <p class="source-line">מקורות: שער דולר-שקל, מדד המחירים בישראל ובארה"ב, ותשואת S&amp;P 500 (כולל דיבידנדים) — ראו קישורים בתחתית העמוד. הטווח מוגבל למרץ 2025 בשל זמינות מדד המחירים הישראלי.</p>
     </section>
 
@@ -837,24 +881,45 @@
     });
   });
 
+  // average of the fx series over `months` consecutive months ending at dateStr (inclusive).
+  // months=1 reduces to the exact point-in-time rate. Used to model an average buy/sell
+  // rate instead of a single day's quote, which is what "ממוצע שער בקנייה ומכירה" asks for.
+  function avgFxRate(dateStr, months){
+    var arr = DATA.fx.vals;
+    var endOff = offsetFromStart(DATA.fx.start, dateStr);
+    endOff = Math.max(0, Math.min(arr.length - 1, endOff));
+    var startOff = Math.max(0, endOff - months + 1);
+    var sum = 0, cnt = 0;
+    for (var i = startOff; i <= endOff; i++) { if (arr[i] != null) { sum += arr[i]; cnt++; } }
+    return cnt ? sum / cnt : valNearest(DATA.fx, dateStr);
+  }
+
+  function fxCard(title, gridClass, cellsHtml){
+    return '<div class="fx-card ' + gridClass.card + '"><h3>' + title + '</h3><div class="' + gridClass.inner + '">' + cellsHtml + '</div></div>';
+  }
+  function fxCell(label, value, cls){
+    return '<div class="fx-cell"><div class="fx-cell-label">' + label + '</div><div class="fx-cell-value ' + (cls||'') + '">' + value + '</div></div>';
+  }
+
   function runFX(){
     var from = clampDate(fxFrom.value, FX_FLOOR, FX_CEIL);
     var to = clampDate(fxTo.value, FX_FLOOR, FX_CEIL);
     if (from > to) { var t = from; from = to; to = t; }
     var amount = Math.max(1, parseFloat(document.getElementById('fxAmount').value) || 0);
+    var avgMonths = Math.max(1, Math.min(36, parseInt(document.getElementById('fxAvgMonths').value, 10) || 1));
 
-    var fxEnd = valNearest(DATA.fx, to);
+    var fxEnd = avgFxRate(to, avgMonths);
     var spEnd = valNearest(sp, to, 'nominalTR');
     var ilCpiEnd = valNearest(DATA.ilCpi, to);
     var usCpiEnd = valNearest(DATA.usCpi, to);
 
     var totalILS = 0, totalUSD = 0, finalUSD = 0, finalILS = 0;
     var realPrincipalILS = 0, realPrincipalUSD = 0;
-    var fxStartShown, spStartShown;
+    var fxStartShown;
 
     if (fxModeState === 'lump') {
-      var fxS = valNearest(DATA.fx, from), spS = valNearest(sp, from, 'nominalTR'), ilS = valNearest(DATA.ilCpi, from), usS = valNearest(DATA.usCpi, from);
-      fxStartShown = fxS; spStartShown = spS;
+      var fxS = avgFxRate(from, avgMonths), spS = valNearest(sp, from, 'nominalTR'), ilS = valNearest(DATA.ilCpi, from), usS = valNearest(DATA.usCpi, from);
+      fxStartShown = fxS;
       var usdInvested = amount / fxS;
       totalILS = amount; totalUSD = usdInvested;
       finalUSD = usdInvested * (spEnd / spS);
@@ -863,38 +928,45 @@
       realPrincipalUSD = usdInvested * (usCpiEnd / usS);
     } else {
       var months = offsetFromStart(from, to) + 1;
-      var sumSpStart = 0, cnt = 0;
       for (var i = 0; i < months; i++) {
         var d = dateAtOffset(from, i);
-        var fxM = valNearest(DATA.fx, d), spM = valNearest(sp, d, 'nominalTR'), ilM = valNearest(DATA.ilCpi, d), usM = valNearest(DATA.usCpi, d);
+        var fxM = avgFxRate(d, avgMonths), spM = valNearest(sp, d, 'nominalTR'), ilM = valNearest(DATA.ilCpi, d), usM = valNearest(DATA.usCpi, d);
         var usdM = amount / fxM;
         totalILS += amount; totalUSD += usdM;
         finalUSD += usdM * (spEnd / spM);
         realPrincipalILS += amount * (ilCpiEnd / ilM);
         realPrincipalUSD += usdM * (usCpiEnd / usM);
-        sumSpStart += spM; cnt++;
       }
       finalILS = finalUSD * fxEnd;
-      fxStartShown = valNearest(DATA.fx, from);
-      spStartShown = sumSpStart / cnt;
+      fxStartShown = avgFxRate(from, avgMonths);
     }
 
     var nominalProfitILS = finalILS - totalILS;
     var nominalProfitUSD = finalUSD - totalUSD;
     var realProfitILS = finalILS - realPrincipalILS;
     var realProfitUSD = finalUSD - realPrincipalUSD;
+    var rateNote = avgMonths > 1 ? ('שער ממוצע על פני ' + avgMonths + ' חודשים אחרונים') : 'שער החודש המדויק';
 
-    var out = [];
-    out.push(statTile('שער דולר-שקל בתחילת ההשקעה', fmtNum4.format(fxStartShown) + ' ₪/$', 'ושער בסיום: ' + fmtNum4.format(fxEnd) + ' ₪/$'));
-    out.push(statTile('רמת מדד S&P בתחילת ההשקעה', fmtNum4.format(spStartShown), '(מדד תשואה כוללת, לא מחיר גולמי)'));
-    out.push(statTile('רמת מדד S&P נומינלי בסיום', fmtNum4.format(spEnd), ''));
-    out.push(statTile('סה"כ הושקע', fmtILS.format(totalILS), '≈ ' + fmtUSD.format(totalUSD) + ' לפי שערי ההמרה בזמן ההשקעה'));
-    out.push(statTile('שווי סופי', fmtILS.format(finalILS), '≈ ' + fmtUSD.format(finalUSD)));
-    out.push(statTile('רווח נומינלי — ש"ח', fmtILS.format(nominalProfitILS), pctStr(nominalProfitILS/totalILS*100), signClass(nominalProfitILS)));
-    out.push(statTile('רווח נומינלי — דולר', fmtUSD.format(nominalProfitUSD), pctStr(nominalProfitUSD/totalUSD*100), signClass(nominalProfitUSD)));
-    out.push(statTile('רווח ריאלי — ש"ח (בכוח קנייה)', fmtILS.format(realProfitILS), pctStr(realProfitILS/realPrincipalILS*100), signClass(realProfitILS)));
-    out.push(statTile('רווח ריאלי — דולר (בכוח קנייה)', fmtUSD.format(realProfitUSD), pctStr(realProfitUSD/realPrincipalUSD*100), signClass(realProfitUSD)));
-    document.getElementById('fxResults').innerHTML = out.join('');
+    document.getElementById('fxSummary').innerHTML =
+      '<div class="plain-lang">הושקעו סה"כ <strong class="num">' + fmtILS.format(totalILS) + '</strong> (≈<span class="num">' + fmtUSD.format(totalUSD) + '</span>), ' +
+      'ששווים בסיום התקופה <strong class="num">' + fmtILS.format(finalILS) + '</strong> (≈<span class="num">' + fmtUSD.format(finalUSD) + '</span>). ' + rateNote + '.</div>';
+
+    var fxCells = fxCell('שער בתחילת ההשקעה', fmtNum4.format(fxStartShown) + ' ₪/$') + fxCell('שער בסיום', fmtNum4.format(fxEnd) + ' ₪/$');
+    var nominalCells =
+      fxCell('אחוז — דולר', pctStr(nominalProfitUSD/totalUSD*100), signClass(nominalProfitUSD)) +
+      fxCell('אחוז — ש"ח', pctStr(nominalProfitILS/totalILS*100), signClass(nominalProfitILS)) +
+      fxCell('סכום — דולר', fmtUSD.format(nominalProfitUSD), signClass(nominalProfitUSD)) +
+      fxCell('סכום — ש"ח', fmtILS.format(nominalProfitILS), signClass(nominalProfitILS));
+    var realCells =
+      fxCell('אחוז — דולר', pctStr(realProfitUSD/realPrincipalUSD*100), signClass(realProfitUSD)) +
+      fxCell('אחוז — ש"ח', pctStr(realProfitILS/realPrincipalILS*100), signClass(realProfitILS)) +
+      fxCell('סכום — דולר', fmtUSD.format(realProfitUSD), signClass(realProfitUSD)) +
+      fxCell('סכום — ש"ח', fmtILS.format(realProfitILS), signClass(realProfitILS));
+
+    document.getElementById('fxResults').innerHTML =
+      fxCard('שער דולר-שקל', {card:'fx-card-fx', inner:'fx-pair'}, fxCells) +
+      fxCard('רווח נומינלי (לפני אינפלציה)', {card:'fx-card-nominal', inner:'fx-quad'}, nominalCells) +
+      fxCard('רווח ריאלי (בכוח קנייה)', {card:'fx-card-real', inner:'fx-quad'}, realCells);
   }
   document.getElementById('fxCalc').addEventListener('click', runFX);
   runFX();
