@@ -148,6 +148,8 @@
     gap: 12px; flex-wrap: wrap; margin-bottom: 14px;
   }
   .masthead-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  #exportBtn { font-family: inherit; }
+  .export-status { font-size: 12.5px; color: var(--good); font-weight: 600; }
   .eyebrow {
     display: inline-flex; align-items: center; gap: 8px;
     font-size: 12.5px; letter-spacing: 0.06em; color: var(--accent);
@@ -157,6 +159,11 @@
   }
   h1 { font-size: clamp(28px, 4.4vw, 40px); color: var(--ink); }
   .lede { color: var(--ink-soft); font-size: 16.5px; max-width: 62ch; margin-top: 12px; }
+  .legal-notice {
+    color: var(--ink-soft); font-size: 12.5px; max-width: 68ch; margin-top: 14px;
+    background: var(--page-plane); border: 1px dashed var(--line-strong); border-radius: 8px;
+    padding: 8px 12px;
+  }
   .theme-toggle {
     background: var(--surface); border: 1px solid var(--line-strong);
     border-radius: 999px; padding: 7px 14px; font-size: 13px; color: var(--ink-soft);
@@ -382,6 +389,10 @@
   .mult-source a { color: var(--accent); text-decoration: underline; text-decoration-color: var(--accent-soft-line); }
 
   footer.app-footer { text-align: center; color: var(--muted); font-size: 12.5px; margin-top: 26px; }
+  .legal-full {
+    max-width: 760px; margin: 14px auto 0; text-align: start; line-height: 1.7;
+    font-size: 11.5px; color: var(--muted); border-top: 1px solid var(--line); padding-top: 14px;
+  }
 
   @media (max-width: 620px) {
     .wrap { padding: 16px 12px 60px; }
@@ -402,16 +413,21 @@
     <div class="masthead-top">
       <span class="eyebrow">כלי חופשי · ללא עלות · הנתונים בעברית פשוטה</span>
       <div class="masthead-actions">
+        <button class="feedback-btn" id="exportBtn" type="button" aria-label="ייצוא הטאב הנוכחי כתמונה">
+          <span aria-hidden="true">📤</span> <span>ייצוא כתמונה</span>
+        </button>
         <a class="feedback-btn" id="feedbackBtn" href="#" aria-label="שליחת משוב על הכלי">
           <span aria-hidden="true">✉️</span> <span>משוב</span>
         </a>
         <button class="theme-toggle" id="themeToggle" type="button" aria-label="החלף מצב תצוגה בהיר/כהה">
           <span id="themeIcon" aria-hidden="true">🌓</span> <span id="themeLabel">מצב תצוגה</span>
         </button>
+        <span id="exportStatus" class="export-status" role="status" aria-live="polite"></span>
       </div>
     </div>
     <h1>מצפן כלכלי — שקל, דולר ומדד S&amp;P 500 לאורך ההיסטוריה</h1>
     <p class="lede">כלי לצפייה ולחישוב על סמך נתוני אינפלציה בישראל ובארה"ב, שער דולר-שקל, ותשואת מדד S&amp;P 500 — ישירות מהמקורות הרשמיים (קישורים בתחתית כל טאב ובתחתית העמוד). כל החישובים רצים במחשב שלכם, מיידית, בלי לשלוח נתונים לשום שרת.</p>
+    <p class="legal-notice">⚠️ <strong>הבהרה משפטית:</strong> הנתונים, החישובים והגרפים בכלי זה מוצגים למטרות מידע כללי בלבד, מבלי שניתנת כל התחייבות לדיוקם, שלמותם או עדכניותם, ואין בהם משום ייעוץ השקעות או המלצה לביצוע כל פעולה פיננסית. פירוט מלא בתחתית העמוד.</p>
   </header>
 
   <nav class="tabs" role="tablist" aria-label="בחירת כלי">
@@ -595,7 +611,13 @@
   </main>
 
   <footer class="app-footer">
-    <p>נבנה על נתונים מ־<a href="https://fred.stlouisfed.org/" target="_blank" rel="noopener">FRED</a> (הבנק הפדרלי של סנט לואיס), <a href="https://shillerdata.com/" target="_blank" rel="noopener">רוברט שילר</a> (אוניברסיטת ייל), <a href="https://api.cbs.gov.il/index/data/price?id=120010" target="_blank" rel="noopener">הלמ"ס</a> ו<a href="https://www.boi.org.il/roles/markets/exchangerates/usdollar/" target="_blank" rel="noopener">בנק ישראל</a>. לא ייעוץ השקעות.</p>
+    <p>נבנה על נתונים מ־<a href="https://fred.stlouisfed.org/" target="_blank" rel="noopener">FRED</a> (הבנק הפדרלי של סנט לואיס), <a href="https://shillerdata.com/" target="_blank" rel="noopener">רוברט שילר</a> (אוניברסיטת ייל), <a href="https://api.cbs.gov.il/index/data/price?id=120010" target="_blank" rel="noopener">הלמ"ס</a>, <a href="https://www.boi.org.il/roles/markets/exchangerates/usdollar/" target="_blank" rel="noopener">בנק ישראל</a> ו-<a href="https://www.multpl.com/" target="_blank" rel="noopener">multpl.com</a>.</p>
+    <p class="legal-full">
+      <strong>הבהרה משפטית מלאה:</strong>
+      המידע, הנתונים, החישובים, הגרפים והתוצאות המוצגים בכלי זה ("הכלי") נועדו למטרות מידע כללי, לימוד והדגמה בלבד, ואינם מהווים ייעוץ השקעות, ייעוץ פנסיוני, ייעוץ מס, ייעוץ משפטי או ייעוץ מקצועי מכל סוג שהוא, לרבות כהגדרתו בחוק הסדרת העיסוק בייעוץ השקעות, בשיווק השקעות ובניהול תיקי השקעות, התשנ"ה-1995. אין לראות בתוכן הכלי המלצה, חוות דעת, הצעה או שידול לביצוע כל עסקה או פעולה בנייר ערך, נכס פיננסי, מטבע או נכס כלשהו, ואין בו כדי להוות תחליף לייעוץ פרטני על ידי בעל רישיון מתאים, המתחשב בנתונים, בצרכים ובמטרות הייחודיים של כל אדם.
+      הנתונים ההיסטוריים המוצגים מבוססים על מקורות חיצוניים (בין היתר הלשכה המרכזית לסטטיסטיקה, FRED, רוברט שילר ו-multpl.com), המתעדכנים, משתנים או עשויים לכלול אי-דיוקים מעת לעת ושאינם בשליטת מפעילי הכלי. אין כל התחייבות או מצג, מפורשים או משתמעים, באשר לדיוק, שלמות, מהימנות, עדכניות או התאמת הנתונים למטרה כלשהי, ואין באחריות מפעילי הכלי לוודא את נכונותם. תוצאות עבר, לרבות תשואות, מדדים ומכפילים היסטוריים, אינן מהוות אינדיקציה או ערובה לביצועים או לתוצאות עתידיות.
+      השימוש בכלי ובכל מידע המתקבל ממנו הוא באחריותו הבלעדית והמלאה של המשתמש, ואין לראות בו בסיס יחיד או עיקרי לכל החלטה כלכלית, פיננסית או אחרת. מפעילי הכלי לא יישאו בכל אחריות לנזק, ישיר או עקיף, כספי או אחר, שייגרם למשתמש או לצד שלישי כתוצאה משימוש בכלי, הסתמכות על תוכנו, או אי-דיוק בנתונים המוצגים בו.
+    </p>
   </footer>
 </div>
 
@@ -1477,6 +1499,199 @@
       document.querySelectorAll('section.tabpanel').forEach(function(sec){ sec.removeAttribute('data-active'); });
       document.getElementById('tab-' + btn.dataset.tab).setAttribute('data-active','true');
     });
+  });
+
+  /* ==================================================================
+     EXPORT ACTIVE TAB AS IMAGE (styled "post", Hebrew, no external deps)
+     ================================================================== */
+  function activePanel(){ return document.querySelector('section.tabpanel[data-active="true"]'); }
+
+  function collectExportFacts(panel){
+    var facts = [];
+    function push(label, val){ if (label && val) facts.push([label.trim(), val.trim()]); }
+
+    panel.querySelectorAll('.stat-tile').forEach(function(t){
+      var l = t.querySelector('.stat-label'), v = t.querySelector('.stat-value');
+      push(l && l.textContent, v && v.textContent);
+    });
+    panel.querySelectorAll('.fx-cell').forEach(function(t){
+      var l = t.querySelector('.fx-cell-label'), v = t.querySelector('.fx-cell-value');
+      push(l && l.textContent, v && v.textContent);
+    });
+    panel.querySelectorAll('.hedge-col').forEach(function(col){
+      var currency = col.querySelector('.hedge-currency');
+      var prefix = currency ? currency.textContent.trim() + ' — ' : '';
+      col.querySelectorAll('.hedge-row').forEach(function(r){
+        var l = r.querySelector('.hedge-label'), v = r.querySelector('.hedge-value');
+        push(l && (prefix + l.textContent), v && v.textContent);
+      });
+    });
+    var openDrawer = panel.querySelector('details.mult-drawer[open]');
+    if (openDrawer) {
+      openDrawer.querySelectorAll('.mult-stat').forEach(function(t){
+        var l = t.querySelector('.mult-stat-label'), v = t.querySelector('.mult-stat-value');
+        push(l && l.textContent, v && v.textContent);
+      });
+    } else if (panel.id === 'tab-multiples') {
+      panel.querySelectorAll('details.mult-drawer').forEach(function(d){
+        var l = d.querySelector('.mult-drawer-title'), v = d.querySelector('.mult-drawer-current .num');
+        push(l && l.textContent, v && v.textContent);
+      });
+    }
+    if (panel.id === 'tab-raw') {
+      var sel = document.getElementById('rawDataset');
+      if (sel) push('מדד מוצג', sel.options[sel.selectedIndex] && sel.options[sel.selectedIndex].textContent);
+      var pager = document.getElementById('rawPagerInfo');
+      push('טווח מוצג', pager && pager.textContent);
+      var rows = panel.querySelectorAll('#rawTableBody tr');
+      for (var i = 0; i < Math.min(4, rows.length); i++) {
+        var cells = rows[i].querySelectorAll('td');
+        if (cells.length >= 2) push(cells[0].textContent, cells[1].textContent);
+      }
+    }
+    return facts.slice(0, 10);
+  }
+
+  function collectExportInsight(panel){
+    var ids = ['p2pInsight', 'dcaInsight', 'fxInsight'];
+    for (var i = 0; i < ids.length; i++) {
+      var el = panel.querySelector('#' + ids[i] + ' .insight-body');
+      if (el && el.textContent.trim()) return el.textContent.replace(/^\s*תובנה/, '').trim();
+    }
+    var openDesc = panel.querySelector('details.mult-drawer[open] .mult-drawer-desc');
+    if (openDesc) return openDesc.textContent.trim();
+    return '';
+  }
+
+  function wrapCanvasText(ctx, text, maxWidth){
+    var words = text.split(' '), lines = [], line = '';
+    for (var i = 0; i < words.length; i++) {
+      var test = line ? line + ' ' + words[i] : words[i];
+      if (ctx.measureText(test).width > maxWidth && line) { lines.push(line); line = words[i]; }
+      else { line = test; }
+    }
+    if (line) lines.push(line);
+    return lines;
+  }
+
+  function roundRect(ctx, x, y, w, h, r){
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  }
+
+  var EXPORT_FONT = 'Assistant, Heebo, Arial, sans-serif';
+
+  function buildExportCanvas(){
+    var panel = activePanel();
+    var tabTitle = (panel.querySelector('h2') && panel.querySelector('h2').textContent.trim()) || 'מצפן כלכלי';
+    var facts = collectExportFacts(panel);
+    var insight = collectExportInsight(panel);
+
+    var padX = 60;
+    var cols = 2, gap = 20, cardH = 90;
+    var rowsCount = Math.ceil(facts.length / cols) || 0;
+    var insightLines = 0;
+
+    var canvas = document.createElement('canvas');
+    var ctx = canvas.getContext('2d');
+    ctx.font = '400 20px ' + EXPORT_FONT;
+    var W = 1200;
+    if (insight) insightLines = Math.min(4, wrapCanvasText(ctx, insight, W - padX * 2).length);
+    var H = 230 + insightLines * 30 + (insightLines ? 24 : 0) + rowsCount * (cardH + gap) + 90;
+    canvas.width = W; canvas.height = H;
+    ctx.direction = 'rtl';
+
+    ctx.fillStyle = '#f7f4ec'; ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = '#1c5cab'; ctx.fillRect(0, 0, W, 10);
+
+    var y = 74;
+    ctx.textAlign = 'right';
+    ctx.fillStyle = '#1c5cab';
+    ctx.font = '700 24px ' + EXPORT_FONT;
+    ctx.fillText('🧭 מצפן כלכלי', W - padX, y);
+
+    y += 52;
+    ctx.fillStyle = '#1b1f24';
+    ctx.font = '700 38px "Frank Ruhl Libre", Georgia, serif';
+    ctx.fillText(tabTitle, W - padX, y);
+
+    y += 26;
+    ctx.strokeStyle = '#cfc9b8'; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(padX, y); ctx.lineTo(W - padX, y); ctx.stroke();
+    y += 40;
+
+    if (insight) {
+      ctx.font = '400 19px ' + EXPORT_FONT;
+      ctx.fillStyle = '#55524a';
+      var lines = wrapCanvasText(ctx, insight, W - padX * 2).slice(0, 4);
+      lines.forEach(function(l){ ctx.fillText(l, W - padX, y); y += 30; });
+      y += 14;
+    }
+
+    var cardW = (W - padX * 2 - gap) / cols;
+    facts.forEach(function(f, i){
+      var col = i % cols, row = Math.floor(i / cols);
+      var cx = W - padX - cardW - col * (cardW + gap);
+      var cy = y + row * (cardH + gap);
+      ctx.fillStyle = '#ffffff'; ctx.strokeStyle = '#e1ddd0'; ctx.lineWidth = 1;
+      roundRect(ctx, cx, cy, cardW, cardH, 12); ctx.fill(); ctx.stroke();
+
+      ctx.textAlign = 'right';
+      ctx.font = '400 14px ' + EXPORT_FONT;
+      ctx.fillStyle = '#898781';
+      ctx.fillText(f[0], cx + cardW - 16, cy + 30, cardW - 32);
+
+      ctx.font = '700 25px ' + EXPORT_FONT;
+      ctx.fillStyle = '#1c5cab';
+      ctx.fillText(f[1], cx + cardW - 16, cy + 66, cardW - 32);
+    });
+
+    var footY = H - 34;
+    ctx.textAlign = 'right';
+    ctx.font = '400 12.5px ' + EXPORT_FONT;
+    ctx.fillStyle = '#898781';
+    ctx.fillText('נוצר במצפן כלכלי · ' + new Date().toLocaleDateString('he-IL'), W - padX, footY);
+
+    ctx.textAlign = 'left';
+    ctx.font = 'italic 700 15px ' + EXPORT_FONT;
+    ctx.fillStyle = '#1c5cab';
+    ctx.fillText('שמח לעזור 🧭', padX, footY);
+
+    return canvas;
+  }
+
+  function showExportStatus(msg){
+    var el = document.getElementById('exportStatus');
+    el.textContent = msg;
+    setTimeout(function(){ if (el.textContent === msg) el.textContent = ''; }, 4000);
+  }
+
+  document.getElementById('exportBtn').addEventListener('click', function(){
+    var canvas = buildExportCanvas();
+    canvas.toBlob(function(blob){
+      if (!blob) { showExportStatus('שגיאה ביצירת התמונה'); return; }
+      var tabId = activePanel().id.replace('tab-', '');
+      var filename = 'מצפן-כלכלי-' + tabId + '.png';
+
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url; a.download = filename;
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      setTimeout(function(){ URL.revokeObjectURL(url); }, 4000);
+
+      if (navigator.clipboard && window.ClipboardItem) {
+        navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })])
+          .then(function(){ showExportStatus('✔ הועתק ללוח והורד'); })
+          .catch(function(){ showExportStatus('✔ התמונה הורדה'); });
+      } else {
+        showExportStatus('✔ התמונה הורדה');
+      }
+    }, 'image/png');
   });
 
 })();
