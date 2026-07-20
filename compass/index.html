@@ -143,24 +143,27 @@
     background: repeating-linear-gradient(90deg, var(--accent) 0 22px, transparent 22px 30px);
     opacity: 0.55;
   }
+  .masthead-top {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 12px; flex-wrap: wrap; margin-bottom: 14px;
+  }
+  .masthead-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
   .eyebrow {
     display: inline-flex; align-items: center; gap: 8px;
     font-size: 12.5px; letter-spacing: 0.06em; color: var(--accent);
     font-weight: 700; text-transform: uppercase;
     background: var(--accent-soft); border: 1px solid var(--accent-soft-line);
-    padding: 5px 12px; border-radius: 999px; margin-bottom: 14px;
+    padding: 5px 12px; border-radius: 999px;
   }
   h1 { font-size: clamp(28px, 4.4vw, 40px); color: var(--ink); }
   .lede { color: var(--ink-soft); font-size: 16.5px; max-width: 62ch; margin-top: 12px; }
   .theme-toggle {
-    position: absolute; inset-block-start: 20px; inset-inline-end: 20px;
     background: var(--surface); border: 1px solid var(--line-strong);
     border-radius: 999px; padding: 7px 14px; font-size: 13px; color: var(--ink-soft);
     cursor: pointer; display: flex; align-items: center; gap: 6px;
   }
   .theme-toggle:hover { border-color: var(--accent); color: var(--accent); }
   .feedback-btn {
-    position: absolute; inset-block-start: 20px; inset-inline-start: 20px;
     background: var(--surface); border: 1px solid var(--line-strong);
     border-radius: 999px; padding: 7px 14px; font-size: 13px; color: var(--ink-soft);
     cursor: pointer; display: flex; align-items: center; gap: 6px; text-decoration: none;
@@ -374,6 +377,7 @@
   .mult-stat-sub { font-size: 10.5px; color: var(--muted); direction: ltr; unicode-bidi: isolate; }
   .mult-chart-wrap { margin-top: 14px; }
   .mult-chart-wrap svg { width: 100%; height: auto; overflow: visible; }
+  .mult-chart-disclaimer { font-size: 11.5px; color: var(--muted); font-style: italic; margin-top: 8px; }
   .mult-source { font-size: 12px; color: var(--muted); margin-top: 10px; }
   .mult-source a { color: var(--accent); text-decoration: underline; text-decoration-color: var(--accent-soft-line); }
 
@@ -395,13 +399,17 @@
 <div class="wrap">
 
   <header class="masthead">
-    <button class="theme-toggle" id="themeToggle" type="button" aria-label="החלף מצב תצוגה בהיר/כהה">
-      <span id="themeIcon" aria-hidden="true">🌓</span> <span id="themeLabel">מצב תצוגה</span>
-    </button>
-    <a class="feedback-btn" id="feedbackBtn" href="#" aria-label="שליחת משוב על הכלי">
-      <span aria-hidden="true">✉️</span> <span>משוב</span>
-    </a>
-    <span class="eyebrow">כלי חופשי · ללא עלות · הנתונים בעברית פשוטה</span>
+    <div class="masthead-top">
+      <span class="eyebrow">כלי חופשי · ללא עלות · הנתונים בעברית פשוטה</span>
+      <div class="masthead-actions">
+        <a class="feedback-btn" id="feedbackBtn" href="#" aria-label="שליחת משוב על הכלי">
+          <span aria-hidden="true">✉️</span> <span>משוב</span>
+        </a>
+        <button class="theme-toggle" id="themeToggle" type="button" aria-label="החלף מצב תצוגה בהיר/כהה">
+          <span id="themeIcon" aria-hidden="true">🌓</span> <span id="themeLabel">מצב תצוגה</span>
+        </button>
+      </div>
+    </div>
     <h1>מצפן כלכלי — שקל, דולר ומדד S&amp;P 500 לאורך ההיסטוריה</h1>
     <p class="lede">כלי לצפייה ולחישוב על סמך נתוני אינפלציה בישראל ובארה"ב, שער דולר-שקל, ותשואת מדד S&amp;P 500 — ישירות מהמקורות הרשמיים (קישורים בתחתית כל טאב ובתחתית העמוד). כל החישובים רצים במחשב שלכם, מיידית, בלי לשלוח נתונים לשום שרת.</p>
   </header>
@@ -1438,6 +1446,7 @@
             '<div class="mult-stat"><div class="mult-stat-label">מקסימום</div><div class="mult-stat-value">' + multFmt(maxP.v, m.unit) + '</div><div class="mult-stat-sub">' + maxP.d + '</div></div>' +
           '</div>' +
           '<div class="mult-chart-wrap">' + multLineChart(pts) + '</div>' +
+          '<p class="mult-chart-disclaimer">הגרף נועד להמחשת המגמה הכללית בלבד ולא לקריאת ערכים מדויקים בנקודת זמן ספציפית — לנתון המדויק לכל תאריך ראו את הטבלה במקור.</p>' +
           '<p class="mult-source">היסטוריה מלאה מ-' + pts[0].d + ' עד ' + current.d + ' (' + fmtInt.format(pts.length) + ' נקודות). מקור: ' + m.source_name + ', דרך <a href="' + m.source_url + '" target="_blank" rel="noopener">multpl.com</a>.</p>' +
         '</div>' +
       '</details>'
@@ -1450,8 +1459,7 @@
     document.getElementById('multiplesDrawers').innerHTML = html;
 
     document.getElementById('multiplesUpdateNote').innerHTML =
-      '📌 <strong>הנתונים בטאב הזה הם תמונת מצב (Snapshot)</strong> שנשלפה מ-multpl.com נכון לחודש ' + MULTIPLES_SNAPSHOT_DATE + ', ולא מתעדכנת אוטומטית — לכלי אין שרת משלו, ואתר המקור לא פותח גישה (CORS) שמאפשרת לדפדפן למשוך ממנו נתונים ישירות, כך שגם כפתור "רענון" בתוך הדף לא יכול לעבוד. ' +
-      'הדרך המעשית לעדכן: לפתוח שיחת Claude Code על הריפו הזה ולבקש "עדכן את נתוני טאב המכפילים" — זה מריץ מחדש את תהליך השליפה מ-multpl.com ובונה מחדש את הקובץ, בעלות טוקנים מינימלית.';
+      '📌 <strong>הנתונים בטאב הזה הם תמונת מצב (Snapshot)</strong> שנשלפה מ-multpl.com נכון לחודש ' + MULTIPLES_SNAPSHOT_DATE + ', ואינם מתעדכנים אוטומטית.';
 
     document.getElementById('multiplesSourceLine').innerHTML =
       'מקורות: ' + order.map(function(k){
