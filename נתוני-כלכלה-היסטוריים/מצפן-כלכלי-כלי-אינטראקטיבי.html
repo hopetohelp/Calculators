@@ -874,6 +874,7 @@
       document.getElementById('dcaPeriodField').style.display = dcaScopeState === 'all' ? '' : 'none';
       document.getElementById('dcaPointFromField').style.display = dcaScopeState === 'point' ? '' : 'none';
       document.getElementById('dcaPointToField').style.display = dcaScopeState === 'point' ? '' : 'none';
+      runDCA();
     });
   });
   document.getElementById('dcaPointFrom').min = sp.start;
@@ -1115,6 +1116,7 @@
       document.getElementById('fxModeField').style.display = isHedge ? 'none' : '';
       document.getElementById('fxAmountField').style.display = isHedge ? 'none' : '';
       document.getElementById('fxHedgeYearsField').style.display = isHedge ? '' : 'none';
+      runFXDispatch();
     });
   });
   document.getElementById('fxHedgeYears').max = Math.max(1, Math.floor(offsetFromStart(NEW_SHEKEL_START, minDate([seriesEnd(DATA.fx), seriesEnd(DATA.ilCpi), seriesEnd(DATA.usCpi), seriesEnd(sp)])) / 12));
