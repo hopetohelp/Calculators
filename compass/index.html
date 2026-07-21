@@ -1827,6 +1827,40 @@
     return '';
   }
 
+  // Surfaces exactly which period/averaging settings produced this result — so the
+  // exported image is self-contained and doesn't need the on-screen controls to be
+  // understood later (e.g. after sharing it). Reads live input values, not the insight
+  // text, so it stays correct even where the insight paragraph doesn't restate them.
+  function collectExportPeriodInfo(panel){
+    var parts = [];
+    function val(id){ var el = document.getElementById(id); return el && el.value ? el.value : null; }
+    if (panel.id === 'tab-p2p') {
+      var pf = val('p2pFrom'), pt = val('p2pTo');
+      if (pf && pt) parts.push('מתאריך ' + pf + ' עד ' + pt);
+    } else if (panel.id === 'tab-dca') {
+      if (dcaScopeState === 'point') {
+        var df = val('dcaPointFrom'), dt = val('dcaPointTo');
+        if (df && dt) parts.push('מתאריך ' + df + ' עד ' + dt);
+      } else {
+        var dp = val('dcaPeriod');
+        if (dp) parts.push('תקופה: ' + dp + ' שנים');
+      }
+      var dam = val('dcaAvgMonths');
+      if (dam) parts.push('מיצוע: ' + dam + ' חודשים');
+    } else if (panel.id === 'tab-fx') {
+      if (fxScopeState === 'hedge') {
+        var fy = val('fxHedgeYears');
+        if (fy) parts.push('תקופה: ' + fy + ' שנים');
+      } else {
+        var ff = val('fxFrom'), ft = val('fxTo');
+        if (ff && ft) parts.push('מתאריך ' + ff + ' עד ' + ft);
+      }
+      var fam = val('fxAvgMonths');
+      if (fam) parts.push('ממוצע שער חליפין: ' + fam + ' חודשים');
+    }
+    return parts.join(' · ');
+  }
+
   function wrapCanvasText(ctx, text, maxWidth){
     var words = text.split(' '), lines = [], line = '';
     for (var i = 0; i < words.length; i++) {
@@ -1980,6 +2014,7 @@
     var tabTitle = (panel.querySelector('h2') && panel.querySelector('h2').textContent.trim()) || 'מצפן כלכלי';
     var cards = collectExportCards(panel);
     var insight = collectExportInsight(panel);
+    var periodInfo = collectExportPeriodInfo(panel);
 
     var padX = 60, gap = 20;
     var canvas = document.createElement('canvas');
@@ -1988,7 +2023,7 @@
     var W = 1200;
 
     ctx.font = '400 19px ' + EXPORT_FONT;
-    var insightLines = insight ? wrapCanvasText(ctx, insight, W - padX * 2).slice(0, 4) : [];
+    var insightLines = insight ? wrapCanvasText(ctx, insight, W - padX * 2) : [];
 
     var cardsPerRow = cards.length <= 1 ? 1 : 2;
     var cardW = cardsPerRow === 1 ? (W - padX * 2) : (W - padX * 2 - gap) / 2;
@@ -2004,7 +2039,7 @@
     }
     var cardsTotalH = rowHeights.reduce(function(a, b){ return a + b; }, 0) + Math.max(0, rowsCount - 1) * gap;
 
-    var H = 74 + 52 + 26 + 40 + (insightLines.length ? insightLines.length * 30 + 14 : 0) + cardsTotalH + 90;
+    var H = 74 + 52 + (periodInfo ? 28 : 0) + 26 + 40 + (insightLines.length ? insightLines.length * 30 + 14 : 0) + cardsTotalH + 90;
     canvas.width = W; canvas.height = H;
 
     ctx.fillStyle = '#f7f4ec'; ctx.fillRect(0, 0, W, H);
@@ -2017,6 +2052,12 @@
     y += 52;
     ctx.fillStyle = EC.ink; ctx.font = '700 38px "Frank Ruhl Libre", Georgia, serif';
     ctx.fillText(tabTitle, W - padX, y);
+
+    if (periodInfo) {
+      y += 28;
+      ctx.fillStyle = EC.inkSoft; ctx.font = '600 15px ' + EXPORT_FONT;
+      ctx.fillText(periodInfo, W - padX, y);
+    }
 
     y += 26;
     ctx.strokeStyle = EC.lineStrong; ctx.lineWidth = 1;
