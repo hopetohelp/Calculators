@@ -1185,11 +1185,38 @@
     var riskLine = worstGapPts < 0
       ? 'בתרחיש הגרוע ביותר שנבדק, המיצוע דווקא הפסיד לחד-פעמי בכ-<strong class="num">' + fmtPct1.format(Math.abs(worstGapPts)) + '</strong> נקודות אחוז — כלומר גם הוא לא חיסן לגמרי מפני תקופה גרועה.'
       : 'בתרחיש הגרוע ביותר שנבדק, המיצוע צמצם את ההפסד לעומת חד-פעמי בכ-<strong class="num">' + fmtPct1.format(worstGapPts) + '</strong> נקודות אחוז — כלומר הוא סיפק הגנה מסוימת בדיוק כשהיא נדרשה הכי הרבה.';
+
+    // Cross-check against the OTHER basis (real vs nominal) at the same period length,
+    // and against a short (5y) reference at the same basis — only surfaced when the
+    // numbers actually show the real/long-term gap is meaningfully smaller, per the
+    // finance intuition that inflation and entry-timing noise matter proportionally
+    // less the longer the horizon. Never asserted without checking the specific run.
+    var basisLine = '';
+    var otherIdx = dcaBasisState === 'real' ? sp.nominalTR : sp.realTR;
+    var otherScan = scanDcaWindows(otherIdx, periodMonths, avgMonths);
+    if (otherScan.lumpReturns.length) {
+      var otherGapPts = (stats(otherScan.lumpReturns).avg - stats(otherScan.dcaReturns).avg) * 100;
+      var realGapDca = dcaBasisState === 'real' ? avgGapPts : otherGapPts;
+      var nominalGapDca = dcaBasisState === 'nominal' ? avgGapPts : otherGapPts;
+      if (Math.abs(nominalGapDca) > 0.3 && (1 - Math.abs(realGapDca) / Math.abs(nominalGapDca)) > 0.2) {
+        basisLine += ' מעניין לשים לב: בהשוואה ריאלית (מנוכת אינפלציה) על פני ' + years + ' שנים ההבדל בין חד-פעמי למיצוע קטן יותר (כ-<strong class="num">' + fmtPct1.format(Math.abs(realGapDca)) + '</strong> נקודות אחוז) מאשר בהשוואה נומינלית (כ-<strong class="num">' + fmtPct1.format(Math.abs(nominalGapDca)) + '</strong> נקודות אחוז).';
+      }
+    }
+    if (years >= 15) {
+      var shortScanDca = scanDcaWindows(idx, 5 * 12, Math.min(avgMonths, 5 * 12));
+      if (shortScanDca.lumpReturns.length) {
+        var shortGapDca = Math.abs((stats(shortScanDca.lumpReturns).avg - stats(shortScanDca.dcaReturns).avg) * 100);
+        if (shortGapDca > Math.abs(avgGapPts) * 1.3) {
+          basisLine += ' על פני תקופות קצרות יותר של 5 שנים ההבדל הממוצע בין האסטרטגיות גדול יותר (כ-<strong class="num">' + fmtPct1.format(shortGapDca) + '</strong> נקודות אחוז) — ההבדל מתמתן ככל שאופק ההשקעה מתארך.';
+        }
+      }
+    }
+
     insightBox('dcaInsight',
       'נבדקו <strong class="num">' + fmtInt.format(lumpReturns.length) + '</strong> תקופות היסטוריות אפשריות של ' + years + ' שנים (' + (dcaBasisState==='real'?'תשואה ריאלית':'תשואה נומינלית') + '). ' +
       'ב-<strong class="num">' + fmtInt.format(losses) + '</strong> מתוכן (<strong class="num">' + fmtPct1.format(lossPct) + '%</strong>) ההשקעה החד-פעמית הניבה תשואה נמוכה יותר מהמיצוע. ' +
       'בממוצע ההיסטורי, חד-פעמי הניב תשואה גבוהה ב-<strong class="num">' + fmtPct1.format(Math.abs(avgGapPts)) + '</strong> נקודות אחוז ' +
-      (avgGapPts >= 0 ? 'מהמיצוע' : '(כלומר בפועל נמוכה יותר מהמיצוע)') + '. ' + riskLine);
+      (avgGapPts >= 0 ? 'מהמיצוע' : '(כלומר בפועל נמוכה יותר מהמיצוע)') + '. ' + riskLine + basisLine);
   }
 
   function runDCAPoint(){
@@ -1459,6 +1486,24 @@
       fmtPct1.format(Math.abs(currencyEffect)) + '</strong> נקודות אחוז — כלומר השקל ' + (currencyEffect >= 0 ? 'התחזק' : 'נחלש') +
       ' ריאלית מול הדולר לאורך התקופה שנבחרה.');
 
+    // Same real-vs-nominal / long-vs-short cross-check as the hedge scan below, only
+    // surfaced when this specific period's numbers actually support it.
+    var nominalGapPtsPoint = Math.abs(nomPctILS - nomPctUSD);
+    var realGapPtsPoint = Math.abs(currencyEffect);
+    if (nominalGapPtsPoint > 0.5 && (1 - realGapPtsPoint / nominalGapPtsPoint) > 0.2) {
+      insightParas.push('שימו לב: הפער הריאלי בין שקל לדולר בתקופה שנבחרה (<strong class="num">' + fmtPct1.format(realGapPtsPoint) + '</strong> נקודות אחוז) קטן משמעותית מהפער הנומינלי (<strong class="num">' + fmtPct1.format(nominalGapPtsPoint) + '</strong> נקודות אחוז) — חלק ניכר מהפער הנומינלי מוסבר בהפרשי אינפלציה בין המדינות, לא בהפרש כוח קנייה אמיתי.');
+    }
+    var periodYearsPoint = offsetFromStart(from, to) / 12;
+    if (periodYearsPoint >= 15) {
+      var shortScanPoint = scanFxHedge(5 * 12, avgMonths);
+      if (shortScanPoint.realILS.length) {
+        var shortRealGapPoint = Math.abs(stats(shortScanPoint.realILS).avg - stats(shortScanPoint.realUSD).avg) * 100;
+        if (shortRealGapPoint > realGapPtsPoint * 1.3) {
+          insightParas.push('לשם השוואה, בממוצע על פני תקופות של 5 שנים בלבד הפער הריאלי בין המטבעות גדול יותר (כ-<strong class="num">' + fmtPct1.format(shortRealGapPoint) + '</strong> נקודות אחוז) — טווח ההשקעה הארוך שבחרתם ממתן את ההבדל.');
+        }
+      }
+    }
+
     insightBox('fxInsight', insightParas.join(' '));
   }
 
@@ -1519,10 +1564,33 @@
     var rangeILS = (sNomILS.max - sNomILS.min) * 100, rangeUSD = (sNomUSD.max - sNomUSD.min) * 100;
     var widerCurrency = rangeILS > rangeUSD ? 'בשקלים' : 'בדולרים';
     var gapReal = (sRealILS.avg - sRealUSD.avg) * 100;
+
+    // Real-vs-nominal and long-vs-short cross-checks — only surfaced when this
+    // specific run's numbers actually show the real/long-term gap is meaningfully
+    // smaller (inflation is common to both currencies, so it inflates the nominal
+    // gap between them without reflecting a real purchasing-power difference; that
+    // effect should matter less the longer the horizon — but only claim it here if
+    // the computed numbers back it up for the period actually selected).
+    var basisLineHedge = '';
+    var nominalGapPtsHedge = Math.abs(sNomILS.avg - sNomUSD.avg) * 100;
+    var realGapPtsHedge = Math.abs(gapReal);
+    if (nominalGapPtsHedge > 0.5 && (1 - realGapPtsHedge / nominalGapPtsHedge) > 0.2) {
+      basisLineHedge += ' שימו לב: הפער הריאלי (מנוכה אינפלציה) בין שקל לדולר — כ-<strong class="num">' + fmtPct1.format(realGapPtsHedge) + '</strong> נקודות אחוז — קטן משמעותית מהפער הנומינלי (<strong class="num">' + fmtPct1.format(nominalGapPtsHedge) + '</strong> נקודות אחוז); חלק ניכר מהפער הנומינלי מוסבר בהפרשי אינפלציה בין ישראל לארה"ב, לא בהפרש כוח קנייה אמיתי.';
+    }
+    if (years >= 15) {
+      var shortScanHedge = scanFxHedge(5 * 12, avgMonths);
+      if (shortScanHedge.realILS.length) {
+        var shortRealGapHedge = Math.abs(stats(shortScanHedge.realILS).avg - stats(shortScanHedge.realUSD).avg) * 100;
+        if (shortRealGapHedge > realGapPtsHedge * 1.3) {
+          basisLineHedge += ' על פני טווחים קצרים יותר של 5 שנים הפער הריאלי הממוצע גדול יותר (כ-<strong class="num">' + fmtPct1.format(shortRealGapHedge) + '</strong> נקודות אחוז) — ההבדל בין המטבעות נוטה להתמתן ככל שאופק ההשקעה מתארך.';
+        }
+      }
+    }
+
     insightBox('fxInsight',
       'נבדקו <strong class="num">' + fmtInt.format(scan.nomILS.length) + '</strong> תקופות היסטוריות אפשריות של ' + years + ' שנים ללא גידור מטבע. ' +
       'טווח התוצאות ' + widerCurrency + ' רחב יותר (<strong class="num">' + fmtPct1.format(Math.max(rangeILS,rangeUSD)) + '</strong> נקודות אחוז בין התרחיש הטוב לגרוע, מול <strong class="num">' + fmtPct1.format(Math.min(rangeILS,rangeUSD)) + '</strong> במטבע השני) — כלומר החשיפה לשער החליפין ' + (rangeILS > rangeUSD ? 'מוסיפה' : 'לא מוסיפה משמעותית') + ' תנודתיות לתוצאה של המשקיע הישראלי. ' +
-      'בממוצע, התשואה הריאלית בשקלים הייתה ' + (gapReal >= 0 ? 'גבוהה' : 'נמוכה') + ' ב-<strong class="num">' + fmtPct1.format(Math.abs(gapReal)) + '</strong> נקודות אחוז מהתשואה הריאלית בדולרים.');
+      'בממוצע, התשואה הריאלית בשקלים הייתה ' + (gapReal >= 0 ? 'גבוהה' : 'נמוכה') + ' ב-<strong class="num">' + fmtPct1.format(Math.abs(gapReal)) + '</strong> נקודות אחוז מהתשואה הריאלית בדולרים.' + basisLineHedge);
   }
 
   function runFXDispatch(){
