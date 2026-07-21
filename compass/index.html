@@ -582,7 +582,7 @@
         </div>
         <div class="field" id="dcaPeriodField">
           <label for="dcaPeriod">אורך התקופה (בשנים)</label>
-          <input type="number" id="dcaPeriod" min="1" max="50" value="10" step="1">
+          <input type="number" id="dcaPeriod" min="1" max="50" value="20" step="1">
         </div>
         <div class="field" id="dcaPointFromField" style="display:none;">
           <label for="dcaPointFrom">מתאריך</label>
@@ -594,7 +594,7 @@
         </div>
         <div class="field">
           <label for="dcaAvgMonths">אורך המיצוע בתוך התקופה (בחודשים)</label>
-          <input type="number" id="dcaAvgMonths" min="1" max="600" value="24" step="1">
+          <input type="number" id="dcaAvgMonths" min="1" max="600" value="12" step="1">
           <span class="hint">כמה חודשים לפרוס את הכניסה להשקעה</span>
         </div>
         <div class="field">
@@ -641,7 +641,7 @@
         </div>
         <div class="field" id="fxHedgeYearsField" style="display:none;">
           <label for="fxHedgeYears">אורך תקופה לבדיקה (בשנים)</label>
-          <input type="number" id="fxHedgeYears" min="1" max="39" value="10" step="1">
+          <input type="number" id="fxHedgeYears" min="1" max="39" value="20" step="1">
         </div>
         <div class="field" id="fxModeField">
           <label>אופן ההשקעה</label>
@@ -1092,7 +1092,7 @@
   document.getElementById('dcaPointFrom').max = seriesEnd(sp);
   document.getElementById('dcaPointTo').min = sp.start;
   document.getElementById('dcaPointTo').max = seriesEnd(sp);
-  document.getElementById('dcaPointFrom').value = dateAtOffset(sp.start, sp.price.length - 1 - 120);
+  document.getElementById('dcaPointFrom').value = dateAtOffset(sp.start, sp.price.length - 1 - 240);
   document.getElementById('dcaPointTo').value = seriesEnd(sp);
 
   function stats(arr){
@@ -1649,50 +1649,103 @@
      ================================================================== */
   function activePanel(){ return document.querySelector('section.tabpanel[data-active="true"]'); }
 
-  function collectExportFacts(panel){
-    var facts = [];
-    function push(label, val){ if (label && val) facts.push([label.trim(), val.trim()]); }
-
-    panel.querySelectorAll('.stat-tile').forEach(function(t){
-      var l = t.querySelector('.stat-label'), v = t.querySelector('.stat-value');
-      push(l && l.textContent, v && v.textContent);
-    });
-    panel.querySelectorAll('.fx-cell').forEach(function(t){
-      var l = t.querySelector('.fx-cell-label'), v = t.querySelector('.fx-cell-value');
-      push(l && l.textContent, v && v.textContent);
-    });
-    panel.querySelectorAll('.hedge-col').forEach(function(col){
-      var currency = col.querySelector('.hedge-currency');
-      var prefix = currency ? currency.textContent.trim() + ' — ' : '';
+  // Card extraction mirrors the tool's own component types 1:1 instead of flattening
+  // everything into generic label/value tiles — a flat list lost the actual grouping
+  // (which currency column a scenario belongs to, which row is the highlighted
+  // average) that makes the real on-screen cards readable, so the export "matched
+  // the data" but still read as a jumble. Each extractor below reads exactly the DOM
+  // structure the matching draw*Card function expects, so the export is a faithful
+  // copy of what's actually on screen, not a reinterpretation of it.
+  function extractHedgeCard(cardEl){
+    var titleEl = cardEl.querySelector('h3');
+    var cols = [];
+    cardEl.querySelectorAll('.hedge-col').forEach(function(col){
+      var currencyEl = col.querySelector('.hedge-currency');
+      var rows = [];
       col.querySelectorAll('.hedge-row').forEach(function(r){
         var l = r.querySelector('.hedge-label'), v = r.querySelector('.hedge-value');
-        push(l && (prefix + l.textContent), v && v.textContent);
+        rows.push({
+          label: l ? l.textContent.trim() : '',
+          value: v ? v.textContent.trim() : '',
+          isAvg: !!(v && v.classList.contains('avg-value')),
+          good: !!(v && v.classList.contains('good')),
+          critical: !!(v && v.classList.contains('critical'))
+        });
+      });
+      cols.push({ currency: currencyEl ? currencyEl.textContent.trim() : '', rows: rows });
+    });
+    return { type: 'hedge', title: titleEl ? titleEl.textContent.trim() : '', cols: cols };
+  }
+
+  function extractCalcCard(cardEl){
+    var titleEl = cardEl.querySelector('h3');
+    var cells = [];
+    cardEl.querySelectorAll('.fx-cell').forEach(function(c){
+      var l = c.querySelector('.fx-cell-label'), v = c.querySelector('.fx-cell-value');
+      cells.push({
+        label: l ? l.textContent.trim() : '',
+        value: v ? v.textContent.trim() : '',
+        good: !!(v && v.classList.contains('good')),
+        critical: !!(v && v.classList.contains('critical'))
       });
     });
-    var openDrawer = panel.querySelector('details.mult-drawer[open]');
-    if (openDrawer) {
-      openDrawer.querySelectorAll('.mult-stat').forEach(function(t){
-        var l = t.querySelector('.mult-stat-label'), v = t.querySelector('.mult-stat-value');
-        push(l && l.textContent, v && v.textContent);
+    return { type: 'calc', title: titleEl ? titleEl.textContent.trim() : '', cells: cells };
+  }
+
+  function extractStatTiles(tileEls){
+    var tiles = [];
+    tileEls.forEach(function(t){
+      var l = t.querySelector('.stat-label') || t.querySelector('.mult-stat-label');
+      var v = t.querySelector('.stat-value') || t.querySelector('.mult-stat-value');
+      var sub = t.querySelector('.stat-sub') || t.querySelector('.mult-stat-sub');
+      tiles.push({
+        label: l ? l.textContent.trim() : '',
+        value: v ? v.textContent.trim() : '',
+        sub: sub ? sub.textContent.trim() : '',
+        good: t.classList.contains('good'),
+        critical: t.classList.contains('critical')
       });
-    } else if (panel.id === 'tab-multiples') {
+    });
+    return tiles.length ? [{ type: 'stat', tiles: tiles }] : [];
+  }
+
+  function collectExportCards(panel){
+    var hedgeCards = panel.querySelectorAll('.hedge-card');
+    if (hedgeCards.length) return Array.prototype.map.call(hedgeCards, extractHedgeCard);
+
+    var calcCards = panel.querySelectorAll('.calc-card');
+    if (calcCards.length) return Array.prototype.map.call(calcCards, extractCalcCard);
+
+    var openDrawer = panel.querySelector('details.mult-drawer[open]');
+    if (openDrawer) return extractStatTiles(Array.prototype.slice.call(openDrawer.querySelectorAll('.mult-stat')));
+
+    var statTiles = panel.querySelectorAll('.stat-tile');
+    if (statTiles.length) return extractStatTiles(Array.prototype.slice.call(statTiles));
+
+    if (panel.id === 'tab-multiples') {
+      var tiles = [];
       panel.querySelectorAll('details.mult-drawer').forEach(function(d){
         var l = d.querySelector('.mult-drawer-title'), v = d.querySelector('.mult-drawer-current .num');
-        push(l && l.textContent, v && v.textContent);
+        tiles.push({ label: l ? l.textContent.trim() : '', value: v ? v.textContent.trim() : '', sub: '' });
       });
+      return tiles.length ? [{ type: 'stat', tiles: tiles }] : [];
     }
+
     if (panel.id === 'tab-raw') {
+      var tiles2 = [];
       var sel = document.getElementById('rawDataset');
-      if (sel) push('מדד מוצג', sel.options[sel.selectedIndex] && sel.options[sel.selectedIndex].textContent);
+      if (sel) tiles2.push({ label: 'מדד מוצג', value: sel.options[sel.selectedIndex] ? sel.options[sel.selectedIndex].textContent.trim() : '', sub: '' });
       var pager = document.getElementById('rawPagerInfo');
-      push('טווח מוצג', pager && pager.textContent);
+      if (pager) tiles2.push({ label: 'טווח מוצג', value: pager.textContent.trim(), sub: '' });
       var rows = panel.querySelectorAll('#rawTableBody tr');
       for (var i = 0; i < Math.min(4, rows.length); i++) {
         var cells = rows[i].querySelectorAll('td');
-        if (cells.length >= 2) push(cells[0].textContent, cells[1].textContent);
+        if (cells.length >= 2) tiles2.push({ label: cells[0].textContent.trim(), value: cells[1].textContent.trim(), sub: '' });
       }
+      return tiles2.length ? [{ type: 'stat', tiles: tiles2 }] : [];
     }
-    return facts.slice(0, 10);
+
+    return [];
   }
 
   function collectExportInsight(panel){
@@ -1728,81 +1781,199 @@
   }
 
   var EXPORT_FONT = 'Assistant, Heebo, Arial, sans-serif';
+  var EC = { // matches the tool's own CSS custom properties (light theme) 1:1
+    accent: '#1c5cab', ink: '#1b1f24', inkSoft: '#55524a', muted: '#898781',
+    surface: '#ffffff', pagePlane: '#efece2', line: '#e1ddd0', lineStrong: '#cfc9b8',
+    good: '#0ca30c', critical: '#b5322f'
+  };
+
+  function statPerRow(cardW){ return Math.max(2, Math.min(5, Math.floor(cardW / 170))); }
+
+  function cardHeight(card, cardW){
+    if (card.type === 'hedge') {
+      var rows = (card.cols[0] && card.cols[0].rows.length) || 0;
+      var hasCurrency = !!(card.cols[0] && card.cols[0].currency);
+      return 46 + (hasCurrency ? 34 : 0) + rows * 54 + 20;
+    }
+    if (card.type === 'calc') {
+      var rows2 = Math.ceil(card.cells.length / 2);
+      return 46 + rows2 * 78 + 10;
+    }
+    if (card.type === 'stat') {
+      var perRow = statPerRow(cardW);
+      var rows3 = Math.ceil(card.tiles.length / perRow);
+      return rows3 * 76 + Math.max(0, rows3 - 1) * 12;
+    }
+    return 90;
+  }
+
+  // Faithful copy of .hedge-card: title, N currency columns split by a divider,
+  // each with worst/average/best rows — the average row bigger and colored, exactly
+  // like the real card (see hedgeCol()/hedgeCard() earlier in this file).
+  function drawHedgeCardCanvas(ctx, x, y, w, h, card){
+    ctx.fillStyle = EC.pagePlane; ctx.strokeStyle = EC.line; ctx.lineWidth = 1;
+    roundRect(ctx, x, y, w, h, 14); ctx.fill(); ctx.stroke();
+
+    var cx = x + w / 2;
+    ctx.textAlign = 'center'; ctx.font = '700 15px ' + EXPORT_FONT; ctx.fillStyle = EC.inkSoft;
+    var titleLines = wrapCanvasText(ctx, card.title, w - 24).slice(0, 2);
+    titleLines.forEach(function(l, i){ ctx.fillText(l, cx, y + 24 + i * 19, w - 24); });
+    var topY = y + 24 + titleLines.length * 19 + 12;
+
+    var n = card.cols.length;
+    var colW = (w - 24) / n;
+    card.cols.forEach(function(col, ci){
+      var colX = x + w - 12 - colW * (ci + 1);
+      var colCx = colX + colW / 2;
+      var ry = topY;
+      if (ci > 0) {
+        ctx.strokeStyle = EC.lineStrong;
+        ctx.beginPath(); ctx.moveTo(colX + colW, topY - 8); ctx.lineTo(colX + colW, y + h - 12); ctx.stroke();
+      }
+      if (col.currency) {
+        ctx.font = '700 12px ' + EXPORT_FONT; ctx.fillStyle = EC.accent; ctx.textAlign = 'center';
+        ctx.fillText(col.currency, colCx, ry, colW - 20);
+        ry += 12;
+        ctx.strokeStyle = EC.line;
+        ctx.beginPath(); ctx.moveTo(colX + 14, ry + 6); ctx.lineTo(colX + colW - 14, ry + 6); ctx.stroke();
+        ry += 22;
+      }
+      col.rows.forEach(function(row){
+        ctx.font = '700 10.5px ' + EXPORT_FONT; ctx.fillStyle = EC.inkSoft; ctx.textAlign = 'center';
+        ctx.fillText(row.label, colCx, ry, colW - 20);
+        ry += row.isAvg ? 28 : 18;
+        ctx.font = (row.isAvg ? '800 23px ' : '600 14px ') + EXPORT_FONT;
+        ctx.fillStyle = row.good ? EC.good : row.critical ? EC.critical : EC.ink;
+        ctx.fillText(row.value, colCx, ry, colW - 16);
+        ry += row.isAvg ? 20 : 16;
+      });
+    });
+  }
+
+  // Faithful copy of .calc-card: title over a 2-column grid of labeled cells
+  // (see fxCard()/fxCell() earlier in this file).
+  function drawCalcCardCanvas(ctx, x, y, w, h, card){
+    ctx.fillStyle = EC.pagePlane; ctx.strokeStyle = EC.line; ctx.lineWidth = 1;
+    roundRect(ctx, x, y, w, h, 14); ctx.fill(); ctx.stroke();
+
+    ctx.textAlign = 'center'; ctx.font = '700 14px ' + EXPORT_FONT; ctx.fillStyle = EC.inkSoft;
+    ctx.fillText(card.title, x + w / 2, y + 26, w - 24);
+
+    var top = y + 44;
+    var cols2 = 2;
+    var cellW = (w - 24) / cols2;
+    var rows2 = Math.ceil(card.cells.length / cols2);
+    var cellH = (h - 44 - 10) / rows2;
+    card.cells.forEach(function(cell, i){
+      var col = i % cols2, row = Math.floor(i / cols2);
+      var ccx = x + w - 12 - cellW * (col + 1) + cellW / 2;
+      var ccy = top + row * cellH + cellH / 2;
+      ctx.font = '700 10.5px ' + EXPORT_FONT; ctx.fillStyle = EC.inkSoft; ctx.textAlign = 'center';
+      ctx.fillText(cell.label, ccx, ccy - 6, cellW - 16);
+      ctx.font = '700 17px ' + EXPORT_FONT;
+      ctx.fillStyle = cell.good ? EC.good : cell.critical ? EC.critical : EC.ink;
+      ctx.fillText(cell.value, ccx, ccy + 17, cellW - 16);
+    });
+  }
+
+  // Faithful copy of .stat-tile / .mult-stat grids: a row of small labeled tiles.
+  function drawStatCardCanvas(ctx, x, y, w, h, card){
+    var perRow = statPerRow(w);
+    var gap = 12;
+    var tileW = (w - gap * (perRow - 1)) / perRow;
+    var tileH = 76;
+    card.tiles.forEach(function(t, i){
+      var col = i % perRow, row = Math.floor(i / perRow);
+      var tx = x + w - tileW - col * (tileW + gap);
+      var ty = y + row * (tileH + gap);
+      ctx.fillStyle = EC.surface; ctx.strokeStyle = EC.line; ctx.lineWidth = 1;
+      roundRect(ctx, tx, ty, tileW, tileH, 10); ctx.fill(); ctx.stroke();
+      ctx.textAlign = 'center';
+      ctx.font = '400 11.5px ' + EXPORT_FONT; ctx.fillStyle = EC.muted;
+      ctx.fillText(t.label, tx + tileW / 2, ty + 23, tileW - 16);
+      ctx.font = '700 19px ' + EXPORT_FONT;
+      ctx.fillStyle = t.good ? EC.good : t.critical ? EC.critical : EC.accent;
+      ctx.fillText(t.value, tx + tileW / 2, ty + (t.sub ? 46 : 52), tileW - 16);
+      if (t.sub) {
+        ctx.font = '400 10px ' + EXPORT_FONT; ctx.fillStyle = EC.muted;
+        ctx.fillText(t.sub, tx + tileW / 2, ty + 64, tileW - 16);
+      }
+    });
+  }
+
+  function drawCard(ctx, card, x, y, w, h){
+    if (card.type === 'hedge') drawHedgeCardCanvas(ctx, x, y, w, h, card);
+    else if (card.type === 'calc') drawCalcCardCanvas(ctx, x, y, w, h, card);
+    else if (card.type === 'stat') drawStatCardCanvas(ctx, x, y, w, h, card);
+  }
 
   function buildExportCanvas(){
     var panel = activePanel();
     var tabTitle = (panel.querySelector('h2') && panel.querySelector('h2').textContent.trim()) || 'מצפן כלכלי';
-    var facts = collectExportFacts(panel);
+    var cards = collectExportCards(panel);
     var insight = collectExportInsight(panel);
 
-    var padX = 60;
-    var cols = 2, gap = 20, cardH = 90;
-    var rowsCount = Math.ceil(facts.length / cols) || 0;
-    var insightLines = 0;
-
+    var padX = 60, gap = 20;
     var canvas = document.createElement('canvas');
     var ctx = canvas.getContext('2d');
-    ctx.font = '400 20px ' + EXPORT_FONT;
-    var W = 1200;
-    if (insight) insightLines = Math.min(4, wrapCanvasText(ctx, insight, W - padX * 2).length);
-    var H = 230 + insightLines * 30 + (insightLines ? 24 : 0) + rowsCount * (cardH + gap) + 90;
-    canvas.width = W; canvas.height = H;
     ctx.direction = 'rtl';
+    var W = 1200;
+
+    ctx.font = '400 19px ' + EXPORT_FONT;
+    var insightLines = insight ? wrapCanvasText(ctx, insight, W - padX * 2).slice(0, 4) : [];
+
+    var cardsPerRow = cards.length <= 1 ? 1 : 2;
+    var cardW = cardsPerRow === 1 ? (W - padX * 2) : (W - padX * 2 - gap) / 2;
+    var rowsCount = Math.ceil(cards.length / cardsPerRow);
+    var rowHeights = [];
+    for (var r = 0; r < rowsCount; r++) {
+      var maxH = 0;
+      for (var c = 0; c < cardsPerRow; c++) {
+        var idx = r * cardsPerRow + c;
+        if (idx < cards.length) maxH = Math.max(maxH, cardHeight(cards[idx], cardW));
+      }
+      rowHeights.push(maxH);
+    }
+    var cardsTotalH = rowHeights.reduce(function(a, b){ return a + b; }, 0) + Math.max(0, rowsCount - 1) * gap;
+
+    var H = 74 + 52 + 26 + 40 + (insightLines.length ? insightLines.length * 30 + 14 : 0) + cardsTotalH + 90;
+    canvas.width = W; canvas.height = H;
 
     ctx.fillStyle = '#f7f4ec'; ctx.fillRect(0, 0, W, H);
-    ctx.fillStyle = '#1c5cab'; ctx.fillRect(0, 0, W, 10);
+    ctx.fillStyle = EC.accent; ctx.fillRect(0, 0, W, 10);
 
     var y = 74;
-    ctx.textAlign = 'right';
-    ctx.fillStyle = '#1c5cab';
-    ctx.font = '700 24px ' + EXPORT_FONT;
+    ctx.textAlign = 'right'; ctx.fillStyle = EC.accent; ctx.font = '700 24px ' + EXPORT_FONT;
     ctx.fillText('🧭 מצפן כלכלי', W - padX, y);
 
     y += 52;
-    ctx.fillStyle = '#1b1f24';
-    ctx.font = '700 38px "Frank Ruhl Libre", Georgia, serif';
+    ctx.fillStyle = EC.ink; ctx.font = '700 38px "Frank Ruhl Libre", Georgia, serif';
     ctx.fillText(tabTitle, W - padX, y);
 
     y += 26;
-    ctx.strokeStyle = '#cfc9b8'; ctx.lineWidth = 1;
+    ctx.strokeStyle = EC.lineStrong; ctx.lineWidth = 1;
     ctx.beginPath(); ctx.moveTo(padX, y); ctx.lineTo(W - padX, y); ctx.stroke();
     y += 40;
 
-    if (insight) {
-      ctx.font = '400 19px ' + EXPORT_FONT;
-      ctx.fillStyle = '#55524a';
-      var lines = wrapCanvasText(ctx, insight, W - padX * 2).slice(0, 4);
-      lines.forEach(function(l){ ctx.fillText(l, W - padX, y); y += 30; });
+    if (insightLines.length) {
+      ctx.font = '400 19px ' + EXPORT_FONT; ctx.fillStyle = EC.inkSoft; ctx.textAlign = 'right';
+      insightLines.forEach(function(l){ ctx.fillText(l, W - padX, y); y += 30; });
       y += 14;
     }
 
-    var cardW = (W - padX * 2 - gap) / cols;
-    facts.forEach(function(f, i){
-      var col = i % cols, row = Math.floor(i / cols);
+    cards.forEach(function(card, i){
+      var col = i % cardsPerRow, row = Math.floor(i / cardsPerRow);
       var cx = W - padX - cardW - col * (cardW + gap);
-      var cy = y + row * (cardH + gap);
-      ctx.fillStyle = '#ffffff'; ctx.strokeStyle = '#e1ddd0'; ctx.lineWidth = 1;
-      roundRect(ctx, cx, cy, cardW, cardH, 12); ctx.fill(); ctx.stroke();
-
-      ctx.textAlign = 'right';
-      ctx.font = '400 14px ' + EXPORT_FONT;
-      ctx.fillStyle = '#898781';
-      ctx.fillText(f[0], cx + cardW - 16, cy + 30, cardW - 32);
-
-      ctx.font = '700 25px ' + EXPORT_FONT;
-      ctx.fillStyle = '#1c5cab';
-      ctx.fillText(f[1], cx + cardW - 16, cy + 66, cardW - 32);
+      var cy = y;
+      for (var rr = 0; rr < row; rr++) cy += rowHeights[rr] + gap;
+      drawCard(ctx, card, cx, cy, cardW, rowHeights[row]);
     });
 
     var footY = H - 34;
-    ctx.textAlign = 'right';
-    ctx.font = '400 12.5px ' + EXPORT_FONT;
-    ctx.fillStyle = '#898781';
+    ctx.textAlign = 'right'; ctx.font = '400 12.5px ' + EXPORT_FONT; ctx.fillStyle = EC.muted;
     ctx.fillText('נוצר במצפן כלכלי · ' + new Date().toLocaleDateString('he-IL'), W - padX, footY);
 
-    ctx.textAlign = 'left';
-    ctx.font = 'italic 700 15px ' + EXPORT_FONT;
-    ctx.fillStyle = '#1c5cab';
+    ctx.textAlign = 'left'; ctx.font = 'italic 700 15px ' + EXPORT_FONT; ctx.fillStyle = EC.accent;
     ctx.fillText('שמח לעזור 🧭', padX, footY);
 
     return canvas;
