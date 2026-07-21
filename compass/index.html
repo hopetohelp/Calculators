@@ -148,8 +148,22 @@
     gap: 12px; flex-wrap: wrap; margin-bottom: 14px;
   }
   .masthead-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-  #exportBtn { font-family: inherit; }
-  .export-status { font-size: 12.5px; color: var(--good); font-weight: 600; }
+  .card-export-btn {
+    position: absolute; top: 10px; inset-inline-end: 10px;
+    background: var(--surface); border: 1px solid var(--line-strong);
+    border-radius: 999px; width: 34px; height: 34px; padding: 0;
+    font-size: 15px; color: var(--ink-soft); cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .card-export-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+  .export-toast {
+    position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%);
+    background: var(--ink); color: var(--paper); font-size: 13.5px; font-weight: 600;
+    padding: 10px 18px; border-radius: 999px; box-shadow: var(--shadow); z-index: 1000;
+    opacity: 0; pointer-events: none; transition: opacity 0.2s;
+  }
+  .export-toast.show { opacity: 1; }
   .eyebrow {
     display: inline-flex; align-items: center; gap: 8px;
     font-size: 12.5px; letter-spacing: 0.06em; color: var(--accent);
@@ -176,6 +190,33 @@
     cursor: pointer; display: flex; align-items: center; gap: 6px; text-decoration: none;
   }
   .feedback-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .feedback-btn { font-family: inherit; }
+  .feedback-wrap { position: relative; }
+  .feedback-popover {
+    position: absolute; top: calc(100% + 8px); inset-inline-end: 0; z-index: 50;
+    background: var(--surface); border: 1px solid var(--line-strong); border-radius: 12px;
+    box-shadow: var(--shadow); padding: 14px 16px; width: 260px;
+    opacity: 0; visibility: hidden; transform: translateY(-4px);
+    transition: opacity 0.15s, transform 0.15s, visibility 0.15s;
+  }
+  .feedback-wrap:hover .feedback-popover,
+  .feedback-popover.open {
+    opacity: 1; visibility: visible; transform: translateY(0);
+  }
+  .feedback-popover p { font-size: 13px; color: var(--ink-soft); margin: 0 0 8px; }
+  .feedback-email-row {
+    display: flex; align-items: center; gap: 8px; margin-bottom: 10px;
+  }
+  .feedback-email-row code {
+    flex: 1 1 auto; direction: ltr; unicode-bidi: isolate; text-align: start;
+    font-size: 13px; background: var(--page-plane); border: 1px solid var(--line);
+    border-radius: 6px; padding: 5px 8px; overflow-wrap: anywhere;
+  }
+  #feedbackCopyBtn {
+    flex: 0 0 auto; background: var(--accent); color: var(--accent-ink); border: none;
+    border-radius: 6px; padding: 6px 10px; font-size: 12.5px; font-weight: 700; cursor: pointer;
+  }
+  .feedback-popover a { font-size: 12.5px; color: var(--accent); text-decoration: underline; }
 
   nav.tabs {
     display: flex; gap: 6px; margin-bottom: -1px; overflow-x: auto;
@@ -220,11 +261,13 @@
      line up cleanly no matter how many end up in the last row — flex-wrap let a radiogroup
      field (wider) and a plain field (narrower) throw off the rest of that row's alignment. */
   .controls {
+    position: relative;
     display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); max-width: 900px;
     gap: 16px 20px; align-items: end; justify-content: center; margin: 0 auto 22px;
     background: var(--page-plane); border: 1px solid var(--line);
     border-radius: 12px; padding: 18px 20px;
   }
+  .controls-slim { padding: 8px 20px; min-height: 44px; max-width: none; }
   /* every field in every calculator's control box is the same fixed width — long hint
      text wraps inside it instead of stretching the input out to fit one line. */
   .field { display: flex; flex-direction: column; gap: 6px; }
@@ -413,16 +456,22 @@
     <div class="masthead-top">
       <span class="eyebrow">כלי חופשי · ללא עלות · הנתונים בעברית פשוטה</span>
       <div class="masthead-actions">
-        <button class="feedback-btn" id="exportBtn" type="button" aria-label="ייצוא הטאב הנוכחי כתמונה">
-          <span aria-hidden="true">📤</span> <span>ייצוא כתמונה</span>
-        </button>
-        <a class="feedback-btn" id="feedbackBtn" href="#" aria-label="שליחת משוב על הכלי">
-          <span aria-hidden="true">✉️</span> <span>משוב</span>
-        </a>
+        <div class="feedback-wrap" id="feedbackWrap">
+          <button class="feedback-btn" id="feedbackBtn" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="feedbackPopover">
+            <span aria-hidden="true">✉️</span> <span>משוב</span>
+          </button>
+          <div class="feedback-popover" id="feedbackPopover" role="dialog" aria-hidden="true" aria-label="שליחת משוב">
+            <p>שלחו משוב למייל:</p>
+            <div class="feedback-email-row">
+              <code id="feedbackEmailText"></code>
+              <button type="button" id="feedbackCopyBtn">העתק</button>
+            </div>
+            <a id="feedbackMailLink" href="#" target="_blank" rel="noopener">פתיחה באפליקציית מייל ↗</a>
+          </div>
+        </div>
         <button class="theme-toggle" id="themeToggle" type="button" aria-label="החלף מצב תצוגה בהיר/כהה">
           <span id="themeIcon" aria-hidden="true">🌓</span> <span id="themeLabel">מצב תצוגה</span>
         </button>
-        <span id="exportStatus" class="export-status" role="status" aria-live="polite"></span>
       </div>
     </div>
     <h1>מצפן כלכלי — שקל, דולר ומדד S&amp;P 500 לאורך ההיסטוריה</h1>
@@ -445,6 +494,7 @@
       <h2>נתונים גולמיים</h2>
       <p class="panel-intro">כל טבלת מקור, כפי שהיא — חודש אחרי חודש. אפשר לחפש תאריך, לדפדף בין העמודים, ולראות בדיוק מאיפה כל מספר הגיע.</p>
       <div class="controls">
+        <button class="card-export-btn" type="button" aria-label="ייצוא הטאב כתמונה">📤</button>
         <div class="field field-grow">
           <label for="rawDataset">איזה מדד להציג</label>
           <select id="rawDataset"></select>
@@ -477,6 +527,7 @@
       <h2>כמה השתנה הערך בין שני תאריכים</h2>
       <p class="panel-intro">בוחרים שני תאריכים (למשל תאריך לידה והיום, או שנת רכישת דירה והיום), והכלי מראה כמה השתנו המחירים, השער והתשואה בין הנקודות — לכל המדדים בבת אחת.</p>
       <div class="controls">
+        <button class="card-export-btn" type="button" aria-label="ייצוא הטאב כתמונה">📤</button>
         <div class="field">
           <label for="p2pFrom">מתאריך</label>
           <input type="month" id="p2pFrom">
@@ -502,6 +553,7 @@
         בודקים על כל ההיסטוריה של מדד S&amp;P 500 (1871 והלאה): אם הייתם משקיעים באורח קבוע לתקופה שבחרתם — האם עדיף להשקיע הכול בבת אחת ("חד-פעמי"), או לפרוס את הכניסה על פני כמה חודשים בתחילת התקופה ("מיצוע")? הכלי בודק את זה על <strong>כל</strong> נקודות הזמן ההיסטוריות האפשריות, לא רק על תקופה אחת.
       </p>
       <div class="controls">
+        <button class="card-export-btn" type="button" aria-label="ייצוא הטאב כתמונה">📤</button>
         <div class="field">
           <label>טווח לבדיקה</label>
           <div class="radiogroup" id="dcaScope">
@@ -552,6 +604,7 @@
         משקיעים סכום בשקלים במדד S&amp;P 500 האמריקאי — הכסף מומר לדולרים לפי השער באותו זמן, קונה יחידות מדד, ומומר בחזרה לשקלים בסוף התקופה. הכלי מראה את הרווח הנומינלי (בשקלים ובדולרים, לפני ניכוי אינפלציה) לעומת הרווח הריאלי (בכוח קנייה אמיתי, אחרי ניכוי האינפלציה בכל מדינה).
       </p>
       <div class="controls">
+        <button class="card-export-btn" type="button" aria-label="ייצוא הטאב כתמונה">📤</button>
         <div class="field">
           <label>מצב</label>
           <div class="radiogroup" id="fxScope">
@@ -603,6 +656,9 @@
       <p class="panel-intro">
         שישה מדדי תמחור (מכפילים) שמראים כמה "יקר" או "זול" מדד S&amp;P 500 ביחס לרווחים, לדיבידנדים, להון העצמי ולמכירות של החברות שבו — לצד ההיסטוריה המלאה של כל אחד מהם, כדי לראות איפה הנתון הנוכחי עומד ביחס לעבר. לחצו על כל מגירה כדי לפתוח אותה.
       </p>
+      <div class="controls controls-slim">
+        <button class="card-export-btn" type="button" aria-label="ייצוא הטאב כתמונה">📤</button>
+      </div>
       <div id="multiplesDrawers"></div>
       <div class="info-box" id="multiplesUpdateNote" style="margin-top:16px;"></div>
       <p class="source-line" id="multiplesSourceLine"></p>
@@ -646,11 +702,65 @@
   });
   paintThemeLabel();
 
-  /* ---------- feedback (mailto — no backend to send an in-app message to) ---------- */
+  /* ---------- feedback (mailto — no backend to send an in-app message to) ----------
+     A plain mailto link silently does nothing on devices with no configured mail
+     app (common on touch devices, or desktops where the OS default was never set),
+     which reads as "the button is broken". So the primary click target now opens a
+     popover with the address as copyable text, plus the mailto link as a secondary
+     "open in mail app" action for anyone who does have one configured. Opens on tap
+     or click (JS toggle, works on touch) and additionally on hover via CSS (desktop
+     convenience only — CSS :hover) — matches how it's actually used. */
   (function(){
+    var EMAIL = 'm0583339876@gmail.com';
     var subject = encodeURIComponent('משוב על מצפן כלכלי');
     var body = encodeURIComponent('שלום,\n\nרציתי לשתף משוב על הכלי (מצפן כלכלי):\n\n');
-    document.getElementById('feedbackBtn').href = 'mailto:m0583339876@gmail.com?subject=' + subject + '&body=' + body;
+    document.getElementById('feedbackEmailText').textContent = EMAIL;
+    document.getElementById('feedbackMailLink').href = 'mailto:' + EMAIL + '?subject=' + subject + '&body=' + body;
+
+    var wrap = document.getElementById('feedbackWrap');
+    var btn = document.getElementById('feedbackBtn');
+    var popover = document.getElementById('feedbackPopover');
+
+    function openPopover(){
+      popover.classList.add('open');
+      popover.setAttribute('aria-hidden', 'false');
+      btn.setAttribute('aria-expanded', 'true');
+    }
+    function closePopover(){
+      popover.classList.remove('open');
+      popover.setAttribute('aria-hidden', 'true');
+      btn.setAttribute('aria-expanded', 'false');
+    }
+    btn.addEventListener('click', function(e){
+      e.stopPropagation();
+      if (popover.classList.contains('open')) closePopover(); else openPopover();
+    });
+    document.addEventListener('click', function(e){
+      if (!wrap.contains(e.target)) closePopover();
+    });
+    document.addEventListener('keydown', function(e){
+      if (e.key === 'Escape') closePopover();
+    });
+
+    document.getElementById('feedbackCopyBtn').addEventListener('click', function(){
+      var copyBtn = this;
+      function done(ok){
+        copyBtn.textContent = ok ? '✔ הועתק' : 'שגיאה';
+        setTimeout(function(){ copyBtn.textContent = 'העתק'; }, 2000);
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(EMAIL).then(function(){ done(true); }).catch(function(){ done(false); });
+      } else {
+        try {
+          var ta = document.createElement('textarea');
+          ta.value = EMAIL; ta.style.position = 'fixed'; ta.style.opacity = '0';
+          document.body.appendChild(ta); ta.select();
+          var ok = document.execCommand('copy');
+          document.body.removeChild(ta);
+          done(ok);
+        } catch (err) { done(false); }
+      }
+    });
   })();
 
   /* ---------- date/month helpers ---------- */
@@ -1665,33 +1775,50 @@
     return canvas;
   }
 
-  function showExportStatus(msg){
-    var el = document.getElementById('exportStatus');
-    el.textContent = msg;
-    setTimeout(function(){ if (el.textContent === msg) el.textContent = ''; }, 4000);
+  var exportToastEl = null;
+  function showExportToast(msg){
+    if (!exportToastEl) {
+      exportToastEl = document.createElement('div');
+      exportToastEl.className = 'export-toast';
+      document.body.appendChild(exportToastEl);
+    }
+    exportToastEl.textContent = msg;
+    exportToastEl.classList.add('show');
+    clearTimeout(exportToastEl._t);
+    exportToastEl._t = setTimeout(function(){ exportToastEl.classList.remove('show'); }, 3500);
   }
 
-  document.getElementById('exportBtn').addEventListener('click', function(){
-    var canvas = buildExportCanvas();
-    canvas.toBlob(function(blob){
-      if (!blob) { showExportStatus('שגיאה ביצירת התמונה'); return; }
+  // toDataURL is synchronous, unlike canvas.toBlob (whose callback fires on a later
+  // tick) — some browsers drop "trusted user activation" by the time an async
+  // callback runs and silently block the programmatic download with no error at all,
+  // which is exactly what looked like "the button does nothing". Building the
+  // download from a synchronous data: URL, still inside the click handler, avoids
+  // that entirely. Clipboard write remains best-effort/async since it only needs
+  // permission, not activation, and a failure there still leaves the download intact.
+  document.addEventListener('click', function(e){
+    var trigger = e.target.closest('.card-export-btn');
+    if (!trigger) return;
+    try {
+      var canvas = buildExportCanvas();
+      var dataUrl = canvas.toDataURL('image/png');
       var tabId = activePanel().id.replace('tab-', '');
       var filename = 'מצפן-כלכלי-' + tabId + '.png';
 
-      var url = URL.createObjectURL(blob);
       var a = document.createElement('a');
-      a.href = url; a.download = filename;
+      a.href = dataUrl; a.download = filename;
       document.body.appendChild(a); a.click(); document.body.removeChild(a);
-      setTimeout(function(){ URL.revokeObjectURL(url); }, 4000);
+      showExportToast('✔ התמונה הורדה');
 
       if (navigator.clipboard && window.ClipboardItem) {
-        navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })])
-          .then(function(){ showExportStatus('✔ הועתק ללוח והורד'); })
-          .catch(function(){ showExportStatus('✔ התמונה הורדה'); });
-      } else {
-        showExportStatus('✔ התמונה הורדה');
+        fetch(dataUrl).then(function(r){ return r.blob(); }).then(function(blob){
+          return navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
+        }).then(function(){
+          showExportToast('✔ התמונה הורדה והועתקה ללוח');
+        }).catch(function(){ /* download already happened; clipboard is a bonus */ });
       }
-    }, 'image/png');
+    } catch (err) {
+      showExportToast('שגיאה ביצירת התמונה: ' + (err && err.message ? err.message : err));
+    }
   });
 
 })();
