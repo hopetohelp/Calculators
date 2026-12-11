@@ -69,7 +69,7 @@ jobs:
 
       - name: Which sources a browser could read live (check only)
         if: steps.gate.outputs.open == 'true' && steps.gate.outputs.dry == 'true'
-        run: bash tools/update-data/probe-live.sh >> "$GITHUB_STEP_SUMMARY"
+        run: bash tools/update-data/probe-live.sh | tee -a "$GITHUB_STEP_SUMMARY"
 
       - name: Commit and publish
         if: steps.gate.outputs.open == 'true' && steps.gate.outputs.dry == 'false' && steps.update.outputs.changed == 'true'

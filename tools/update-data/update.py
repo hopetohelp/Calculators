@@ -279,9 +279,19 @@ def shiller_sp(rows, old):
 
 def check_sp(old, new):
     info = None
-    for k, rel in (("price", 1e-6), ("div", 1e-6), ("cpiUs", 1e-3), ("realTR", 1e-3)):
+    for k, rel in (("price", 1e-6), ("div", 1e-6), ("cpiUs", 1e-3)):
         info = check_monthly(f"sp.{k}", {"start": old["start"], "vals": old[k]},
                              {"start": new["start"], "vals": new[k]}, rel=rel)
+    # Shiller restates the real total return in dollars of his latest month, so every
+    # month moves by the same factor. The page only uses its ratios; compare those.
+    o, n = old["realTR"], new["realTR"]
+    keep = [i for i in range(max(0, len(o) - RECENT)) if o[i] and n[i]]
+    ratios = sorted(n[i] / o[i] for i in keep)
+    f = ratios[len(ratios) // 2]
+    bad = [i for i in keep if abs(n[i] / o[i] / f - 1) > 2e-3]
+    if bad:
+        raise Reject(f"sp.realTR: {len(bad)} old months differ beyond the rescale, first "
+                     f"{i_ym(ym_i(old['start']) + bad[0])}")
     return info
 
 
