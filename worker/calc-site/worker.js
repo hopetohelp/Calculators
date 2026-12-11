@@ -1,7 +1,9 @@
-// calc.hopetohelp.net — מגיש את האתר מ-GitHub Pages, ומפעיל את הצ׳אט עם בעל האתר (D1: calc-chat).
+// calc.hopetohelp.net — מגיש את האתר מ-GitHub Pages, ומפעיל את הצ׳אט עם צוות האתר (D1: calc-chat).
 const ORIGIN = "https://hopetohelp.github.io/Calculators/compass/";
 const ALLOWED = new Set(["https://calc.hopetohelp.net", "https://hopetohelp.github.io"]);
 const MAX_TEXT = 4000, MAX_IMG = 1500000, PER_HOUR = 40;
+// המייל היחיד שנכנס לתיבת הצ׳אט של הצוות. אפשר לשנות דרך משתנה OWNER_EMAIL ב-Worker.
+const OWNER_EMAIL = "hopetohelp.il@gmail.com", OWNER_DAYS = 180;
 
 const now = () => new Date().toISOString();
 const H2I_SRC = "https://cdn.jsdelivr.net/npm/html-to-image@1.11.11/dist/html-to-image.js";
@@ -51,7 +53,7 @@ async function visitorOf(key) {
 async function ownerOk(env, req) {
   const t = bearer(req);
   if (!/^[a-f0-9]{40,80}$/.test(t)) return false;
-  const row = await env.DB.prepare("SELECT 1 AS x FROM owner_tokens WHERE hash = ? AND kind = 'session'").bind(await sha256("owner:" + t)).first();
+  const row = await env.DB.prepare("SELECT 1 AS x FROM owner_tokens WHERE hash = ? AND kind = 'session' AND (expires_at IS NULL OR expires_at > ?)").bind(await sha256("owner:" + t), now()).first();
   return !!row;
 }
 async function limited(env, req) {
@@ -335,16 +337,28 @@ async function api(req, env, url, origin) {
 
   if (p.startsWith("/api/account/")) return account(req, env, p, origin);
 
-  // ---- בעל האתר: כניסה בקישור חד-פעמי, ואז מפתח מכשיר
-  if (p === "/api/owner/claim" && req.method === "POST") {
-    const b = await body(req);
-    const code = b && typeof b.code === "string" ? b.code : "";
-    if (!/^[a-f0-9]{32,80}$/.test(code)) return json({ ok: false, error: "code" }, 400, origin);
-    const h = await sha256("invite:" + code);
-    const row = await env.DB.prepare("DELETE FROM owner_tokens WHERE hash = ? AND kind = 'invite' AND (expires_at IS NULL OR expires_at > ?) RETURNING label").bind(h, now()).first();
-    if (!row) return json({ ok: false, error: "used_or_expired" }, 403, origin);
-    const token = randHex(32);
-    await env.DB.prepare("INSERT INTO owner_tokens (hash, kind, created_at, label) VALUES (?, 'session', ?, ?)").bind(await sha256("owner:" + token), now(), (b.label || "מכשיר").toString().slice(0, 60)).run();
+  // ---- צוות האתר: כניסה למייל של הצוות בלבד, עם סיסמה. בכניסה הראשונה קובעים סיסמה,
+  // ורק בחלון הזמן שנפתח לכך (owner_auth.setup_until). אחר כך החלון נסגר.
+  if (p === "/api/owner/login" && req.method === "POST") {
+    if (await tooMany(env, req, "owner-login", 10)) return json({ ok: false, error: "rate" }, 429, origin);
+    const b = await body(req) || {};
+    const email = cleanEmail(b.email), owner = (env.OWNER_EMAIL || OWNER_EMAIL).toLowerCase();
+    if (!email || email !== owner || typeof b.password !== "string") return json({ ok: false, error: "bad_login" }, 401, origin);
+    const row = await env.DB.prepare("SELECT pass, setup_until FROM owner_auth WHERE email = ?").bind(owner).first();
+    if (!row) return json({ ok: false, error: "bad_login" }, 401, origin);
+    if (!row.pass) {
+      if (!row.setup_until || row.setup_until < now()) return json({ ok: false, error: "setup_closed" }, 403, origin);
+      if (!b.setup) return json({ ok: false, error: "setup_needed" }, 200, origin);
+      if (!okPassword(b.password)) return json({ ok: false, error: "weak" }, 400, origin);
+      const set = await env.DB.prepare("UPDATE owner_auth SET pass = ?, setup_until = NULL, updated_at = ? WHERE email = ? AND pass IS NULL").bind(await hashPassword(b.password), now(), owner).run();
+      if (!set.meta || !set.meta.changes) return json({ ok: false, error: "bad_login" }, 401, origin);
+      await env.DB.prepare("DELETE FROM owner_tokens").run();
+    } else if (!(await checkPassword(b.password, row.pass))) {
+      return json({ ok: false, error: "bad_login" }, 401, origin);
+    }
+    const token = randHex(32), t = Date.now();
+    await env.DB.prepare("INSERT INTO owner_tokens (hash, kind, created_at, expires_at, label) VALUES (?, 'session', ?, ?, ?)")
+      .bind(await sha256("owner:" + token), new Date(t).toISOString(), new Date(t + OWNER_DAYS * 86400000).toISOString(), (b.label || "מכשיר").toString().slice(0, 60)).run();
     return json({ ok: true, token }, 200, origin);
   }
   if (p.startsWith("/api/owner/")) {
@@ -385,11 +399,14 @@ async function api(req, env, url, origin) {
       await env.DB.prepare("UPDATE threads SET status = ? WHERE participant = ?").bind(st, b && b.participant || "").run();
       return json({ ok: true }, 200, origin);
     }
-    if (p === "/api/owner/invite" && req.method === "POST") {
-      const code = randHex(24);
-      const exp = new Date(Date.now() + 24 * 3600e3).toISOString();
-      await env.DB.prepare("INSERT INTO owner_tokens (hash, kind, created_at, expires_at, label) VALUES (?, 'invite', ?, ?, 'invite')").bind(await sha256("invite:" + code), now(), exp).run();
-      return json({ ok: true, link: url.origin + "/inbox#claim=" + code, expires_at: exp }, 200, origin);
+    if (p === "/api/owner/password" && req.method === "POST") {
+      const b = await body(req) || {}, owner = (env.OWNER_EMAIL || OWNER_EMAIL).toLowerCase();
+      const row = await env.DB.prepare("SELECT pass FROM owner_auth WHERE email = ?").bind(owner).first();
+      if (!row || !row.pass || typeof b.old !== "string" || !(await checkPassword(b.old, row.pass))) return json({ ok: false, error: "bad_password" }, 403, origin);
+      if (!okPassword(b.password)) return json({ ok: false, error: "weak" }, 400, origin);
+      await env.DB.prepare("UPDATE owner_auth SET pass = ?, updated_at = ? WHERE email = ?").bind(await hashPassword(b.password), now(), owner).run();
+      await env.DB.prepare("DELETE FROM owner_tokens WHERE kind = 'session' AND hash != ?").bind(await sha256("owner:" + bearer(req))).run();
+      return json({ ok: true }, 200, origin);
     }
     if (p === "/api/owner/logout" && req.method === "POST") {
       await env.DB.prepare("DELETE FROM owner_tokens WHERE hash = ?").bind(await sha256("owner:" + bearer(req))).run();
@@ -411,7 +428,7 @@ async function cleanup(env) {
     env.DB.prepare("DELETE FROM rate WHERE hour < ?").bind(two.slice(0, 13)),
     env.DB.prepare("DELETE FROM user_sessions WHERE expires_at < ?").bind(new Date(t).toISOString()),
     env.DB.prepare("DELETE FROM google_links WHERE expires_at < ?").bind(new Date(t).toISOString()),
-    env.DB.prepare("DELETE FROM owner_tokens WHERE kind = 'invite' AND expires_at IS NOT NULL AND expires_at < ?").bind(new Date(t).toISOString()),
+    env.DB.prepare("DELETE FROM owner_tokens WHERE expires_at IS NOT NULL AND expires_at < ?").bind(new Date(t).toISOString()),
   ]);
 }
 
