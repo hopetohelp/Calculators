@@ -162,9 +162,10 @@ def fred_series(old, series_id):
     return {"start": old["start"], "vals": vals}
 
 
-def extend_series(name, old, pts, d=None, tol=None):
+def extend_series(name, old, pts, d=None, tol=None, outliers=0, max_rel=0.0):
     """Add the months after the page's last month from {month_index: value}.
-    Where both have a month, they must agree (tol, default: rounding of the page)."""
+    Where both have a month, they must agree (tol, default: rounding of the page);
+    up to `outliers` months may differ, but by no more than max_rel of the value."""
     o = old["vals"]
     start = ym_i(old["start"])
     d = decimals_of(o) if d is None else d
@@ -173,6 +174,8 @@ def extend_series(name, old, pts, d=None, tol=None):
     if len(common) < 3:
         raise Reject(f"{name}: fewer than 3 months in common with the page")
     bad = [i for i in common if abs(pts[i] - o[i - start]) > tol]
+    if bad and len(bad) <= outliers and all(abs(pts[i] / o[i - start] - 1) <= max_rel for i in bad):
+        bad = []
     if bad:
         i = bad[0]
         raise Reject(f"{name}: {len(bad)} of {len(common)} common months differ, first {i_ym(i)}: "
@@ -253,7 +256,8 @@ def boi_usd_ils(old):
     first = min(days)
     first_k = first.year * 12 + first.month - 1
     pts = {k: sum(v) / len(v) for k, v in sums.items() if first_k < k < this_month}
-    return extend_series("fx (BOI)", old, pts, tol=0.004)
+    # the OECD average sometimes differs from the Bank of Israel's own by up to ~1% in a month
+    return extend_series("fx (BOI)", old, pts, tol=0.004, outliers=2, max_rel=0.02)
 
 
 # ---------------------------------------------------------------- CBS (Israel CPI)
