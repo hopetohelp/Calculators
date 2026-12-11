@@ -3120,14 +3120,14 @@ recalc();
     say('מצלם את המסך…');
     capture(x, y).then(function(img){
       if (img) image = img;
-      say(img ? 'סימנתי את המקום וצילמתי את המסך. אפשר לכתוב מה לא עובד ולשלוח.' : 'סימנתי את המקום. אפשר לצרף צילום מסך ולכתוב מה לא עובד.');
+      say((img ? 'סימנתי את המקום וצילמתי את המסך. אפשר לכתוב מה לא עובד ולשלוח.' : 'סימנתי את המקום. אפשר לצרף צילום מסך ולכתוב מה לא עובד.') + (/[?&]debug\b/.test(location.search) && capErr ? ' [' + capErr + ']' : ''));
     }).then(function(){ layer.hidden = true; showBox(null); panel.hidden = false; btn.setAttribute('aria-expanded', 'true'); renderAttach(); refresh(); setTimeout(function(){ ta.focus(); }, 50); });
   }
 
   /* Screenshot of what the visitor sees, with the chosen spot circled. Uses
      html-to-image (served from this site's own server, so no third party is
      contacted) and only when someone reports a problem. */
-  var libPromise = null;
+  var libPromise = null, capErr = '';
   function lib(){
     if (window.htmlToImage) return Promise.resolve(window.htmlToImage);
     if (!libPromise) libPromise = new Promise(function(res, rej){
@@ -3146,7 +3146,13 @@ recalc();
       return h.toCanvas(document.body, {
         backgroundColor: bg, pixelRatio: 1, cacheBust: false, skipFonts: false,
         width: document.documentElement.clientWidth, height: Math.min(document.body.scrollHeight, sy + vh + 50),
-        filter: function(n){ return !(n.nodeType === 1 && (n === panel || n === layer || n.hidden || (n.tagName === 'SCRIPT'))); }
+        filter: function(n){
+          if (n.nodeType !== 1) return true;
+          if (n === panel || n === layer || n.hidden || n.tagName === 'SCRIPT' || n.tagName === 'NOSCRIPT') return false;
+          /* leave out what is not on screen (other tabs, closed sections), so the picture is quick */
+          if (n.tagName !== 'OPTION' && n.tagName !== 'BODY' && !(n instanceof SVGElement) && n.getClientRects().length === 0) return false;
+          return true;
+        }
       });
     }).then(function(full){
       var c = document.createElement('canvas'); c.width = vw; c.height = vh;
@@ -3157,8 +3163,9 @@ recalc();
       g.beginPath(); g.arc(x, y, 4, 0, Math.PI * 2); g.fillStyle = '#e0362f'; g.fill();
       return toJpeg(scaleCanvas(c, vw, vh));
     });
-    var timeout = new Promise(function(res){ setTimeout(function(){ res(null); }, 12000); });
-    return Promise.race([job, timeout]).catch(function(){ return null; });
+    var timeout = new Promise(function(res){ setTimeout(function(){ capErr = 'timeout'; res(null); }, 12000); });
+    var t0 = Date.now();
+    return Promise.race([job, timeout]).catch(function(e){ capErr = String((e && (e.message || e.type)) || e) + ' @' + (Date.now() - t0) + 'ms'; return null; });
   }
 
   /* signing in or out moves the conversation to or from the account */
