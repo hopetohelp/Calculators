@@ -151,7 +151,7 @@
   .legal-notice a { color: var(--muted); }
 
   /* ---------- navigation: question cards (desktop) / bottom bar (phone) ---------- */
-  nav.tabs { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin: 6px 0 18px; }
+  nav.tabs { display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px; margin: 6px 0 18px; }
   nav.tabs button {
     position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 8px; text-align: start;
     background: var(--surface); border: 1px solid var(--line); border-radius: var(--r);
@@ -374,7 +374,7 @@
 
   /* ---------- tablet ---------- */
   @media (max-width: 980px) {
-    nav.tabs { grid-template-columns: repeat(5, minmax(150px, 1fr)); overflow-x: auto; padding-bottom: 4px; scroll-snap-type: x mandatory; }
+    nav.tabs { grid-template-columns: repeat(6, minmax(150px, 1fr)); overflow-x: auto; padding-bottom: 4px; scroll-snap-type: x mandatory; }
     nav.tabs button { scroll-snap-align: start; }
   }
 
@@ -398,8 +398,8 @@
     }
     nav.tabs button:hover { transform: none; box-shadow: none; }
     nav.tabs .t-q, nav.tabs .t-name { display: none; }
-    nav.tabs .t-short { display: block; font-size: 11px; font-weight: 700; line-height: 1.2; }
-    nav.tabs .t-ico { width: 44px; height: 30px; border-radius: 999px; background: transparent; color: inherit; }
+    nav.tabs .t-short { display: block; font-size: 10.5px; font-weight: 700; line-height: 1.2; }
+    nav.tabs .t-ico { width: 40px; height: 30px; border-radius: 999px; background: transparent; color: inherit; }
     nav.tabs button[aria-selected="true"] { background: transparent; color: var(--accent); box-shadow: none; }
     nav.tabs button[aria-selected="true"] .t-ico { background: var(--accent-soft); color: var(--accent); }
     nav.tabs button[aria-selected="true"]::after { display: none; }
@@ -419,6 +419,75 @@
 
   @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
   @media print { .topbar, nav.tabs, .card-export-btn, .field-action { display: none !important; } body { padding: 0; } main.panel { box-shadow: none; } }
+  .hth-tagline { display: inline-flex; flex: 0 0 auto; }
+  .hth-tagline svg { height: 84px; width: auto; display: block; }
+  .hth-tagline .hth-l { fill: var(--accent); }
+  .hth-tagline .hth-a { fill: var(--teal); }
+  @media (max-width: 720px) { .foot-row { align-items: center; } .hth-tagline svg { height: 76px; } }
+  /* XTP growth multiple: the tool's own CSS, scoped under .xtp and mapped to the HTH palette */
+  .xtp { --bg: var(--surface); --mute: var(--muted); --panel: var(--surface-2); --x: var(--accent); --c: #c2410c; }
+  :root[data-theme="dark"] .xtp { --c: #f08a5d; }
+  @media (prefers-color-scheme: dark) { :root:where(:not([data-theme="light"])) .xtp { --c: #f08a5d; } }
+.xtp h3{font:700 clamp(22px,3vw,27px)/1.25 'Heebo',Arial,sans-serif;margin:0 0 10px;text-wrap:balance}
+.xtp p{margin:0 0 12px;max-width:62ch}
+.xtp .lede{color:var(--mute);font-size:19px}
+.xtp .mute{color:var(--mute)}
+.xtp .big3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:28px 0 8px}
+.xtp .big3 div{background:var(--panel);border-radius:10px;padding:14px 16px}
+.xtp .big3 small{display:block;color:var(--mute);font-size:14.5px}
+.xtp .big3 strong{display:block;font:700 clamp(30px,5vw,40px)/1.1 'Heebo',Arial,sans-serif;white-space:nowrap;margin:2px 0}
+.xtp .big3 em{font-style:normal;font-size:14.5px}
+.xtp .big3 .x strong{color:var(--x)}
+.xtp .big3 .c strong{color:var(--c)}
+.xtp .yr{margin:30px 0 6px;display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.xtp .yr output{font:700 30px/1 'Heebo',Arial,sans-serif;min-width:3ch}
+.xtp input[type=range]{flex:1 1 240px;height:44px;accent-color:var(--x)}
+.xtp .seg{display:inline-flex;background:var(--panel);border-radius:999px;padding:3px}
+.xtp .seg button{font:inherit;font-size:15px;min-height:40px;padding:0 16px;border:0;border-radius:999px;background:transparent;color:var(--ink);cursor:pointer}
+.xtp .seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.xtp select{font:inherit;font-size:16px;min-height:44px;padding:0 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+.xtp button:focus-visible,.xtp select:focus-visible,.xtp input:focus-visible,.xtp summary:focus-visible{outline:3px solid var(--x);outline-offset:2px}
+.xtp .legend{display:flex;gap:20px;font-size:15px;margin:14px 0 4px;flex-wrap:wrap;align-items:center}
+.xtp .legend span::before{content:"";display:inline-block;width:18px;height:3px;border-radius:2px;margin-inline-end:6px;vertical-align:middle;background:var(--k)}
+.xtp .legend .seg{margin-inline-start:auto}
+.xtp .fig{position:relative;height:clamp(280px,44vw,400px);direction:ltr}
+.xtp .fig>svg{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y}
+.xtp .fig.small{height:240px}
+.xtp .tip{position:absolute;pointer-events:none;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-size:14px;line-height:1.45;box-shadow:0 2px 10px #0002;direction:rtl;white-space:nowrap;display:none}
+.xtp .ax{font:12.5px 'Heebo',Arial,sans-serif;fill:var(--mute)}
+.xtp .grid{stroke:var(--line)}
+.xtp .sum{font-size:19px;margin:16px 0 0}
+.xtp .xsec{margin-top:56px}
+.xtp .kiosk{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:16px 0}
+.xtp .kiosk div{border-top:3px solid var(--k,var(--ink));padding-top:8px}
+.xtp .kiosk b{display:block;font:700 24px/1.2 'Heebo',Arial,sans-serif}
+.xtp .kiosk span{font-size:15px;color:var(--mute)}
+.xtp details{margin-top:18px;border-top:1px solid var(--line)}
+.xtp summary{cursor:pointer;font-weight:600;min-height:48px;display:flex;align-items:center}
+.xtp .opts{display:flex;flex-wrap:wrap;gap:12px 22px;padding-bottom:12px}
+.xtp .opts label{display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--mute)}
+.xtp .scroll{overflow-x:auto;max-height:480px}
+.xtp table{border-collapse:collapse;width:100%;font-size:15px}
+.xtp th,.xtp td{padding:6px 10px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+.xtp th:first-child,.xtp td:first-child{text-align:right}
+.xtp thead th{position:sticky;top:0;background:var(--bg);font-weight:600}
+.xtp tr.sel td{background:var(--panel);font-weight:700}
+.xtp ul{padding-inline-start:20px;max-width:62ch;margin:0}
+.xtp li{margin:6px 0}
+.xtp code{direction:ltr;unicode-bidi:isolate;font-size:15px}
+.xtp .foot{font-size:14px;color:var(--mute);margin-top:40px}
+@media(max-width:600px){.xtp .big3,.xtp .kiosk{grid-template-columns:minmax(0,1fr)}
+.xtp .big3 div{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.xtp .lede{font-size:17px}
+.xtp .sum{font-size:17px}}
+  .xtp h3 { font-size: clamp(19px, 2.6vw, 23px); font-weight: 800; }
+  .xtp .big3 { margin-top: 6px; }
+  .xtp .big3 strong { font-weight: 800; font-variant-numeric: tabular-nums; }
+  .xtp .xsec { margin-top: 40px; }
+  .xtp .seg button[aria-pressed=true] { background: var(--accent); color: var(--accent-ink); }
+  .xtp .yr output { color: var(--accent); }
+  .xtp .scroll { border: 1px solid var(--line); border-radius: 12px; }
+  .xtp .foot { margin-top: 28px; }
 
 </style>
 </head>
@@ -428,6 +497,7 @@
     <symbol id="i-cal" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 9.5h17M8 3v4M16 3v4M8 14h3M13 14l3 0M14.5 12.5 16 14l-1.5 1.5"/></symbol>
     <symbol id="i-fx" viewBox="0 0 24 24"><path d="M4 8h13l-3-3M20 16H7l3 3"/><circle cx="18.5" cy="8" r="0.1"/></symbol>
     <symbol id="i-steps" viewBox="0 0 24 24"><path d="M3.5 19.5h4v-4h4v-4h4v-4h5"/><path d="M3.5 12.5 9 7"/><path d="M6 7h3v3"/></symbol>
+    <symbol id="i-growth" viewBox="0 0 24 24"><path d="M4 19.5h16"/><path d="M5 16c4 0 6-2 8-5s4-5 7-5"/><path d="M16.5 6H20v3.5"/></symbol>
     <symbol id="i-gauge" viewBox="0 0 24 24"><path d="M4 16a8 8 0 1 1 16 0"/><path d="M12 16l4-5"/><path d="M4 19.5h16"/></symbol>
     <symbol id="i-table" viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><path d="M3.5 9.5h17M3.5 14.5h17M10 9.5v10"/></symbol>
     <symbol id="i-share" viewBox="0 0 24 24"><path d="M12 15V4M8 8l4-4 4 4"/><path d="M5 12v6.5A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5V12"/></symbol>
@@ -491,6 +561,10 @@
     <button role="tab" id="tabbtn-dca" aria-controls="tab-dca" aria-selected="false" data-tab="dca">
       <span class="t-ico"><svg class="ico"><use href="#i-steps"/></svg></span>
       <span class="t-q">להשקיע בבת אחת או בהדרגה?</span><span class="t-name">חד-פעמי מול מיצוע</span><span class="t-short">בבת אחת?</span>
+    </button>
+    <button role="tab" id="tabbtn-xtp" aria-controls="tab-xtp" aria-selected="false" data-tab="xtp">
+      <span class="t-ico"><svg class="ico"><use href="#i-growth"/></svg></span>
+      <span class="t-q">תוך כמה שנים הרווחים מחזירים את המחיר?</span><span class="t-name">מכפיל צמיחה (XTP)</span><span class="t-short">צמיחה</span>
     </button>
     <button role="tab" id="tabbtn-multiples" aria-controls="tab-multiples" aria-selected="false" data-tab="multiples">
       <span class="t-ico"><svg class="ico"><use href="#i-gauge"/></svg></span>
@@ -699,6 +773,80 @@
       </div>
     </section>
 
+    <!-- XTP GROWTH MULTIPLE -->
+    <section class="tabpanel" id="tab-xtp" role="tabpanel" aria-labelledby="tabbtn-xtp">
+      <div class="panel-head">
+        <div>
+          <p class="kicker">מכפיל צמיחה (XTP)</p>
+          <h2>תוך כמה שנים הרווחים של השוק מחזירים את המחיר?</h2>
+          <p class="panel-intro">מדד חדש, XTP, משווה את מחיר מדד S&amp;P 500 לרווחים של החברות בו, ומתחשב בכך שהרווחים גדלים. בוחרים שנה מ-1890 ועד היום ורואים אותה מול כל השנים שלפניה.</p>
+        </div>
+      </div>
+      <div class="xtp">
+
+<div class="big3" id="big"></div>
+<p class="sum" id="sum"></p>
+
+<div class="yr"><output id="yo">2026</output><input id="yr" type="range" min="1890" max="2026" step="1" value="2026" aria-label="בחירת שנה"></div>
+<div class="legend"><span style="--k:var(--x)">שנים להחזר (XTP)</span><span style="--k:var(--c)">מכפיל שילר</span>
+  <span class="seg" role="group" aria-label="תצוגה"><button id="mv" aria-pressed="true">ערכים</button><button id="mp" aria-pressed="false">מול השנים שלפני</button></span></div>
+<div class="fig" id="f1"><svg id="s1" role="img" aria-label="שנים להחזר ומכפיל שילר לאורך השנים"></svg><div class="tip" id="tip"></div></div>
+<p class="mute" style="font-size:15px">אפשר ללחוץ על הגרף כדי לבחור שנה.</p>
+
+<div class="xsec">
+  <h3>הרעיון בדוגמה אחת</h3>
+  <p>קיוסק עולה מיליון שקל ומרוויח 100 אלף בשנה. אם הרווח לא משתנה, מחזירים את הכסף תוך 10 שנים. זה בדיוק "מכפיל הרווח".</p>
+  <div class="kiosk">
+    <div><b>10 שנים</b><span>הרווח קבוע</span></div>
+    <div style="--k:var(--x)"><b>8 שנים</b><span>הרווח גדל 5% בשנה</span></div>
+    <div style="--k:var(--c)"><b>12.1 שנים</b><span>הרווח קטן 3% בשנה</span></div>
+  </div>
+  <p>כלומר מה שקובע הוא לא רק כמה מרוויחים היום, אלא גם לאן הרווח הולך.</p>
+</div>
+
+<div class="xsec">
+  <h3>מה הבעיה במכפיל שילר</h3>
+  <p>מכפיל שילר הוא המדד המוכר ביותר ל"האם השוק יקר". הוא מחלק את המחיר בממוצע הרווחים של עשר השנים האחרונות, כדי ששנה חריגה אחת לא תבלבל.</p>
+  <p>אבל ממוצע מוחק את הכיוון. כשהרווחים עולים, הממוצע תמיד נמוך מהרווח של היום, ולכן השוק נראה יקר יותר ממה שהוא. ככל שהצמיחה מהירה יותר, ההטיה גדלה: בצמיחה של 4% בשנה המכפיל מנופח בכ-18%.</p>
+</div>
+
+<div class="xsec">
+  <h3>מה XTP עושה אחרת</h3>
+  <ul>
+    <li>מסמנים את הרווחים של 20 השנים האחרונות, אחרי ניכוי אינפלציה.</li>
+    <li>מותחים דרכם קו. הקו אומר כמה מרוויחים "באמת" היום, בלי רעש של שנה אחת, ובאיזה קצב הרווח גדל.</li>
+    <li>ממשיכים את הקו קדימה וסופרים כמה שנים לוקח עד שסך הרווחים שווה למחיר של היום.</li>
+  </ul>
+  <p style="margin-top:12px">התוצאה היא מספר שנים, שקל להבין ולהשוות בין תקופות.</p>
+  <div class="fig small"><svg id="s2" role="img" aria-label="הרווחים בשנים שלפני השנה הנבחרת והקו שנמתח דרכם"></svg></div>
+  <p class="mute" style="font-size:15px" id="fitnote"></p>
+</div>
+
+<div class="xsec">
+  <h3>מה כדאי לזכור</h3>
+  <ul>
+    <li>זה כלי להשוואה בין תקופות, לא המלצה לקנות או למכור.</li>
+    <li>"רווח" כאן הוא רווח בדוחות. חלק ממנו מושקע בחזרה בחברות ולא מגיע לבעלי המניות.</li>
+    <li>הקו הוא הנחה שהעבר נמשך. כשהרווחים קופצים, הקו פחות אמין.</li>
+    <li>הורדת מס החברות בארה"ב ב-2018 הקפיצה את הרווחים. בלי הקפיצה הזו, המספר של 2026 גבוה בכשנה.</li>
+    <li>הנתונים של 2026 כוללים רווחים עד ספטמבר.</li>
+  </ul>
+  <details><summary>הגדרות מתקדמות</summary>
+    <div class="opts">
+      <label>כמה שנים אחורה
+        <select id="win"><option value="10">10 שנים</option><option value="15">15 שנים</option><option value="20" selected>20 שנים</option><option value="25">25 שנים</option><option value="30">30 שנים</option></select></label>
+      <label>איך מותחים את הקו
+        <select id="est"><option value="ppml" selected>לפי הממוצע (ברירת מחדל)</option><option value="ols">בסקאלה לוגריתמית</option><option value="rw">רק השנה הראשונה והאחרונה</option></select></label>
+    </div>
+    <p class="mute" style="font-size:15px">הנוסחה: <code>N = ln(1 + (P/E0)·g/(1+g)) / ln(1+g)</code>, כאשר P הוא המחיר, E0 הרווח לפי הקו היום ו-g קצב הצמיחה. בלי היוון.</p>
+  </details>
+  <details><summary>כל השנים בטבלה</summary><div class="scroll"><table id="tbl"></table></div></details>
+</div>
+<p class="foot">נתונים: מאגר המחירים, הרווחים והאינפלציה של פרופ' רוברט שילר, 1871 עד 2026.</p>
+
+      </div>
+    </section>
+
     <!-- MULTIPLES -->
     <section class="tabpanel" id="tab-multiples" role="tabpanel" aria-labelledby="tabbtn-multiples">
       <div class="panel-head">
@@ -771,7 +919,7 @@
   <footer class="app-footer" id="legal">
     <div class="foot-row">
       <p style="margin:0">הנתונים מ־<a href="https://fred.stlouisfed.org/" target="_blank" rel="noopener">FRED</a> (הבנק הפדרלי של סנט לואיס), <a href="https://shillerdata.com/" target="_blank" rel="noopener">רוברט שילר</a> (אוניברסיטת ייל), <a href="https://api.cbs.gov.il/index/data/price?id=120010" target="_blank" rel="noopener">הלמ"ס</a>, <a href="https://www.boi.org.il/roles/markets/exchangerates/usdollar/" target="_blank" rel="noopener">בנק ישראל</a> ו-<a href="https://www.multpl.com/" target="_blank" rel="noopener">multpl.com</a>.</p>
-      <span class="foot-brand">מבית HTH</span>
+      <span class="foot-brand hth-tagline" title="מבית HTH"><svg viewBox="0 0 292 187" role="img" aria-label="HTH · אנשים · נתונים · משמעות" focusable="false"><g transform="translate(46, 3)"><path class="hth-l" d="M19,18.000L26,18.000L31,23.000L31,121.000L26,126.000L19,126.000Z M78,28.958L66,28.958L66,28.958L66,23.000L71,18.000L78,18.000Z M78,126.000L71,126.000L66,121.000L66,48.958L66,48.958L78,48.958Z M122,18.000L129,18.000L134,23.000L134,121.000L129,126.000L122,126.000Z M181,126.000L174,126.000L169,121.000L169,23.000L174,18.000L181,18.000Z M25 73H72V84H25Z M128 73H175V84H128Z M93.5 37H106.5V122L102.5 126H97.5L93.5 122Z"/><path class="hth-a" d="M42,35.556L118,30.241L118,41.241L42,46.556Z M138,28.843L158,27.444L158,38.444L138,39.843Z"/></g><g transform="translate(0, 0)"><path class="hth-l" d="m 251.86903,159.871 q 0,-0.989 0.345,-1.495 0.368,-0.529 1.242,-0.966 l 1.564,-0.759 -3.611,-5.589 h 2.231 l 4.439,7.038 2.254,-1.081 v -5.957 h 1.886 v 5.129 q 0,0.989 -0.368,1.518 -0.345,0.506 -1.219,0.943 l -1.564,0.759 3.611,5.589 h -2.231 l -4.439,-7.038 -2.254,1.081 V 165 h -1.886 z m -9.08502,3.473 h 3.22 v -9.062 q 0,-0.345 -0.069,-0.621 -0.046,-0.299 -0.253,-0.506 -0.184,-0.207 -0.598,-0.322 -0.391,-0.115 -1.081,-0.115 h -1.058 v -1.656 h 1.196 q 1.104,0 1.817,0.207 0.736,0.184 1.15,0.598 0.437,0.391 0.598,0.989 0.184,0.575 0.184,1.357 V 165 h -5.106 z m -9.36101,1.932 q -1.932,0 -3.266,-0.483 -1.311,-0.506 -2.139,-1.518 -0.828,-1.035 -1.196,-2.576 -0.345,-1.541 -0.345,-3.657 v -5.98 h 1.886 v 6.509 h 4.14 v -6.509 h 1.863 v 6.256 q 0,0.828 -0.506,1.38 -0.483,0.529 -1.449,0.529 h -3.956 q 0.276,2.277 1.449,3.335 1.173,1.035 3.519,1.035 1.38,0 2.323,-0.345 0.966,-0.345 1.564,-1.081 0.621,-0.759 0.897,-1.909 0.276,-1.15 0.276,-2.76 v -6.44 h 1.886 v 5.98 q 0,2.116 -0.368,3.657 -0.345,1.541 -1.173,2.576 -0.828,1.012 -2.162,1.518 -1.311,0.483 -3.243,0.483 z m -12.35098,-14.214 h 1.886 v 7.682 h -1.886 z m -14.65099,0 h 6.394 q 2.231,0 3.358,1.173 1.15,1.173 1.15,3.404 V 165 h -10.902 z m 9.016,12.282 v -7.774 q 0,-1.541 -0.759,-2.185 -0.759,-0.667 -1.978,-0.667 h -4.393 v 10.626 z"/><path class="hth-a" d="m 195.19702,159.48 q -0.736,0 -1.081,-0.368 -0.322,-0.368 -0.322,-0.966 v -0.299 q 0,-0.598 0.322,-0.966 0.345,-0.368 1.081,-0.368 0.736,0 1.058,0.368 0.345,0.368 0.345,0.966 v 0.299 q 0,0.598 -0.345,0.966 -0.322,0.368 -1.058,0.368 z"/><path class="hth-l" d="m 178.98201,163.344 h 3.22 v -9.062 q 0,-0.345 -0.069,-0.621 -0.046,-0.299 -0.253,-0.506 -0.184,-0.207 -0.598,-0.322 -0.391,-0.115 -1.081,-0.115 h -1.058 v -1.656 h 1.196 q 1.104,0 1.817,0.207 0.736,0.184 1.15,0.598 0.437,0.391 0.598,0.989 0.184,0.575 0.184,1.357 V 165 h -5.106 z m -14.88103,0 h 2.208 l -0.391,-3.979 q -0.046,-0.46 -0.069,-0.897 -0.023,-0.437 -0.023,-0.828 0,-1.311 0.276,-2.277 0.299,-0.966 0.966,-1.771 l 0.644,-0.759 v -0.115 h -3.427 v -1.656 h 7.314 q 2.231,0 3.358,1.173 1.15,1.173 1.15,3.404 V 165 h -1.886 v -9.43 q 0,-1.541 -0.759,-2.185 -0.759,-0.667 -1.978,-0.667 h -2.852 l -0.207,0.414 q -0.437,0.851 -0.598,1.725 -0.161,0.874 -0.161,1.909 0,0.598 0.046,1.265 0.046,0.667 0.115,1.426 l 0.529,5.543 h -4.255 z m -5.28999,-12.282 h 1.886 V 165 h -1.886 z m -9.08501,12.282 h 3.22 v -9.062 q 0,-0.345 -0.069,-0.621 -0.046,-0.299 -0.253,-0.506 -0.184,-0.207 -0.598,-0.322 -0.391,-0.115 -1.081,-0.115 h -1.058 v -1.656 h 1.196 q 1.104,0 1.817,0.207 0.736,0.184 1.15,0.598 0.437,0.391 0.598,0.989 0.184,0.575 0.184,1.357 V 165 h -5.106 z m -4.64599,-12.282 h 1.886 v 7.682 h -1.886 z m -14.65099,0 h 6.394 q 2.231,0 3.358,1.173 1.15,1.173 1.15,3.404 V 165 h -10.902 z m 9.016,12.282 v -7.774 q 0,-1.541 -0.759,-2.185 -0.759,-0.667 -1.978,-0.667 h -4.393 v 10.626 z"/><path class="hth-a" d="m 119.205,159.48 q -0.736,0 -1.081,-0.368 -0.322,-0.368 -0.322,-0.966 v -0.299 q 0,-0.598 0.322,-0.966 0.345,-0.368 1.081,-0.368 0.736,0 1.058,0.368 0.345,0.368 0.345,0.966 v 0.299 q 0,0.598 -0.345,0.966 -0.322,0.368 -1.058,0.368 z"/><path class="hth-l" d="m 98.068011,154.65 -0.621,-3.588 h 1.886 l 0.391,2.415 h 0.115 q 0.482999,-1.173 1.471999,-1.932 0.989,-0.759 2.576,-0.759 0.92,0 1.679,0.299 0.782,0.299 1.334,0.943 0.575,0.621 0.874,1.61 0.322,0.966 0.322,2.323 V 165 h -5.957 v -1.656 h 4.071 v -6.969 q 0,-0.46 -0.046,-1.127 -0.046,-0.667 -0.345,-1.265 -0.276,-0.621 -0.897,-1.058 -0.621,-0.437 -1.748,-0.437 -1.081,0 -1.748,0.391 -0.644,0.391 -0.989,0.92 -0.345,0.529 -0.482999,1.081 -0.138,0.529 -0.184,0.805 l -1.61,9.315 h -1.886 z M 86.33799,165.276 q -1.932,0 -3.266,-0.483 -1.311,-0.506 -2.139,-1.518 -0.828,-1.035 -1.196,-2.576 -0.345,-1.541 -0.345,-3.657 v -5.98 h 1.886 v 6.509 h 4.14 v -6.509 h 1.863 v 6.256 q 0,0.828 -0.506,1.38 -0.483,0.529 -1.449,0.529 h -3.956 q 0.276,2.277 1.449,3.335 1.173,1.035 3.519,1.035 1.38,0 2.323,-0.345 0.966,-0.345 1.564,-1.081 0.621,-0.759 0.897,-1.909 0.276,-1.15 0.276,-2.76 v -6.44 h 1.886 v 5.98 q 0,2.116 -0.368,3.657 -0.345,1.541 -1.173,2.576 -0.828,1.012 -2.162,1.518 -1.311,0.483 -3.243,0.483 z m -20.607981,-10.626 -0.621,-3.588 h 1.886 l 0.391,2.415 h 0.115 q 0.483,-1.173 1.472,-1.932 0.989,-0.759 2.576,-0.759 0.92,0 1.679,0.299 0.782,0.299 1.334,0.943 0.575,0.621 0.874,1.61 0.322,0.966 0.322,2.323 V 165 h -5.957 v -1.656 h 4.071 v -6.969 q 0,-0.46 -0.046,-1.127 -0.046,-0.667 -0.345,-1.265 -0.276,-0.621 -0.897,-1.058 -0.621,-0.437 -1.748,-0.437 -1.081,0 -1.748,0.391 -0.644,0.391 -0.989,0.92 -0.345,0.529 -0.483,1.081 -0.138,0.529 -0.184,0.805 l -1.61,9.315 h -1.886 z m -15.847009,9.223 4.393,-0.69 -4.393,-12.121 h 2.024 l 2.783,7.682 1.357,4.002 q 1.656,-0.69 2.392,-2.369 0.759,-1.679 0.759,-4.393 v -4.922 h 1.863 v 4.692 q 0,2.116 -0.391,3.703 -0.368,1.564 -1.196,2.668 -0.805,1.104 -2.116,1.771 -1.288,0.667 -3.128,0.966 l -4.347,0.69 z m -4.807005,-12.811 h 1.886 V 165 h -1.886 z m -15.985021,12.282 h 2.208 l -0.391,-3.979 q -0.046,-0.46 -0.069,-0.897 -0.023,-0.437 -0.023,-0.828 0,-1.311 0.276,-2.277 0.299,-0.966 0.966,-1.771 l 0.644,-0.759 v -0.115 h -3.427 v -1.656 h 7.314 q 2.231,0 3.358,1.173 1.15,1.173 1.15,3.404 V 165 h -1.886 v -9.43 q 0,-1.541 -0.759,-2.185 -0.759,-0.667 -1.978,-0.667 h -2.852 l -0.207,0.414 q -0.437,0.851 -0.598,1.725 -0.161,0.874 -0.161,1.909 0,0.598 0.046,1.265 0.046,0.667 0.115,1.426 l 0.529,5.543 h -4.255 z"/></g></svg></span>
     </div>
     <details class="more">
       <summary>הבהרה משפטית מלאה</summary>
@@ -2173,10 +2321,19 @@
     ctx.fillText('נוצר במצפן כלכלי · ' + new Date().toLocaleDateString('he-IL'), W - padX, footY);
 
     try {
-      var lh = 18, ls = lh / 144;
-      ctx.save(); ctx.translate(padX, footY - lh + 3); ctx.scale(ls, ls);
-      ctx.fillStyle = '#252047'; ctx.fill(new Path2D('M19,18.000L26,18.000L31,23.000L31,121.000L26,126.000L19,126.000Z M78,28.958L66,28.958L66,28.958L66,23.000L71,18.000L78,18.000Z M78,126.000L71,126.000L66,121.000L66,48.958L66,48.958L78,48.958Z M122,18.000L129,18.000L134,23.000L134,121.000L129,126.000L122,126.000Z M181,126.000L174,126.000L169,121.000L169,23.000L174,18.000L181,18.000Z M25 73H72V84H25Z M128 73H175V84H128Z M93.5 37H106.5V122L102.5 126H97.5L93.5 122Z'));
-      ctx.fillStyle = '#0B7770'; ctx.fill(new Path2D('M42,35.556L118,30.241L118,41.241L42,46.556Z M138,28.843L158,27.444L158,38.444L138,39.843Z'));
+      var lh = 60, ls = lh / 187;
+      ctx.save(); ctx.translate(padX, footY - 42); ctx.scale(ls, ls);
+      ctx.save(); ctx.translate(46, 3);
+      ctx.fillStyle = '#252047'; ctx.fill(new Path2D("M19,18.000L26,18.000L31,23.000L31,121.000L26,126.000L19,126.000Z M78,28.958L66,28.958L66,28.958L66,23.000L71,18.000L78,18.000Z M78,126.000L71,126.000L66,121.000L66,48.958L66,48.958L78,48.958Z M122,18.000L129,18.000L134,23.000L134,121.000L129,126.000L122,126.000Z M181,126.000L174,126.000L169,121.000L169,23.000L174,18.000L181,18.000Z M25 73H72V84H25Z M128 73H175V84H128Z M93.5 37H106.5V122L102.5 126H97.5L93.5 122Z"));
+      ctx.fillStyle = '#0B7770'; ctx.fill(new Path2D("M42,35.556L118,30.241L118,41.241L42,46.556Z M138,28.843L158,27.444L158,38.444L138,39.843Z"));
+      ctx.restore();
+      ctx.save(); ctx.translate(0, 0);
+      ctx.fillStyle = '#252047'; ctx.fill(new Path2D("m 251.86903,159.871 q 0,-0.989 0.345,-1.495 0.368,-0.529 1.242,-0.966 l 1.564,-0.759 -3.611,-5.589 h 2.231 l 4.439,7.038 2.254,-1.081 v -5.957 h 1.886 v 5.129 q 0,0.989 -0.368,1.518 -0.345,0.506 -1.219,0.943 l -1.564,0.759 3.611,5.589 h -2.231 l -4.439,-7.038 -2.254,1.081 V 165 h -1.886 z m -9.08502,3.473 h 3.22 v -9.062 q 0,-0.345 -0.069,-0.621 -0.046,-0.299 -0.253,-0.506 -0.184,-0.207 -0.598,-0.322 -0.391,-0.115 -1.081,-0.115 h -1.058 v -1.656 h 1.196 q 1.104,0 1.817,0.207 0.736,0.184 1.15,0.598 0.437,0.391 0.598,0.989 0.184,0.575 0.184,1.357 V 165 h -5.106 z m -9.36101,1.932 q -1.932,0 -3.266,-0.483 -1.311,-0.506 -2.139,-1.518 -0.828,-1.035 -1.196,-2.576 -0.345,-1.541 -0.345,-3.657 v -5.98 h 1.886 v 6.509 h 4.14 v -6.509 h 1.863 v 6.256 q 0,0.828 -0.506,1.38 -0.483,0.529 -1.449,0.529 h -3.956 q 0.276,2.277 1.449,3.335 1.173,1.035 3.519,1.035 1.38,0 2.323,-0.345 0.966,-0.345 1.564,-1.081 0.621,-0.759 0.897,-1.909 0.276,-1.15 0.276,-2.76 v -6.44 h 1.886 v 5.98 q 0,2.116 -0.368,3.657 -0.345,1.541 -1.173,2.576 -0.828,1.012 -2.162,1.518 -1.311,0.483 -3.243,0.483 z m -12.35098,-14.214 h 1.886 v 7.682 h -1.886 z m -14.65099,0 h 6.394 q 2.231,0 3.358,1.173 1.15,1.173 1.15,3.404 V 165 h -10.902 z m 9.016,12.282 v -7.774 q 0,-1.541 -0.759,-2.185 -0.759,-0.667 -1.978,-0.667 h -4.393 v 10.626 z"));
+      ctx.fillStyle = '#0B7770'; ctx.fill(new Path2D("m 195.19702,159.48 q -0.736,0 -1.081,-0.368 -0.322,-0.368 -0.322,-0.966 v -0.299 q 0,-0.598 0.322,-0.966 0.345,-0.368 1.081,-0.368 0.736,0 1.058,0.368 0.345,0.368 0.345,0.966 v 0.299 q 0,0.598 -0.345,0.966 -0.322,0.368 -1.058,0.368 z"));
+      ctx.fillStyle = '#252047'; ctx.fill(new Path2D("m 178.98201,163.344 h 3.22 v -9.062 q 0,-0.345 -0.069,-0.621 -0.046,-0.299 -0.253,-0.506 -0.184,-0.207 -0.598,-0.322 -0.391,-0.115 -1.081,-0.115 h -1.058 v -1.656 h 1.196 q 1.104,0 1.817,0.207 0.736,0.184 1.15,0.598 0.437,0.391 0.598,0.989 0.184,0.575 0.184,1.357 V 165 h -5.106 z m -14.88103,0 h 2.208 l -0.391,-3.979 q -0.046,-0.46 -0.069,-0.897 -0.023,-0.437 -0.023,-0.828 0,-1.311 0.276,-2.277 0.299,-0.966 0.966,-1.771 l 0.644,-0.759 v -0.115 h -3.427 v -1.656 h 7.314 q 2.231,0 3.358,1.173 1.15,1.173 1.15,3.404 V 165 h -1.886 v -9.43 q 0,-1.541 -0.759,-2.185 -0.759,-0.667 -1.978,-0.667 h -2.852 l -0.207,0.414 q -0.437,0.851 -0.598,1.725 -0.161,0.874 -0.161,1.909 0,0.598 0.046,1.265 0.046,0.667 0.115,1.426 l 0.529,5.543 h -4.255 z m -5.28999,-12.282 h 1.886 V 165 h -1.886 z m -9.08501,12.282 h 3.22 v -9.062 q 0,-0.345 -0.069,-0.621 -0.046,-0.299 -0.253,-0.506 -0.184,-0.207 -0.598,-0.322 -0.391,-0.115 -1.081,-0.115 h -1.058 v -1.656 h 1.196 q 1.104,0 1.817,0.207 0.736,0.184 1.15,0.598 0.437,0.391 0.598,0.989 0.184,0.575 0.184,1.357 V 165 h -5.106 z m -4.64599,-12.282 h 1.886 v 7.682 h -1.886 z m -14.65099,0 h 6.394 q 2.231,0 3.358,1.173 1.15,1.173 1.15,3.404 V 165 h -10.902 z m 9.016,12.282 v -7.774 q 0,-1.541 -0.759,-2.185 -0.759,-0.667 -1.978,-0.667 h -4.393 v 10.626 z"));
+      ctx.fillStyle = '#0B7770'; ctx.fill(new Path2D("m 119.205,159.48 q -0.736,0 -1.081,-0.368 -0.322,-0.368 -0.322,-0.966 v -0.299 q 0,-0.598 0.322,-0.966 0.345,-0.368 1.081,-0.368 0.736,0 1.058,0.368 0.345,0.368 0.345,0.966 v 0.299 q 0,0.598 -0.345,0.966 -0.322,0.368 -1.058,0.368 z"));
+      ctx.fillStyle = '#252047'; ctx.fill(new Path2D("m 98.068011,154.65 -0.621,-3.588 h 1.886 l 0.391,2.415 h 0.115 q 0.482999,-1.173 1.471999,-1.932 0.989,-0.759 2.576,-0.759 0.92,0 1.679,0.299 0.782,0.299 1.334,0.943 0.575,0.621 0.874,1.61 0.322,0.966 0.322,2.323 V 165 h -5.957 v -1.656 h 4.071 v -6.969 q 0,-0.46 -0.046,-1.127 -0.046,-0.667 -0.345,-1.265 -0.276,-0.621 -0.897,-1.058 -0.621,-0.437 -1.748,-0.437 -1.081,0 -1.748,0.391 -0.644,0.391 -0.989,0.92 -0.345,0.529 -0.482999,1.081 -0.138,0.529 -0.184,0.805 l -1.61,9.315 h -1.886 z M 86.33799,165.276 q -1.932,0 -3.266,-0.483 -1.311,-0.506 -2.139,-1.518 -0.828,-1.035 -1.196,-2.576 -0.345,-1.541 -0.345,-3.657 v -5.98 h 1.886 v 6.509 h 4.14 v -6.509 h 1.863 v 6.256 q 0,0.828 -0.506,1.38 -0.483,0.529 -1.449,0.529 h -3.956 q 0.276,2.277 1.449,3.335 1.173,1.035 3.519,1.035 1.38,0 2.323,-0.345 0.966,-0.345 1.564,-1.081 0.621,-0.759 0.897,-1.909 0.276,-1.15 0.276,-2.76 v -6.44 h 1.886 v 5.98 q 0,2.116 -0.368,3.657 -0.345,1.541 -1.173,2.576 -0.828,1.012 -2.162,1.518 -1.311,0.483 -3.243,0.483 z m -20.607981,-10.626 -0.621,-3.588 h 1.886 l 0.391,2.415 h 0.115 q 0.483,-1.173 1.472,-1.932 0.989,-0.759 2.576,-0.759 0.92,0 1.679,0.299 0.782,0.299 1.334,0.943 0.575,0.621 0.874,1.61 0.322,0.966 0.322,2.323 V 165 h -5.957 v -1.656 h 4.071 v -6.969 q 0,-0.46 -0.046,-1.127 -0.046,-0.667 -0.345,-1.265 -0.276,-0.621 -0.897,-1.058 -0.621,-0.437 -1.748,-0.437 -1.081,0 -1.748,0.391 -0.644,0.391 -0.989,0.92 -0.345,0.529 -0.483,1.081 -0.138,0.529 -0.184,0.805 l -1.61,9.315 h -1.886 z m -15.847009,9.223 4.393,-0.69 -4.393,-12.121 h 2.024 l 2.783,7.682 1.357,4.002 q 1.656,-0.69 2.392,-2.369 0.759,-1.679 0.759,-4.393 v -4.922 h 1.863 v 4.692 q 0,2.116 -0.391,3.703 -0.368,1.564 -1.196,2.668 -0.805,1.104 -2.116,1.771 -1.288,0.667 -3.128,0.966 l -4.347,0.69 z m -4.807005,-12.811 h 1.886 V 165 h -1.886 z m -15.985021,12.282 h 2.208 l -0.391,-3.979 q -0.046,-0.46 -0.069,-0.897 -0.023,-0.437 -0.023,-0.828 0,-1.311 0.276,-2.277 0.299,-0.966 0.966,-1.771 l 0.644,-0.759 v -0.115 h -3.427 v -1.656 h 7.314 q 2.231,0 3.358,1.173 1.15,1.173 1.15,3.404 V 165 h -1.886 v -9.43 q 0,-1.541 -0.759,-2.185 -0.759,-0.667 -1.978,-0.667 h -2.852 l -0.207,0.414 q -0.437,0.851 -0.598,1.725 -0.161,0.874 -0.161,1.909 0,0.598 0.046,1.265 0.046,0.667 0.115,1.426 l 0.529,5.543 h -4.255 z"));
+      ctx.restore();
       ctx.restore();
     } catch (e) {}
 
@@ -2259,6 +2416,118 @@
   });
 
 })();
+</script>
+<script>
+{
+const D=[[1871,126.63,10.686,null],[1872,132.41,11.23,null],[1873,122.64,12.763,null],[1874,133.3,13.506,null],[1875,134.99,11.121,null],[1876,112.54,8.802,null],[1877,115.49,10.661,null],[1878,142.53,12.807,null],[1879,171.41,13.239,null],[1880,207.53,17.412,null],[1881,199.51,14.606,15.96],[1882,197.55,14.546,15.38],[1883,195.51,14.645,14.9],[1884,177.13,12.652,13.43],[1885,214.83,11.154,16.3],[1886,244.36,14.297,18.19],[1887,215.09,14.693,15.46],[1888,209.78,10.612,14.95],[1889,230.49,12.998,16.61],[1890,196.78,12.405,14.44],[1891,243.12,15.279,18.21],[1892,244.68,16.431,18.01],[1893,211.69,12.481,15.61],[1894,221.18,8.23,16.67],[1895,215.96,12.498,16.55],[1896,214.13,10.656,16.5],[1897,241.02,15.73,18.75],[1898,282.45,17.497,21.4],[1899,257.52,20.533,18.51],[1900,305.08,21.316,20.74],[1901,336.25,21.148,21.68],[1902,317.81,24.872,19.63],[1903,274.45,22.139,16.04],[1904,329.16,19.55,18.16],[1905,380.63,26.732,19.58],[1906,371.96,28.729,17.66],[1907,253.74,25.49,11.33],[1908,337.57,21.682,14.58],[1909,348.43,25.709,14.75],[1910,331.35,26.728,13.74],[1911,340.56,22.056,13.93],[1912,326.79,24.387,13.39],[1913,271.7,21.29,11.17],[1914,245.93,17.399,10.17],[1915,311.04,28.873,12.88],[1916,285.5,44.573,11.41],[1917,167.74,31.574,6.41],[1918,161.8,20.276,6.13],[1919,159.49,16.629,6.16],[1920,118.63,13.936,4.78],[1921,142.79,5.665,6.11],[1922,175.57,13.798,7.96],[1923,167.02,19.143,7.81],[1924,198.47,18.167,9.31],[1925,235.24,23.599,11.15],[1926,257.56,23.675,13.01],[1927,341.07,21.683,18.65],[1928,457.5,27.272,25.3],[1929,420.46,31.633,22.01],[1930,325.56,20.36,16.06],[1931,195.36,14.119,9.31],[1932,175.94,10.577,8.26],[1933,255.25,11.265,12.28],[1934,233.53,12.358,11.64],[1935,319.33,18.611,16.16],[1936,411.8,24.621,21.13],[1937,258.62,26.519,13.01],[1938,306.32,15.449,15.76],[1939,298.59,21.725,16.28],[1940,252.38,25.166,13.91],[1941,190.99,25.291,10.09],[1942,190.37,20.596,9.62],[1943,222.96,18.257,10.74],[1944,248.71,17.656,11.64],[1945,321.79,17.825,15.02],[1946,237.82,16.661,11.37],[1947,217.06,23.251,10.68],[1948,213.0,32.111,10.16],[1949,236.84,33.221,10.53],[1950,266.97,38.39,11.31],[1951,298.53,31.116,12.15],[1952,329.59,30.377,12.93],[1953,311.93,31.533,11.75],[1954,442.61,35.06,15.79],[1955,572.1,45.647,18.94],[1956,568.62,41.753,17.2],[1957,479.9,40.101,13.67],[1958,625.48,33.794,17.36],[1959,678.87,38.967,18.62],[1960,644.13,37.083,17.56],[1961,808.13,35.934,22.04],[1962,696.33,40.797,18.59],[1963,811.17,43.965,21.04],[1964,909.41,49.283,22.75],[1965,974.82,55.154,23.69],[1966,835.4,57.008,19.74],[1967,950.02,53.133,21.75],[1968,1013.82,54.832,22.28],[1969,816.7,51.811,17.33],[1970,764.61,43.559,15.87],[1971,815.41,46.868,16.6],[1972,934.3,51.049,18.65],[1973,693.29,59.688,13.49],[1974,436.72,57.886,8.29],[1975,540.1,48.469,10.25],[1976,607.94,57.543,11.6],[1977,510.56,59.262,9.68],[1978,479.75,61.548,9.01],[1979,474.97,65.473,8.75],[1980,522.77,58.033,9.39],[1981,445.07,55.221,7.83],[1982,482.67,43.766,8.47],[1983,548.44,46.805,9.82],[1984,527.93,53.403,9.6],[1985,640.94,45.172,11.69],[1986,760.29,44.284,14.09],[1987,705.75,51.247,13.39],[1988,775.44,66.606,14.7],[1989,934.23,61.29,17.65],[1990,830.33,53.899,15.85],[1991,952.09,39.136,18.44],[1992,1037.49,45.464,20.45],[1993,1079.99,50.737,21.16],[1994,1027.57,69.078,19.91],[1995,1353.01,74.765,25.03],[1996,1583.69,82.525,27.72],[1997,2016.26,83.217,33.03],[1998,2453.72,77.753,38.82],[1999,2868.74,96.724,44.2],[2000,2584.91,97.109,37.27],[2001,2189.69,47.22,30.5],[2002,1679.76,51.541,23.1],[2003,1981.51,89.372,26.64],[2004,2129.59,103.975,27.14],[2005,2167.19,119.91,26.44],[2006,2371.98,136.499,27.28],[2007,2379.96,106.479,25.96],[2008,1410.66,23.919,15.38],[2009,1737.63,79.763,20.32],[2010,1914.24,119.261,22.4],[2011,1861.87,130.207,20.52],[2012,2093.42,127.331,21.24],[2013,2621.42,145.298,24.86],[2014,2956.52,147.245,26.79],[2015,2934.75,123.629,25.97],[2016,3144.71,132.346,27.87],[2017,3652.39,150.628,32.09],[2018,3453.4,178.083,28.29],[2019,4177.73,183.416,30.33],[2020,4794.38,122.127,33.77],[2021,5666.4,239.843,38.3],[2022,4454.68,196.695,28.32],[2023,5161.42,211.996,31.45],[2024,6436.19,225.04,37.71],[2025,7146.77,245.921,39.59],[2026,7405.98,296.395,38.33]];
+const Y=D.map(r=>r[0]),P=D.map(r=>r[1]),E=D.map(r=>r[2]),C=D.map(r=>r[3]);
+const $=id=>document.getElementById(id);
+const st={year:2026,win:20,est:'ppml',mode:'val'};
+try{Object.assign(st,JSON.parse(localStorage.getItem('xtp-ui')||'{}'))}catch(e){}
+const f1=(v,d=1)=>v==null||isNaN(v)?'—':(v===Infinity?'∞':v.toFixed(d));
+
+function solve2(a,b,c,d,e,f){const det=a*d-b*c;return[(e*d-b*f)/det,(a*f-c*e)/det]}
+function fit(t,e,est){
+  if(est==='rw'){if(e[0]<=0||e[e.length-1]<=0)return null;const b=(Math.log(e[e.length-1])-Math.log(e[0]))/(t.length-1);return{a:Math.log(e[e.length-1]),b}}
+  if(est==='ols'){if(e.some(v=>v<=0))return null;const n=t.length,l=e.map(Math.log);const mt=t.reduce((s,v)=>s+v,0)/n,ml=l.reduce((s,v)=>s+v,0)/n;let sxy=0,sxx=0;t.forEach((v,i)=>{sxy+=(v-mt)*(l[i]-ml);sxx+=(v-mt)**2});const b=sxy/sxx;return{a:ml-b*mt,b}}
+  let a=Math.log(Math.max(1e-9,e.reduce((s,v)=>s+v,0)/e.length)),b=0;
+  for(let k=0;k<100;k++){let s00=0,s01=0,s11=0,r0=0,r1=0;
+    t.forEach((x,i)=>{const mu=Math.exp(a+b*x),z=a+b*x+(e[i]-mu)/mu;s00+=mu;s01+=mu*x;s11+=mu*x*x;r0+=mu*z;r1+=mu*x*z});
+    const [na,nb]=solve2(s00,s01,s01,s11,r0,r1);const dd=Math.abs(na-a)+Math.abs(nb-b);a=na;b=nb;if(dd<1e-12)break}
+  return{a,b}
+}
+function payback(pe,g){if(Math.abs(g)<1e-9)return pe;const v=1+pe*g/(1+g);return v<=0?Infinity:Math.log(v)/Math.log(1+g)}
+let S=[];
+function compute(){
+  S=Y.map((y,i)=>{
+    if(i<st.win-1)return null;const idx=[];for(let k=i-st.win+1;k<=i;k++)idx.push(k);
+    if(idx.some(k=>E[k]==null))return null;
+    const t=idx.map(k=>Y[k]-y),e=idx.map(k=>E[k]);const r=fit(t,e,st.est);if(!r)return{y,N:NaN};
+    const E0=Math.exp(r.a),g=Math.exp(r.b)-1;return{y,E0,g,a:r.a,b:r.b,pe0:P[i]/E0,N:payback(P[i]/E0,g),idx}
+  });
+}
+const inv=v=>v===Infinity?0:1/v;
+function pct(vals,i){ // share of earlier valid years that were cheaper (higher 1/value)
+  const v=vals[i];if(v==null||isNaN(v))return null;let n=0,c=0;
+  for(let j=0;j<i;j++){const w=vals[j];if(w==null||isNaN(w))continue;n++;if(inv(w)>inv(v))c++}
+  return n>=10?c/n*100:null}
+let NV,NP,CP;
+function series(){NV=S.map(s=>s?s.N:null);NP=NV.map((_,i)=>pct(NV,i));CP=C.map((_,i)=>pct(C,i))}
+
+const s1=$('s1'),tip=$('tip');let geo=null;
+function draw1(){
+  const W=s1.clientWidth,H=s1.clientHeight,m={l:38,r:44,t:14,b:28},iw=W-m.l-m.r,ih=H-m.t-m.b;
+  const x0=1890,x1=2026,X=y=>m.l+(y-x0)/(x1-x0)*iw;
+  const A=st.mode==='val'?NV:NP,B=st.mode==='val'?C:CP;
+  let ymax=100;if(st.mode==='val'){const fin=[...A,...B].filter(v=>v!=null&&isFinite(v)&&v>0);ymax=Math.min(80,Math.ceil(Math.max(...fin,10)/10)*10)}
+  const Yp=v=>m.t+ih-(Math.min(v,ymax))/ymax*ih;
+  let g='';const step=st.mode==='val'?(ymax>40?10:5):25;
+  for(let v=0;v<=ymax;v+=step)g+=`<line class="grid" x1="${m.l}" x2="${W-m.r}" y1="${Yp(v)}" y2="${Yp(v)}"/><text class="ax" x="${m.l-6}" y="${Yp(v)+4}" text-anchor="end">${v}${st.mode==='pct'?'%':''}</text>`;
+  const dec=W<520?40:20;for(let y=1900;y<=2020;y+=dec)g+=`<text class="ax" x="${X(y)}" y="${H-8}" text-anchor="middle">${y}</text>`;
+  const path=(vals)=>{let d='',pen=false;Y.forEach((y,i)=>{const v=vals[i];if(y<x0||v==null||isNaN(v)){pen=false;return}const yy=Yp(v===Infinity?ymax:v);d+=(pen?'L':'M')+X(y).toFixed(1)+','+yy.toFixed(1);pen=true});return d};
+  g+=`<path d="${path(B)}" fill="none" stroke="var(--c)" stroke-width="2" stroke-linejoin="round"/><path d="${path(A)}" fill="none" stroke="var(--x)" stroke-width="2.4" stroke-linejoin="round"/>`;
+  const si=Y.indexOf(st.year),sx=X(st.year);
+  g+=`<line x1="${sx}" x2="${sx}" y1="${m.t}" y2="${m.t+ih}" stroke="var(--ink)" stroke-width="1" stroke-dasharray="3 3"/>`;
+  [[A,'--x'],[B,'--c']].forEach(([vals,k])=>{const v=vals[si];if(v!=null&&!isNaN(v))g+=`<circle cx="${sx}" cy="${Yp(v===Infinity?ymax:v)}" r="5" fill="var(${k})" stroke="var(--bg)" stroke-width="2"/>`});
+  const li=Y.length-1;[[A,'--x'],[B,'--c']].forEach(([vals,k])=>{const v=vals[li];if(v!=null&&isFinite(v))g+=`<text x="${X(2026)+6}" y="${Yp(v)+4}" style="font:700 13px Heebo;fill:var(--ink)">${f1(v,st.mode==='pct'?0:1)}</text>`});
+  g+=`<rect id="hit" x="${m.l}" y="${m.t}" width="${iw}" height="${ih}" fill="transparent" style="cursor:crosshair"/>`;
+  s1.innerHTML=g;geo={X,x0,x1,m,iw};
+}
+function yearAt(ev){const r=s1.getBoundingClientRect(),px=ev.clientX-r.left;const y=Math.round(geo.x0+(px-geo.m.l)/geo.iw*(geo.x1-geo.x0));return Math.max(1890,Math.min(2026,y))}
+s1.addEventListener('pointermove',ev=>{if(!geo)return;const y=yearAt(ev),i=Y.indexOf(y),pc=st.mode==='pct';
+  tip.innerHTML=`<b>${y}</b><br>שנים להחזר: ${f1(pc?NP[i]:NV[i],pc?0:1)}${pc?'%':''}<br>מכפיל שילר: ${f1(pc?CP[i]:C[i],pc?0:1)}${pc?'%':''}`;
+  tip.style.display='block';const r=s1.getBoundingClientRect(),px=ev.clientX-r.left;tip.style.left=Math.min(px+12,r.width-140)+'px';tip.style.top='10px'});
+s1.addEventListener('pointerleave',()=>tip.style.display='none');
+s1.addEventListener('click',ev=>{if(geo)setYear(yearAt(ev))});
+
+const s2=$('s2');
+function draw2(){
+  const i=Y.indexOf(st.year),s=S[i],W=s2.clientWidth,H=s2.clientHeight,m={l:44,r:14,t:12,b:28},iw=W-m.l-m.r,ih=H-m.t-m.b;
+  if(!s||!s.idx){s2.innerHTML=`<text class="ax" x="${W/2}" y="${H/2}" text-anchor="middle">אין מספיק נתונים לשנה הזו</text>`;$('fitnote').textContent='';return}
+  const ys=s.idx.map(k=>Y[k]),es=s.idx.map(k=>E[k]);const pos=es.filter(v=>v>0);
+  const fitv=ys.map(y=>Math.exp(s.a+s.b*(y-st.year)));
+  let lo=Math.log(Math.min(...pos,...fitv)),hi=Math.log(Math.max(...pos,...fitv));const pad=(hi-lo)*.12+.05;lo-=pad;hi+=pad;
+  const X=y=>m.l+(y-ys[0])/(ys[ys.length-1]-ys[0])*iw,Yp=v=>m.t+ih-(Math.log(v)-lo)/(hi-lo)*ih;
+  let g='';const ticks=[];const p10=Math.pow(10,Math.floor(lo/Math.LN10));[1,2,5].forEach(f=>{for(let b=p10;b<Math.exp(hi)*10;b*=10){const v=f*b;if(Math.log(v)>=lo&&Math.log(v)<=hi)ticks.push(v)}});
+  ticks.sort((a,b)=>a-b).forEach(v=>g+=`<line class="grid" x1="${m.l}" x2="${W-m.r}" y1="${Yp(v)}" y2="${Yp(v)}"/><text class="ax" x="${m.l-6}" y="${Yp(v)+4}" text-anchor="end">${v>=1?Math.round(v):v}</text>`);
+  const dt=Math.max(1,Math.ceil(ys.length/(W<520?4:6)));ys.forEach((y,k)=>{if(k%dt===0||k===ys.length-1)g+=`<text class="ax" x="${X(y)}" y="${H-8}" text-anchor="middle">${y}</text>`});
+  g+=`<path d="${ys.map((y,k)=>(k?'L':'M')+X(y).toFixed(1)+','+Yp(fitv[k]).toFixed(1)).join('')}" fill="none" stroke="var(--x)" stroke-width="2"/>`;
+  ys.forEach((y,k)=>{if(es[k]>0)g+=`<circle cx="${X(y)}" cy="${Yp(es[k])}" r="4.5" fill="var(--ink)" opacity=".75"><title>${y}: ${es[k].toFixed(1)}</title></circle>`});
+  g+=`<circle cx="${X(st.year)}" cy="${Yp(s.E0)}" r="6" fill="var(--x)" stroke="var(--bg)" stroke-width="2"/>`;
+  s2.innerHTML=g;
+  const neg=es.filter(v=>v<=0).length;
+  $('fitnote').textContent=`כל נקודה היא הרווח של שנה אחת בשנים שלפני ${st.year}, במחירי היום. הקו הכחול הוא המגמה, והעיגול הכחול הוא הרווח "האמיתי" של ${st.year} לפי הקו.${neg?' שנים עם הפסד לא מוצגות.':''}`;
+}
+function kpis(){
+  const i=Y.indexOf(st.year),s=S[i],pX=NP[i],pC=CP[i];
+  const cell=(cls,l,v,e)=>`<div class="${cls}"><small>${l}</small><strong>${v}</strong><em>${e||''}</em></div>`;
+  $('big').innerHTML=cell('x','שנים להחזר (XTP)',s&&!isNaN(s.N)?f1(s.N):'—',pX!=null?`יקר מ-${Math.round(pX)}% מהשנים שלפני`:'')+
+    cell('c','מכפיל שילר',f1(C[i]),pC!=null?`יקר מ-${Math.round(pC)}% מהשנים שלפני`:'')+
+    cell('','צמיחת הרווחים בשנה',s&&s.g!=null?(s.g*100).toFixed(1)+'%':'—','אחרי אינפלציה, לפי הקו');
+  $('sum').innerHTML=(pX!=null&&pC!=null)?`ב-<b>${st.year}</b>, לפי שילר השוק היה יקר מ-<b>${Math.round(pC)}%</b> מכל השנים שלפניו. כשמתחשבים בצמיחת הרווחים, הוא יקר רק מ-<b>${Math.round(pX)}%</b> מהן.`:`ב-<b>${st.year}</b> אין עדיין מספיק שנים קודמות להשוואה.`;
+  if(pX!=null&&pC!=null&&Math.round(pX)===Math.round(pC))$('sum').innerHTML=`ב-<b>${st.year}</b>, לפי שני המדדים השוק היה יקר מ-<b>${Math.round(pX)}%</b> מהשנים שלפניו.`;
+  else if(pX!=null&&pC!=null&&pX>pC)$('sum').innerHTML=`ב-<b>${st.year}</b>, כשמתחשבים בצמיחת הרווחים, השוק היה יקר מ-<b>${Math.round(pX)}%</b> מהשנים שלפניו. לפי שילר, רק מ-<b>${Math.round(pC)}%</b>.`;
+}
+function table(){
+  let h='<thead><tr><th>שנה</th><th>שנים להחזר</th><th>יקר מ-% מהשנים שלפני</th><th>מכפיל שילר</th><th>יקר מ-% מהשנים שלפני</th><th>צמיחה</th></tr></thead><tbody>';
+  for(let i=Y.length-1;i>=0;i--){if(Y[i]<1890)continue;const s=S[i];
+    h+=`<tr${Y[i]===st.year?' class="sel"':''}><td>${Y[i]}</td><td>${f1(NV[i])}</td><td>${NP[i]==null?'—':Math.round(NP[i])+'%'}</td><td>${f1(C[i])}</td><td>${CP[i]==null?'—':Math.round(CP[i])+'%'}</td><td>${s&&s.g!=null?(s.g*100).toFixed(1)+'%':'—'}</td></tr>`}
+  $('tbl').innerHTML=h+'</tbody>';
+}
+function save(){try{localStorage.setItem('xtp-ui',JSON.stringify(st))}catch(e){}}
+function render(){$('yr').value=st.year;$('yo').textContent=st.year;$('win').value=st.win;$('est').value=st.est;
+  $('mv').setAttribute('aria-pressed',st.mode==='val');$('mp').setAttribute('aria-pressed',st.mode==='pct');
+  draw1();draw2();kpis();table();save()}
+function setYear(y){st.year=y;render()}
+function recalc(){compute();series();render()}
+$('yr').addEventListener('input',e=>setYear(+e.target.value));
+$('win').addEventListener('change',e=>{st.win=+e.target.value;recalc()});
+$('est').addEventListener('change',e=>{st.est=e.target.value;recalc()});
+$('mv').addEventListener('click',()=>{st.mode='val';render()});
+$('mp').addEventListener('click',()=>{st.mode='pct';render()});
+const ro1=new ResizeObserver(()=>{draw1();draw2()});ro1.observe(s1);ro1.observe(s2);
+recalc();
+}
 </script>
 <script>
 /* Layout helpers for the redesign. Presentation only: they press the same
