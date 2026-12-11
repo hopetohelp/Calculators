@@ -5,7 +5,11 @@ CREATE TABLE images(id INTEGER PRIMARY KEY AUTOINCREMENT, participant TEXT NOT N
 CREATE TABLE threads(participant TEXT PRIMARY KEY, created_at TEXT NOT NULL, updated_at TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'open', owner_seen_id INTEGER NOT NULL DEFAULT 0);
 CREATE TABLE owner_tokens(hash TEXT PRIMARY KEY, kind TEXT NOT NULL CHECK(kind IN ('invite','session')), created_at TEXT NOT NULL, expires_at TEXT, label TEXT);
 CREATE TABLE rate(ip TEXT NOT NULL, hour TEXT NOT NULL, n INTEGER NOT NULL, PRIMARY KEY(ip, hour));
+CREATE TABLE owner_auth(email TEXT PRIMARY KEY, pass TEXT, setup_until TEXT, updated_at TEXT);
 CREATE TABLE claude_notes(participant TEXT PRIMARY KEY, handled_id INTEGER NOT NULL DEFAULT 0, note TEXT, updated_at TEXT);
+
+-- פתיחת הכניסה לתיבה: המייל של מקווה לעזור, והחלון לקביעת סיסמה בכניסה הראשונה (48 שעות)
+-- INSERT INTO owner_auth VALUES ('hopetohelp.il@gmail.com', NULL, strftime('%Y-%m-%dT%H:%M:%fZ', 'now', '+48 hours'), NULL);
 
 -- חשבונות והיסטוריית חישובים (רשות; השרת עובד גם בלעדיהם כל עוד לא קוראים ל-/api/account)
 CREATE TABLE users(id INTEGER PRIMARY KEY AUTOINCREMENT, email TEXT NOT NULL UNIQUE, pass TEXT, google_sub TEXT UNIQUE, created_at TEXT NOT NULL);
