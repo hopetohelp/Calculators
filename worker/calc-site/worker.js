@@ -453,7 +453,11 @@ export default {
     if (url.pathname !== "/" && url.pathname !== "/index.html") {
       return Response.redirect(url.origin + "/", 301);
     }
-    const r = await fetch(ORIGIN, { cf: { cacheTtl: 300, cacheEverything: true } });
+    // בבנייה של Cloudflare (build.mjs) הדף compass/index.html נכנס לתוך ה-Worker כ-COMPASS_HTML.
+    // בלי בנייה (העלאה ידנית של worker.js) הדף נטען מ-GitHub Pages כמו קודם.
+    const r = typeof COMPASS_HTML === "string"
+      ? new Response(COMPASS_HTML, { status: 200 })
+      : await fetch(ORIGIN, { cf: { cacheTtl: 300, cacheEverything: true } });
     const h = new Headers(r.headers);
     h.set("content-type", "text/html; charset=utf-8");
     h.set("cache-control", "public, max-age=300");

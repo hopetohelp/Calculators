@@ -10,6 +10,15 @@ Serves `compass/` from GitHub Pages at calc.hopetohelp.net and runs the site cha
 
 Tables: messages, images, threads, owner_tokens, owner_auth, rate, claude_notes, users, user_sessions, google_links, calc_history.
 
-`worker.js` is deployed with `inbox.html` appended as `const INBOX_HTML = <json string>;`, with a D1 binding `DB`.
+## Publishing
+
+Every push to `claude/economic-data-files-nu2bak` publishes the Worker through Cloudflare Workers Builds, from this folder (`worker/calc-site`):
+
+- build: `node scripts/shabbat-guard.mjs && node build.mjs`
+- deploy: `npx wrangler@4 deploy` (settings in `wrangler.toml`: D1 `DB`, the daily cron, the custom domain; `GOOGLE_CLIENT_ID` stays as set in the dashboard)
+
+`build.mjs` writes `dist/worker.js`: `worker.js`, then `inbox.html` as `const INBOX_HTML`, then `compass/index.html` as `const COMPASS_HTML`, so the page itself is published from here too. Without `COMPASS_HTML` (a manual upload of `worker.js` + `INBOX_HTML`, as before) the Worker still loads the page from GitHub Pages.
+
+Shabbat: `scripts/shabbat-guard.mjs` stops the build from Friday 16:00 to Saturday 20:00, Israel time, so nothing is published then. A push in that window is published by the next push or by running the build again.
 
 The assistant (Claude) reads and answers the chat straight from D1; see `site-kit/chat/assistant/`.
