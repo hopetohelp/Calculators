@@ -1,0 +1,77 @@
+<!-- חשבונות: הדביקו בתוך <body>. הכפתור יושב בכותרת האתר, והחלון בסוף ה-body. -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8.2" r="3.7"/><path d="M4.8 20c.9-3.7 3.7-5.8 7.2-5.8s6.3 2.1 7.2 5.8"/></symbol>
+    <symbol id="i-history" viewBox="0 0 24 24"><path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3M4.5 4.5v3.7h3.7M12 8v4.3l2.8 1.8"/></symbol>
+</svg>
+
+<!-- הכפתור -->
+      <button class="feedback-btn" id="acctBtn" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="acctPanel" aria-label="החשבון שלי והיסטוריית חישובים">
+        <svg class="ico"><use href="#i-user"/></svg><span class="btn-label" id="acctLabel">כניסה</span>
+      </button>
+
+<!-- חלון החשבון -->
+<div class="acct-panel" id="acctPanel" role="dialog" aria-labelledby="acctTitle" hidden>
+  <div class="acct-head">
+    <h2 id="acctTitle">החשבון שלי</h2>
+    <button class="chat-x" id="acctClose" type="button" aria-label="סגירה">✕</button>
+  </div>
+  <div class="acct-body">
+    <section id="acctOut">
+      <p class="acct-lead">עם חשבון, כל החישובים שלכם נשמרים ומסתנכרנים בין הטלפון למחשב, וגם השיחה בצ׳אט.</p>
+      <div class="acct-switch" role="tablist" aria-label="כניסה או הרשמה">
+        <button type="button" role="tab" id="acctModeIn" aria-selected="true">כניסה</button>
+        <button type="button" role="tab" id="acctModeUp" aria-selected="false">הרשמה</button>
+      </div>
+      <form id="acctForm" novalidate>
+        <label for="acctEmail">מייל</label>
+        <input type="email" id="acctEmail" autocomplete="email" dir="ltr" required>
+        <label for="acctPass">סיסמה</label>
+        <div class="acct-pass">
+          <input type="password" id="acctPass" autocomplete="current-password" dir="ltr" required minlength="8" aria-describedby="acctPassHint">
+          <button type="button" id="acctShowPass" aria-pressed="false" aria-label="הצגת הסיסמה">הצג</button>
+        </div>
+        <span class="hint" id="acctPassHint">לפחות 8 תווים</span>
+        <button class="btn-primary" type="submit" id="acctSubmit">כניסה</button>
+      </form>
+      <div class="acct-google" id="acctGoogleWrap" hidden>
+        <p class="acct-or"><span>או</span></p>
+        <div id="acctGoogle"></div>
+      </div>
+      <form id="acctLinkForm" hidden>
+        <p id="acctLinkText"></p>
+        <label for="acctLinkPass">סיסמה</label>
+        <input type="password" id="acctLinkPass" autocomplete="current-password" dir="ltr" required>
+        <button class="btn-primary" type="submit">חיבור גוגל לחשבון</button>
+      </form>
+      <p class="acct-small">שכחתם סיסמה? כתבו לנו בצ׳אט ונעזור. <a href="#privacy" data-open-details>מה נשמר בחשבון</a></p>
+    </section>
+    <section id="acctIn" hidden>
+      <p class="acct-who"><span id="acctEmailShow" dir="ltr"></span></p>
+      <h3 class="acct-h"><svg class="ico" aria-hidden="true"><use href="#i-history"/></svg>היסטוריית החישובים</h3>
+      <ul class="acct-hist" id="acctHist" aria-live="polite"></ul>
+      <div class="acct-actions">
+        <button type="button" id="acctClearHist">מחיקת כל ההיסטוריה</button>
+        <button type="button" id="acctLogout">יציאה</button>
+      </div>
+      <details class="acct-more">
+        <summary>הגדרות החשבון</summary>
+        <form id="acctPwForm">
+          <label for="acctPwOld" id="acctPwOldLabel">הסיסמה הנוכחית</label>
+          <input type="password" id="acctPwOld" autocomplete="current-password" dir="ltr">
+          <label for="acctPwNew">סיסמה חדשה</label>
+          <input type="password" id="acctPwNew" autocomplete="new-password" dir="ltr" minlength="8">
+          <button type="submit">שמירת הסיסמה</button>
+        </form>
+        <button type="button" class="acct-danger" id="acctDelete">מחיקת החשבון וכל המידע</button>
+      </details>
+    </section>
+    <section id="acctLocal" hidden>
+      <h3 class="acct-h"><svg class="ico" aria-hidden="true"><use href="#i-history"/></svg>החישובים האחרונים במכשיר הזה</h3>
+      <ul class="acct-hist" id="acctLocalHist"></ul>
+      <p class="acct-small">הם יעברו לחשבון כשתיכנסו.</p>
+    </section>
+    <p class="acct-status" id="acctStatus" role="status" aria-live="polite"></p>
+  </div>
+</div>
+<div class="pick-layer" id="pickLayer" tabindex="0" role="application" aria-label="סימון מקום עם תקלה. לחצו על המקום באתר, או עברו בין חלקי הדף עם Tab ובחרו עם Enter. Escape לביטול." hidden>
+  <div class="pick-hint"><span>לחצו על המקום שבו יש בעיה. צילום של המסך יצורף, ואפשר להסיר אותו לפני השליחה.</span><button type="button" id="pickCancel">ביטול</button></div>

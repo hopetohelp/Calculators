@@ -16,7 +16,9 @@
   var layer = $('pickLayer'), box = $('pickBox');
   if (!btn || !panel) return;
   var KEY_NAME = 'calcChatKey', SEEN_NAME = 'calcChatSeen';
-  function authHeaders(h){ var s = store('compass-session'); if (s) h['x-session'] = s; return h; }
+  /* החשבון (account/) שומר את הכניסה תחת <data-kit>-session */
+  var SESSION_KEY = (document.documentElement.getAttribute('data-kit') || 'site') + '-session';
+  function authHeaders(h){ var s = store(SESSION_KEY); if (s) h['x-session'] = s; return h; }
   function store(k, v){ try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } }
   function myKey(create){
     var k = store(KEY_NAME);
@@ -107,7 +109,7 @@
 
   /* ---------- talking to the server ---------- */
   function refresh(){
-    var k = myKey(false) || (store('compass-session') ? myKey(true) : null);
+    var k = myKey(false) || (store(SESSION_KEY) ? myKey(true) : null);
     if (!k) { render(); return Promise.resolve(); }
     return post('thread', { key: k, since: 0 }).then(function(j){
       msgs = j.messages || [];
@@ -122,7 +124,7 @@
     dot.hidden = true;
   }
   function checkUnread(){
-    var k = myKey(false) || (store('compass-session') ? myKey(true) : null);
+    var k = myKey(false) || (store(SESSION_KEY) ? myKey(true) : null);
     if (!k || !panel.hidden) return;
     post('thread', { key: k, since: Number(store(SEEN_NAME) || 0) }).then(function(j){
       dot.hidden = !(j.messages || []).some(function(m){ return m.author === 'owner'; });
@@ -340,7 +342,7 @@
   }
 
   /* signing in or out moves the conversation to or from the account */
-  window.addEventListener('compass-account', function(){ msgs = []; lastId = 0; if (!panel.hidden) refresh(); else checkUnread(); });
+  window.addEventListener('kit-account', function(){ msgs = []; lastId = 0; if (!panel.hidden) refresh(); else checkUnread(); });
   /* unread replies: look once now and then every two minutes */
   checkUnread(); setInterval(checkUnread, 120000);
 })();
