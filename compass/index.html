@@ -704,7 +704,7 @@
       <button class="feedback-btn" id="acctBtn" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="acctPanel" aria-label="החשבון שלי והיסטוריית חישובים">
         <svg class="ico"><use href="#i-user"/></svg><span class="btn-label" id="acctLabel">כניסה</span>
       </button>
-      <button class="feedback-btn chat-btn" id="chatBtn" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="chatPanel" aria-label="צ׳אט עם בעל האתר">
+      <button class="feedback-btn chat-btn" id="chatBtn" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="chatPanel" aria-label="צ׳אט עם צוות האתר">
         <svg class="ico"><use href="#i-chat"/></svg><span class="btn-label">צ׳אט</span><span class="chat-dot" id="chatDot" hidden></span>
       </button>
       <button class="theme-toggle" id="themeToggle" type="button" aria-label="החלף מצב תצוגה בהיר/כהה">
@@ -1128,7 +1128,7 @@
         <p><strong>כניסה עם גוגל:</strong> אם תבחרו בה, גוגל מעבירה לאתר את כתובת המייל שלכם ומזהה קבוע, ולא את הסיסמה שלכם בגוגל. הכפתור של גוגל נטען רק כשפותחים את חלון הכניסה.</p>
         <p><strong>מה נשמר כשכותבים בצ׳אט:</strong> תוכן ההודעה, צילומי מסך שצירפתם, המקום שסימנתם באתר, ופרטים טכניים שעוזרים לתקן תקלות: גודל המסך, מצב התצוגה, הכתובת בדף וסוג הדפדפן. כתובת ה-IP לא נשמרת. כדי למנוע הצפה נשמר קוד מוצפן שלה לשעה, והוא נמחק תוך יומיים.</p>
         <p><strong>צילום מסך:</strong> כשמסמנים מקום עם תקלה, הדף מצלם את מה שמוצג על המסך, בלי חלון הצ׳אט. התמונה נשלחת רק כשלוחצים "שליחה", ואפשר להסיר אותה לפני כן.</p>
-        <p><strong>מי רואה ואיפה זה נשמר:</strong> בעל האתר, ועוזר AI (Claude) שעוזר לו לענות ולתקן תקלות. תשובות של העוזר מסומנות ככאלה. ההודעות נשמרות בשרתים של Cloudflare.</p>
+        <p><strong>מי רואה ואיפה זה נשמר:</strong> צוות האתר, ועוזר AI (Claude) שעוזר לו לענות ולתקן תקלות. תשובות של העוזר מסומנות ככאלה. ההודעות נשמרות בשרתים של Cloudflare.</p>
         <p><strong>כמה זמן:</strong> הודעות וצילומים בצ׳אט נמחקים אוטומטית 12 חודשים אחרי שנשלחו. אפשר למחוק את כל השיחה בכל רגע בכפתור "מחיקת השיחה" בחלון הצ׳אט.</p>
         <p><strong>חשוב:</strong> אל תשלחו בצ׳אט מספר תעודת זהות, פרטי בנק או סיסמאות.</p>
         <p>האתר מתארח ב-GitHub Pages וב-Cloudflare, שרושמים פרטי גישה טכניים לפי המדיניות שלהם. קישורים למקורות הנתונים מובילים לאתרים אחרים, עם מדיניות משלהם. שאלות על פרטיות: בצ׳אט או במייל <span dir="ltr">m0583339876@gmail.com</span>.</p>
@@ -1164,7 +1164,7 @@
 
 <div class="chat-panel" id="chatPanel" role="dialog" aria-modal="false" aria-labelledby="chatTitle" hidden>
   <div class="chat-head">
-    <div class="chat-head-t"><strong id="chatTitle">צ׳אט עם בעל האתר</strong><span>שאלה, רעיון או תקלה. התשובה תופיע כאן.</span></div>
+    <div class="chat-head-t"><strong id="chatTitle">צ׳אט עם צוות האתר</strong><span>שאלה, רעיון או תקלה. התשובה תופיע כאן.</span></div>
     <button class="chat-x" id="chatDelete" type="button" aria-label="מחיקת השיחה" title="מחיקת השיחה" hidden><svg class="ico"><use href="#i-trash"/></svg></button>
     <button class="chat-x" id="chatClose" type="button" aria-label="סגירת הצ׳אט">✕</button>
   </div>
@@ -1175,7 +1175,7 @@
     <label class="chat-file" id="chatFileLabel"><input type="file" accept="image/*" id="chatFile"><svg class="ico"><use href="#i-image"/></svg>צירוף צילום מסך</label>
   </div>
   <form class="chat-form" id="chatForm">
-    <textarea id="chatText" rows="1" maxlength="4000" placeholder="כתבו הודעה…" aria-label="הודעה לבעל האתר"></textarea>
+    <textarea id="chatText" rows="1" maxlength="4000" placeholder="כתבו הודעה…" aria-label="הודעה לצוות האתר"></textarea>
     <button type="submit" id="chatSend">שליחה</button>
   </form>
   <p class="chat-status" id="chatStatus" role="status" aria-live="polite"></p>
@@ -1214,7 +1214,7 @@
         <input type="password" id="acctLinkPass" autocomplete="current-password" dir="ltr" required>
         <button class="btn-primary" type="submit">חיבור גוגל לחשבון</button>
       </form>
-      <p class="acct-small">שכחתם סיסמה? כתבו לי בצ׳אט ואעזור. <a href="#privacy" data-open-details>מה נשמר בחשבון</a></p>
+      <p class="acct-small">שכחתם סיסמה? כתבו לנו בצ׳אט ונעזור. <a href="#privacy" data-open-details>מה נשמר בחשבון</a></p>
     </section>
     <section id="acctIn" hidden>
       <p class="acct-who"><span id="acctEmailShow" dir="ltr"></span></p>
@@ -2880,7 +2880,7 @@ recalc();
   /* ---------- rendering ---------- */
   function welcome(){
     var w = el('div', 'chat-welcome');
-    w.appendChild(el('p', null, 'שלום! כאן כותבים לי ישירות. אם משהו באתר לא עובד או נראה לא נכון, סמנו את המקום ואפשר לצרף צילום מסך.'));
+    w.appendChild(el('p', null, 'שלום! כאן כותבים לנו ישירות. אם משהו באתר לא עובד או נראה לא נכון, סמנו את המקום ואפשר לצרף צילום מסך.'));
     var q = el('div', 'chat-quick');
     var a = el('button', null, 'שאלה או הערה'); a.type = 'button'; a.onclick = function(){ ta.focus(); };
     var b = el('button', null, 'דיווח על תקלה'); b.type = 'button'; b.onclick = startPick;
@@ -2914,7 +2914,7 @@ recalc();
       if (m.text) b.appendChild(document.createTextNode(m.text));
       if (m.point) b.appendChild(el('span', 'chat-pt', pointLine(m.point)));
       showImage(m, b);
-      b.appendChild(el('span', 'chat-meta', (mine ? 'אני' : (m.via === 'claude' ? 'Claude, העוזר של בעל האתר' : 'בעל האתר')) + ' · ' + (m.pending ? 'נשלח…' : fmt(m.created_at))));
+      b.appendChild(el('span', 'chat-meta', (mine ? 'אני' : (m.via === 'claude' ? 'Claude, העוזר של צוות האתר' : 'צוות האתר')) + ' · ' + (m.pending ? 'נשלח…' : fmt(m.created_at))));
       list.appendChild(b);
     });
     list.scrollTop = list.scrollHeight;
