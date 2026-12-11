@@ -1,0 +1,16 @@
+<!-- ערכה אחידה: מדביקים בתוך <head>, לפני קובצי ה-CSS.
+     שם האתר לשמירת ההגדרות נלקח מ-<html data-kit="שם-קצר"> (ברירת מחדל: site).
+     הסקריפט מחיל את מצב יום/לילה ואת הגדרות הנגישות לפני שהדף מצויר, בלי הבהוב. -->
+<script>
+(function(){ try {
+  var r = document.documentElement, P = r.getAttribute('data-kit') || 'site';
+  var t = localStorage.getItem(P + '-theme');
+  if (t === 'dark' || t === 'light') r.setAttribute('data-theme', t);
+  var s = JSON.parse(localStorage.getItem(P + '-a11y') || '{}');
+  if (s.text) r.setAttribute('data-a11y-text', s.text);
+  ['contrast','links','font','still'].forEach(function(k){ if (s[k]) r.setAttribute('data-a11y-' + k, ''); });
+} catch (e) {} })();
+</script>
+<link rel="stylesheet" href="theme/theme.css">
+<link rel="stylesheet" href="a11y/a11y.css">
+<link rel="stylesheet" href="brand/brand.css">

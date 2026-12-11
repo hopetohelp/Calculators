@@ -1,4 +1,4 @@
-// calc.hopetohelp.net — מגיש את האתר מ-GitHub Pages, ומפעיל את הצ׳אט עם בעל האתר (D1: calc-chat).
+// calc.hopetohelp.net — מגיש את האתר מ-GitHub Pages, ומפעיל את הצ׳אט עם צוות האתר (D1: calc-chat).
 const ORIGIN = "https://hopetohelp.github.io/Calculators/compass/";
 const ALLOWED = new Set(["https://calc.hopetohelp.net", "https://hopetohelp.github.io"]);
 const MAX_TEXT = 4000, MAX_IMG = 1500000, PER_HOUR = 40;
@@ -335,7 +335,7 @@ async function api(req, env, url, origin) {
 
   if (p.startsWith("/api/account/")) return account(req, env, p, origin);
 
-  // ---- בעל האתר: כניסה בקישור חד-פעמי, ואז מפתח מכשיר
+  // ---- צוות האתר: כניסה בקישור חד-פעמי, ואז מפתח מכשיר
   if (p === "/api/owner/claim" && req.method === "POST") {
     const b = await body(req);
     const code = b && typeof b.code === "string" ? b.code : "";

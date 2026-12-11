@@ -1,0 +1,8 @@
+/* הלוגו HTH עם השורה "אנשים · נתונים · משמעות". הצבעים באים מ-theme.css, ולכן מתחלפים ביום/לילה. */
+.hth-corner { display: inline-flex; align-items: center; color: var(--accent); margin-inline-start: 4px; }
+.hth-corner svg { height: 42px; width: auto; display: block; }
+.hth-tagline { display: inline-flex; flex: 0 0 auto; }
+.hth-tagline svg { height: 84px; width: auto; display: block; }
+.hth-corner .hth-l, .hth-tagline .hth-l { fill: var(--accent); }
+.hth-corner .hth-a, .hth-tagline .hth-a { fill: var(--teal); }
+@media (max-width: 720px) { .hth-corner svg { height: 36px; } .hth-tagline svg { height: 76px; } }

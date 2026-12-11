@@ -1,0 +1,27 @@
+<!-- 1. קישור דילוג: הדבר הראשון בתוך <body>, אחרי icons.html.
+     התוכן הראשי של הדף צריך להיות <main id="main-content" tabindex="-1">. -->
+<a class="skip-link" href="#main-content">דילוג לתוכן הראשי</a>
+
+<!-- 2. כפתור ותפריט נגישות: מדביקים בסרגל העליון. -->
+<div class="a11y-wrap">
+  <button class="kit-btn" id="a11yBtn" type="button" aria-expanded="false" aria-controls="a11yPanel" aria-label="תפריט נגישות">
+    <svg class="ico" aria-hidden="true"><use href="#i-a11y"/></svg><span class="btn-label">נגישות</span>
+  </button>
+  <div class="a11y-panel" id="a11yPanel" role="group" aria-label="הגדרות נגישות" hidden>
+    <p class="a11y-title">נגישות</p>
+    <div class="a11y-row" role="group" aria-label="גודל טקסט">
+      <span>גודל טקסט</span>
+      <button type="button" id="a11yTextDown" aria-label="הקטנת טקסט">א-</button>
+      <output id="a11yTextVal" aria-live="polite">100%</output>
+      <button type="button" id="a11yTextUp" aria-label="הגדלת טקסט">א+</button>
+    </div>
+    <button type="button" class="a11y-opt" data-a11y="contrast" aria-pressed="false">ניגודיות גבוהה</button>
+    <button type="button" class="a11y-opt" data-a11y="links" aria-pressed="false">הדגשת קישורים וכפתורים</button>
+    <button type="button" class="a11y-opt" data-a11y="font" aria-pressed="false">גופן קריא</button>
+    <button type="button" class="a11y-opt" data-a11y="still" aria-pressed="false">עצירת אנימציות</button>
+    <div class="a11y-foot">
+      <button type="button" id="a11yReset">איפוס</button>
+      <a href="#a11y-statement" data-open-details>הצהרת נגישות</a>
+    </div>
+  </div>
+</div>
