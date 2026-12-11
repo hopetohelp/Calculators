@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>תיבת הצ׳אט · מצפן כלכלי</title>
+<style>
+:root{--bg:#f4f3f9;--card:#fff;--ink:#1d1a40;--soft:#4b4868;--muted:#77748f;--line:#e7e5ef;--acc:#24206b;--acc2:#0B7770;--bug:#b3312e;--mine:#e8e6f6}
+@media (prefers-color-scheme:dark){:root{--bg:#12111f;--card:#1c1a30;--ink:#eceaf8;--soft:#bdb9d8;--muted:#8e8aac;--line:#2d2a47;--acc:#a9a3ff;--acc2:#3fd1c0;--bug:#ff8a80;--mine:#2a2750}}
+*{box-sizing:border-box}html,body{margin:0;height:100%}
+body{font-family:Heebo,"Segoe UI",Arial,sans-serif;background:var(--bg);color:var(--ink);font-size:15px}
+header{display:flex;align-items:center;gap:10px;padding:10px 16px;background:var(--card);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:2}
+header h1{font-size:17px;margin:0;flex:1}
+button{font:inherit;cursor:pointer;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:7px 12px}
+button.pri{background:var(--acc);color:#fff;border-color:var(--acc)}
+@media (prefers-color-scheme:dark){button.pri{color:#12111f}}
+.app{display:grid;grid-template-columns:330px 1fr;height:calc(100% - 55px)}
+.list{border-left:1px solid var(--line);overflow:auto;background:var(--card)}
+.item{padding:12px 14px;border-bottom:1px solid var(--line);cursor:pointer;display:grid;gap:3px}
+.item.sel{background:var(--mine)}
+.item .top{display:flex;gap:6px;align-items:center;font-size:13px;color:var(--muted)}
+.item .txt{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.badge{background:var(--acc2);color:#fff;border-radius:99px;padding:0 7px;font-size:12px;font-weight:700}
+.badge.bug{background:var(--bug)}
+.done{opacity:.55}
+.conv{display:flex;flex-direction:column;min-height:0}
+.msgs{flex:1;overflow:auto;padding:16px;display:flex;flex-direction:column;gap:10px}
+.msg{max-width:min(560px,88%);padding:10px 12px;border-radius:14px;background:var(--card);border:1px solid var(--line);white-space:pre-wrap;word-wrap:break-word}
+.msg.owner{align-self:flex-end;background:var(--mine)}
+.msg.visitor{align-self:flex-start}
+.msg .meta{font-size:12px;color:var(--muted);margin-top:4px}
+.msg.bug{border-color:var(--bug)}
+.tag{display:inline-block;font-size:12px;font-weight:700;color:var(--bug);margin-bottom:4px}
+.pt{font-size:12.5px;color:var(--soft);background:var(--bg);border-radius:8px;padding:6px 8px;margin-top:6px;white-space:normal}
+.msg img{display:block;max-width:100%;max-height:340px;border-radius:8px;margin-top:6px;cursor:zoom-in}
+.compose{display:flex;gap:8px;padding:10px;border-top:1px solid var(--line);background:var(--card)}
+.compose textarea{flex:1;font:inherit;border:1px solid var(--line);border-radius:10px;padding:8px;min-height:44px;max-height:160px;resize:vertical;background:var(--bg);color:var(--ink)}
+.empty{margin:auto;color:var(--muted);text-align:center;padding:30px}
+.gate{max-width:460px;margin:60px auto;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:24px;text-align:center}
+.back{display:none}
+@media (max-width:760px){.app{grid-template-columns:1fr}.app.open .list{display:none}.app:not(.open) .conv{display:none}.back{display:inline-block}}
+.zoom{position:fixed;inset:0;background:rgba(0,0,0,.8);display:flex;align-items:center;justify-content:center;z-index:9}.zoom img{max-width:96vw;max-height:94vh}
+</style>
+</head>
+<body>
+<header><h1>תיבת הצ׳אט · מצפן כלכלי</h1><button id="refresh" hidden>רענון</button><button id="invite" hidden>כניסה ממכשיר נוסף</button></header>
+<div id="root"></div>
+<script>
+(function(){
+  var TK='calcOwnerToken', token=localStorage.getItem(TK), root=document.getElementById('root');
+  var threads=[], cur=null, imgCache={};
+  function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+  function api(path,data){return fetch('/api/owner/'+path,{method:data?'POST':'GET',headers:{'authorization':'Bearer '+token,'content-type':'application/json'},body:data?JSON.stringify(data):undefined}).then(function(r){if(r.status===401){localStorage.removeItem(TK);token=null;gate('המכשיר הזה לא מחובר יותר. צריך קישור כניסה חדש.');throw new Error('401')}return r.json()})}
+  function fmt(s){var d=new Date(s);return d.toLocaleString('he-IL',{day:'numeric',month:'numeric',hour:'2-digit',minute:'2-digit'})}
+  function gate(msg){root.innerHTML='';var g=el('div','gate');g.appendChild(el('h2',null,'כניסה לתיבה'));g.appendChild(el('p',null,msg||'כדי להיכנס, פתחו כאן את קישור הכניסה החד-פעמי.'));root.appendChild(g);document.getElementById('refresh').hidden=true;document.getElementById('invite').hidden=true}
+  var m=location.hash.match(/claim=([a-f0-9]+)/);
+  if(m){history.replaceState(null,'',location.pathname);fetch('/api/owner/claim',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({code:m[1],label:navigator.userAgent.slice(0,60)})}).then(function(r){return r.json()}).then(function(j){if(j.ok){token=j.token;localStorage.setItem(TK,token);start()}else gate('הקישור כבר נוצל או שפג תוקפו.')});return}
+  if(!token){gate();return}
+  start();
+  function start(){
+    root.innerHTML='<div class="app" id="app"><div class="list" id="list"></div><div class="conv" id="conv"><div class="empty">בחרו שיחה מהרשימה</div></div></div>';
+    document.getElementById('refresh').hidden=false;document.getElementById('invite').hidden=false;
+    loadList();setInterval(function(){loadList();if(cur)openThread(cur,true)},20000);
+  }
+  document.getElementById('refresh').onclick=function(){loadList();if(cur)openThread(cur,true)};
+  document.getElementById('invite').onclick=function(){api('invite',{}).then(function(j){if(!j.ok)return;var t=prompt('קישור כניסה חד-פעמי למכשיר נוסף (בתוקף 24 שעות). העתיקו ופתחו אותו במכשיר השני:',j.link)})};
+  function loadList(){api('threads').then(function(j){threads=j.threads||[];var unread=threads.reduce(function(a,t){return a+t.unread},0);document.title=(unread?'('+unread+') ':'')+'תיבת הצ׳אט · מצפן כלכלי';renderList()})}
+  function renderList(){var L=document.getElementById('list');if(!L)return;L.innerHTML='';if(!threads.length){L.appendChild(el('div','empty','עוד אין הודעות'));return}
+    threads.forEach(function(t,i){var it=el('div','item'+(t.participant===cur?' sel':'')+(t.status==='done'?' done':''));var top=el('div','top');top.appendChild(el('span',null,'שיחה '+t.participant.slice(0,5)));top.appendChild(el('span',null,'· '+fmt(t.updated_at)));if(t.bugs)top.appendChild(el('span','badge bug','תקלה'));if(t.unread)top.appendChild(el('span','badge',t.unread+' חדשות'));it.appendChild(top);it.appendChild(el('div','txt',(t.last_author==='owner'?'אני: ':'')+(t.last_text||'(תמונה / נקודה מסומנת)')));it.onclick=function(){openThread(t.participant)};L.appendChild(it)})}
+  function pointText(p,pg){var parts=[];var tab=(p&&p.tabName)||(pg&&pg.tabName);if(tab)parts.push('מחשבון: '+tab);if(p&&p.label)parts.push('רכיב: "'+p.label+'"');if(p&&p.x!=null)parts.push('מיקום במסך: '+Math.round(p.x)+'% מימין, '+Math.round(p.y)+'% מלמעלה');if(pg&&pg.w)parts.push('מסך '+pg.w+'×'+pg.h+(pg.theme?' · '+(pg.theme==='dark'?'כהה':'בהיר'):''));if(pg&&pg.ua)parts.push(pg.ua);return parts.join(' · ')}
+  function img(id,box){if(imgCache[id]){var i=new Image();i.src=imgCache[id];i.onclick=function(){zoom(i.src)};box.appendChild(i);return}
+    fetch('/api/chat/img/'+id,{headers:{authorization:'Bearer '+token}}).then(function(r){return r.ok?r.blob():null}).then(function(b){if(!b)return;imgCache[id]=URL.createObjectURL(b);img(id,box)})}
+  function zoom(src){var z=el('div','zoom');var i=new Image();i.src=src;z.appendChild(i);z.onclick=function(){z.remove()};document.body.appendChild(z)}
+  function openThread(pid,quiet){cur=pid;document.getElementById('app').classList.add('open');renderList();
+    api('thread',{participant:pid}).then(function(j){var t=threads.filter(function(x){return x.participant===pid})[0]||{};var C=document.getElementById('conv');var keep=quiet?C.querySelector('textarea'):null;var draft=keep?keep.value:'';C.innerHTML='';
+      var bar=el('div','compose');bar.style.borderTop='none';bar.style.borderBottom='1px solid var(--line)';var back=el('button','back','חזרה');back.onclick=function(){cur=null;document.getElementById('app').classList.remove('open');renderList()};bar.appendChild(back);bar.appendChild(el('div',null,'שיחה '+pid.slice(0,5))).style.flex='1';var st=el('button',null,t.status==='done'?'פתיחה מחדש':'סימון כטופל');st.onclick=function(){api('status',{participant:pid,status:t.status==='done'?'open':'done'}).then(loadList)};bar.appendChild(st);C.appendChild(bar);
+      var M=el('div','msgs');(j.messages||[]).forEach(function(m){var b=el('div','msg '+m.author+(m.kind==='bug'?' bug':''));if(m.kind==='bug')b.appendChild(el('div','tag','דיווח תקלה'));if(m.text)b.appendChild(document.createTextNode(m.text));if(m.point||(m.kind==='bug'&&m.page))b.appendChild(el('div','pt',pointText(m.point,m.page)));if(m.image_id)img(m.image_id,b);b.appendChild(el('div','meta',(m.author==='owner'?(m.via==='claude'?'Claude (בשמך)':'אני'):'גולש')+' · '+fmt(m.created_at)));M.appendChild(b)});C.appendChild(M);M.scrollTop=M.scrollHeight;
+      var f=el('div','compose');var ta=el('textarea');ta.placeholder='תשובה לגולש…';ta.value=draft;var s=el('button','pri','שליחה');s.onclick=function(){var v=ta.value.trim();if(!v)return;s.disabled=true;api('reply',{participant:pid,text:v}).then(function(){ta.value='';s.disabled=false;openThread(pid,false);loadList()},function(){s.disabled=false})};ta.onkeydown=function(e){if(e.key==='Enter'&&(e.ctrlKey||e.metaKey))s.click()};f.appendChild(ta);f.appendChild(s);C.appendChild(f);if(!quiet)ta.focus()})}
+})();
+</script>
+</body>
+</html>
