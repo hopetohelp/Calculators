@@ -118,8 +118,26 @@ def check_monthly(name, old, new, rel=1e-6, recent=RECENT):
 
 
 # ---------------------------------------------------------------- FRED
+_FRED_CSV_DOWN = []
+
+
 def fred(series_id):
-    text = fetch(f"https://fred.stlouisfed.org/graph/fredgraph.csv?id={series_id}")
+    """FRED's API when a FRED_API_KEY is set (free key), else its CSV download.
+    The CSV host does not answer GitHub's runners, so without a key this usually fails
+    and the callers below fall back to the original publisher where there is one."""
+    key = os.environ.get("FRED_API_KEY", "").strip()
+    if key:
+        data = json.loads(fetch("https://api.stlouisfed.org/fred/series/observations?"
+                                f"series_id={series_id}&api_key={key}&file_type=json"))
+        return {ym_i(o["date"][:7]): float(o["value"]) for o in data["observations"]
+                if o["value"] not in (".", "")}
+    if _FRED_CSV_DOWN:
+        raise RuntimeError("FRED CSV did not answer earlier in this run; no FRED_API_KEY set")
+    try:
+        text = fetch(f"https://fred.stlouisfed.org/graph/fredgraph.csv?id={series_id}", tries=1)
+    except Exception:
+        _FRED_CSV_DOWN.append(1)
+        raise
     rows = list(csv.reader(io.StringIO(text)))
     if len(rows) < 10 or series_id not in rows[0]:
         raise RuntimeError(f"FRED {series_id}: unexpected file: {text[:120]!r}")
@@ -142,6 +160,71 @@ def fred_series(old, series_id):
             raise RuntimeError(f"FRED {series_id}: missing month {i_ym(i)}")
         vals.append(rnd(pts[i], d))
     return {"start": old["start"], "vals": vals}
+
+
+def extend_series(name, old, pts, d=None, tol=None):
+    """Add the months after the page's last month from {month_index: value}.
+    Where both have a month, they must agree (tol, default: rounding of the page)."""
+    o = old["vals"]
+    start = ym_i(old["start"])
+    d = decimals_of(o) if d is None else d
+    tol = 1.5 * 10 ** -d if tol is None else tol
+    common = [i for i in pts if 0 <= i - start < len(o) and o[i - start] is not None]
+    if len(common) < 3:
+        raise Reject(f"{name}: fewer than 3 months in common with the page")
+    bad = [i for i in common if abs(pts[i] - o[i - start]) > tol]
+    if bad:
+        i = bad[0]
+        raise Reject(f"{name}: {len(bad)} of {len(common)} common months differ, first {i_ym(i)}: "
+                     f"page {o[i - start]} source {round(pts[i], d + 2)}")
+    vals = list(o)
+    i = start + len(vals)
+    while i in pts:
+        vals.append(rnd(pts[i], d))
+        i += 1
+    return {"start": old["start"], "vals": vals}
+
+
+def bls_us_cpi(old):
+    """CPI-U, not seasonally adjusted (same series as FRED CPIAUCNS), from BLS itself."""
+    data = json.loads(fetch("https://api.bls.gov/publicAPI/v1/timeseries/data/CUUR0000SA0"))
+    if data.get("status") != "REQUEST_SUCCEEDED":
+        raise RuntimeError(f"BLS: {data.get('status')} {data.get('message')}")
+    pts = {}
+    for o in data["Results"]["series"][0]["data"]:
+        if o["period"].startswith("M") and o["period"] != "M13":
+            try:
+                pts[int(o["year"]) * 12 + int(o["period"][1:]) - 1] = float(o["value"])
+            except ValueError:
+                pass
+    return extend_series("usCpi (BLS)", old, pts)
+
+
+def nyfed_fed_funds(old):
+    """Monthly average of the daily effective fed funds rate (what FEDFUNDS is), from the NY Fed.
+    FEDFUNDS averages every calendar day, a weekend or holiday carrying the last rate."""
+    begin = i_ym(ym_i(series_end(old)) - 12) + "-01"
+    data = json.loads(fetch("https://markets.newyorkfed.org/api/rates/unsecured/effr/search.json?"
+                            f"startDate={begin}&endDate={dt.date.today().isoformat()}"))
+    daily = {dt.date.fromisoformat(r["effectiveDate"]): float(r["percentRate"])
+             for r in data.get("refRates", []) if r.get("percentRate") is not None}
+    if len(daily) < 100:
+        raise RuntimeError(f"NY Fed: only {len(daily)} days")
+    first, last = min(daily), max(daily)
+    sums, rate, day = {}, None, first
+    while day <= last:
+        rate = daily.get(day, rate)
+        k = day.year * 12 + day.month - 1
+        sums.setdefault(k, []).append(rate)
+        day += dt.timedelta(days=1)
+    this_month = dt.date.today().year * 12 + dt.date.today().month - 1
+    first_k = first.year * 12 + first.month - 1
+    pts = {k: sum(v) / len(v) for k, v in sums.items() if first_k < k < this_month}
+    # the last month counts only once its last day has a rate
+    last_k = last.year * 12 + last.month - 1
+    if (last + dt.timedelta(days=1)).month == last.month:
+        pts.pop(last_k, None)
+    return extend_series("fedRate (NY Fed)", old, pts, tol=0.0051)
 
 
 # ---------------------------------------------------------------- CBS (Israel CPI)
@@ -479,10 +562,26 @@ def main():
         return info
     run("ilCpi (CBS 120010)", lambda: (lambda new: (check_monthly("ilCpi", data["ilCpi"], new),
                                                      data.__setitem__("ilCpi", new))[0])(cbs_series(data["ilCpi"])))
-    run("usCpi (FRED CPIAUCNS)", lambda: upd_fred("usCpi", "CPIAUCNS"))
+    def upd_other(key, fn):
+        new = fn(data[key])
+        info = check_monthly(key, data[key], new)
+        data[key] = new
+        return info
+
+    def fred_or(key, sid, fallback):
+        try:
+            return upd_fred(key, sid)
+        except Reject:
+            raise
+        except Exception as e:
+            print(f"  FRED {sid}: {e}; using the original publisher", flush=True)
+            info = upd_other(key, fallback)
+            info["source"] = "fallback"
+            return info
+    run("usCpi (FRED CPIAUCNS, else BLS)", lambda: fred_or("usCpi", "CPIAUCNS", bls_us_cpi))
     run("fx (FRED CCUSMA02ILM618N)", lambda: upd_fred("fx", "CCUSMA02ILM618N"))
     run("ilRate (FRED IRSTCI01ILM156N)", lambda: upd_fred("ilRate", "IRSTCI01ILM156N"))
-    run("fedRate (FRED FEDFUNDS)", lambda: upd_fred("fedRate", "FEDFUNDS"))
+    run("fedRate (FRED FEDFUNDS, else NY Fed)", lambda: fred_or("fedRate", "FEDFUNDS", nyfed_fed_funds))
 
     earn_through = None
     shiller = {}
