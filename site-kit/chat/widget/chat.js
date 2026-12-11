@@ -87,7 +87,7 @@
       if (m.text) b.appendChild(document.createTextNode(m.text));
       if (m.point) b.appendChild(el('span', 'chat-pt', pointLine(m.point)));
       showImage(m, b);
-      b.appendChild(el('span', 'chat-meta', (mine ? 'אני' : (m.via === 'claude' ? 'Claude, העוזר של צוות האתר' : 'צוות האתר')) + ' · ' + (m.pending ? 'נשלח…' : fmt(m.created_at))));
+      b.appendChild(el('span', 'chat-meta', (mine ? (m.via === 'assistant' ? 'אני, דרך העוזר' : 'אני') : (m.via === 'claude' ? 'Claude, העוזר של צוות האתר' : 'צוות האתר')) + ' · ' + (m.pending ? 'נשלח…' : fmt(m.created_at))));
       list.appendChild(b);
     });
     list.scrollTop = list.scrollHeight;
@@ -345,4 +345,19 @@
   window.addEventListener('kit-account', function(){ msgs = []; lastId = 0; if (!panel.hidden) refresh(); else checkUnread(); });
   /* unread replies: look once now and then every two minutes */
   checkUnread(); setInterval(checkUnread, 120000);
+
+  /* גשר לעוזר של האתר (assistant/): קריאת השיחה עם הצוות וכתיבה בה, בשם הגולש.
+     העוזר שולח רק אחרי שהגולש אישר בכפתור, וההודעה מסומנת via = 'assistant'. */
+  window.KitChat = {
+    thread: function(){
+      var k = myKey(false) || (store(SESSION_KEY) ? myKey(true) : null);
+      if (!k) return Promise.resolve([]);
+      return post('thread', { key: k, since: 0 }).then(function(j){ return j.messages || []; });
+    },
+    send: function(text){
+      return post('send', { key: myKey(true), text: String(text || '').slice(0, 4000), kind: 'message', via: 'assistant', page: pageInfo() })
+        .then(function(j){ if (!panel.hidden) refresh(); return j; });
+    },
+    open: function(){ if (panel.hidden) open(); }
+  };
 })();

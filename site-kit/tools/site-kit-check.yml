@@ -1,0 +1,17 @@
+# נוצר אוטומטית מ-shared-skills (site-kit/tools/site-kit-check.yml). לא עורכים כאן.
+# בודק שהעותק של הערכה האחידה באתר זהה לגרסה שסונכרנה. רק בודק, לא מפרסם כלום.
+name: site-kit-check
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  kit-copy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python3 __KIT_DIR__/tools/kit_check.py

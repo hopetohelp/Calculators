@@ -291,6 +291,7 @@ async function api(req, env, url, origin) {
     if (!participant) return json({ ok: false, error: "key" }, 400, origin);
     const text = cleanText(b.text);
     const kind = b.kind === "bug" ? "bug" : "message";
+    const via = b.via === "assistant" ? "assistant" : null; // נכתב על ידי העוזר של האתר, אחרי אישור של הגולש
     const point = cleanObj(b.point, 2000);
     const page = cleanObj(b.page, 2000);
     let img = null;
@@ -303,7 +304,7 @@ async function api(req, env, url, origin) {
       const r = await env.DB.prepare("INSERT INTO images (participant, mime, data, created_at) VALUES (?, ?, ?, ?) RETURNING id").bind(participant, img.mime, img.bytes, at).first();
       imageId = r.id;
     }
-    const m = await env.DB.prepare("INSERT INTO messages (participant, author, kind, text, point, page, image_id, created_at) VALUES (?, 'visitor', ?, ?, ?, ?, ?, ?) RETURNING id").bind(participant, kind, text, point, page, imageId, at).first();
+    const m = await env.DB.prepare("INSERT INTO messages (participant, author, kind, text, point, page, image_id, created_at, via) VALUES (?, 'visitor', ?, ?, ?, ?, ?, ?, ?) RETURNING id").bind(participant, kind, text, point, page, imageId, at, via).first();
     await env.DB.prepare("INSERT INTO threads (participant, created_at, updated_at, status) VALUES (?, ?, ?, 'open') ON CONFLICT(participant) DO UPDATE SET updated_at = excluded.updated_at, status = 'open'").bind(participant, at, at).run();
     return json({ ok: true, id: m.id, image_id: imageId, created_at: at }, 200, origin);
   }
