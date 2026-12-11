@@ -6,15 +6,19 @@
 <meta name="robots" content="noindex">
 <title>תיבת הצ׳אט · מצפן כלכלי</title>
 <style>
-:root{--bg:#f4f3f9;--card:#fff;--ink:#1d1a40;--soft:#4b4868;--muted:#77748f;--line:#e7e5ef;--acc:#24206b;--acc2:#0B7770;--bug:#b3312e;--mine:#e8e6f6}
-@media (prefers-color-scheme:dark){:root{--bg:#12111f;--card:#1c1a30;--ink:#eceaf8;--soft:#bdb9d8;--muted:#8e8aac;--line:#2d2a47;--acc:#a9a3ff;--acc2:#3fd1c0;--bug:#ff8a80;--mine:#2a2750}}
+:root{--bg:#f4f3f9;--card:#fff;--ink:#1d1a40;--soft:#4b4868;--muted:#686580;--line:#e7e5ef;--acc:#24206b;--acc2:#0B7770;--bug:#b3312e;--mine:#e8e6f6}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#12111f;--card:#1c1a30;--ink:#eceaf8;--soft:#bdb9d8;--muted:#9c98ba;--line:#2d2a47;--acc:#a9a3ff;--acc2:#3fd1c0;--bug:#ff8a80;--mine:#2a2750}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#12111f;--card:#1c1a30;--ink:#eceaf8;--soft:#bdb9d8;--muted:#9c98ba;--line:#2d2a47;--acc:#a9a3ff;--acc2:#3fd1c0;--bug:#ff8a80;--mine:#2a2750}
 *{box-sizing:border-box}html,body{margin:0;height:100%}
 body{font-family:Heebo,"Segoe UI",Arial,sans-serif;background:var(--bg);color:var(--ink);font-size:15px}
 header{display:flex;align-items:center;gap:10px;padding:10px 16px;background:var(--card);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:2}
 header h1{font-size:17px;margin:0;flex:1}
 button{font:inherit;cursor:pointer;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:7px 12px}
 button.pri{background:var(--acc);color:#fff;border-color:var(--acc)}
-@media (prefers-color-scheme:dark){button.pri{color:#12111f}}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) button.pri{color:#12111f}}
+:root[data-theme=dark] button.pri{color:#12111f}
+:focus-visible{outline:3px solid var(--acc2);outline-offset:2px}
+.skip{position:absolute;top:-50px;right:8px;background:var(--acc);color:#fff;padding:8px 12px;border-radius:8px}.skip:focus{top:8px}
 .app{display:grid;grid-template-columns:330px 1fr;height:calc(100% - 55px)}
 .list{border-left:1px solid var(--line);overflow:auto;background:var(--card)}
 .item{padding:12px 14px;border-bottom:1px solid var(--line);cursor:pointer;display:grid;gap:3px}
@@ -44,9 +48,17 @@ button.pri{background:var(--acc);color:#fff;border-color:var(--acc)}
 </style>
 </head>
 <body>
-<header><h1>תיבת הצ׳אט · מצפן כלכלי</h1><button id="refresh" hidden>רענון</button><button id="invite" hidden>כניסה ממכשיר נוסף</button></header>
-<div id="root"></div>
+<a class="skip" href="#root">דילוג לתוכן</a>
+<header><h1>תיבת הצ׳אט · מצפן כלכלי</h1><button id="theme" type="button" aria-label="החלפת מצב תצוגה בהיר או כהה">מצב תצוגה</button><button id="refresh" hidden>רענון</button><button id="invite" hidden>כניסה ממכשיר נוסף</button></header>
+<main id="root" tabindex="-1"></main>
 <script>
+(function(){
+  var R=document.documentElement,tb=document.getElementById('theme');
+  try{var st=localStorage.getItem('calcInboxTheme');if(st)R.setAttribute('data-theme',st)}catch(e){}
+  function cur_(){return R.getAttribute('data-theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')}
+  function paint(){tb.textContent=cur_()==='dark'?'מצב בהיר':'מצב כהה'}
+  tb.addEventListener('click',function(){var n=cur_()==='dark'?'light':'dark';R.setAttribute('data-theme',n);try{localStorage.setItem('calcInboxTheme',n)}catch(e){}paint()});paint();
+})();
 (function(){
   var TK='calcOwnerToken', token=localStorage.getItem(TK), root=document.getElementById('root');
   var threads=[], cur=null, imgCache={};
