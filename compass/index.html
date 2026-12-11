@@ -237,7 +237,8 @@
     text-align: start; animation: rise .25s ease-out;
   }
   .stat-tile .stat-label { font-size: 13px; color: var(--ink-soft); font-weight: 700; margin-bottom: 4px; }
-  .stat-tile .stat-value { font-size: 26px; font-weight: 800; font-variant-numeric: tabular-nums; direction: ltr; unicode-bidi: isolate; text-align: end; line-height: 1.2; }
+  .stat-tile { container-type: inline-size; }
+  .stat-tile .stat-value { font-size: clamp(15px, 12.5cqi, 26px); overflow-wrap: anywhere; font-weight: 800; font-variant-numeric: tabular-nums; direction: ltr; unicode-bidi: isolate; text-align: end; line-height: 1.2; }
   .stat-tile .stat-sub { font-size: 12.5px; color: var(--muted); margin-top: 4px; }
   .stat-tile.good { border-color: color-mix(in srgb, var(--good) 30%, var(--line)); }
   .stat-tile.good .stat-value { color: var(--good); }
@@ -245,7 +246,7 @@
   .stat-tile.critical .stat-value { color: var(--critical); }
   .stat-tile.hero { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
   .stat-tile.hero .stat-label, .stat-tile.hero .stat-sub { color: color-mix(in srgb, var(--accent-ink) 78%, transparent); }
-  .stat-tile.hero .stat-value { font-size: 34px; color: var(--accent-ink); }
+  .stat-tile.hero .stat-value { font-size: clamp(18px, 14cqi, 34px); color: var(--accent-ink); }
 
   .plain-lang { margin-top: 16px; background: var(--good-soft); border: 1px solid var(--line); border-radius: 14px; padding: 12px 16px; font-size: 15px; color: var(--ink); }
   .plain-lang strong { color: var(--accent); }
@@ -410,7 +411,6 @@
     .field-action .btn-primary { width: 100%; }
     .stat-grid { grid-template-columns: 1fr 1fr; gap: 8px; }
     .stat-tile { padding: 12px; }
-    .stat-tile .stat-value { font-size: 21px; }
     .stat-tile.hero { grid-column: 1 / -1; }
     .hedge-value.avg-value { font-size: 22px; }
     .fx-cell-value { font-size: 17px; }
