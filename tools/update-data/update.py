@@ -227,6 +227,35 @@ def nyfed_fed_funds(old):
     return extend_series("fedRate (NY Fed)", old, pts, tol=0.0051)
 
 
+def boi_usd_ils(old):
+    """Monthly average of the Bank of Israel's daily representative USD/ILS rate
+    (what the OECD series on FRED averages), for when FRED doesn't answer."""
+    begin = i_ym(ym_i(series_end(old)) - 12) + "-01"
+    text = fetch("https://edge.boi.org.il/FusionEdgeServer/sdmx/v2/data/dataflow/BOI.STATISTICS/EXR/1.0/"
+                 f"RER_USD_ILS?c%5BDATA_TYPE%5D=OF00&startperiod={begin}&format=csv")
+    rows = list(csv.DictReader(io.StringIO(text)))
+    if not rows or "TIME_PERIOD" not in rows[0] or "OBS_VALUE" not in rows[0]:
+        raise RuntimeError(f"BOI: unexpected answer: {text[:160]!r}")
+    days = {}
+    for r in rows:
+        try:
+            d, v = dt.date.fromisoformat(r["TIME_PERIOD"][:10]), float(r["OBS_VALUE"])
+        except ValueError:
+            continue
+        days[d] = v
+    if len(days) < 100:
+        raise RuntimeError(f"BOI: only {len(days)} days")
+    sums = {}
+    for d, v in days.items():
+        sums.setdefault(d.year * 12 + d.month - 1, []).append(v)
+    today = dt.date.today()
+    this_month = today.year * 12 + today.month - 1
+    first = min(days)
+    first_k = first.year * 12 + first.month - 1
+    pts = {k: sum(v) / len(v) for k, v in sums.items() if first_k < k < this_month}
+    return extend_series("fx (BOI)", old, pts, tol=0.004)
+
+
 # ---------------------------------------------------------------- CBS (Israel CPI)
 def cbs_months():
     """Monthly % change of index 120010 for the last few years, as {month_index: percent}."""
@@ -579,7 +608,7 @@ def main():
             info["source"] = "fallback"
             return info
     run("usCpi (FRED CPIAUCNS, else BLS)", lambda: fred_or("usCpi", "CPIAUCNS", bls_us_cpi))
-    run("fx (FRED CCUSMA02ILM618N)", lambda: upd_fred("fx", "CCUSMA02ILM618N"))
+    run("fx (FRED CCUSMA02ILM618N, else BOI)", lambda: fred_or("fx", "CCUSMA02ILM618N", boi_usd_ils))
     run("ilRate (FRED IRSTCI01ILM156N)", lambda: upd_fred("ilRate", "IRSTCI01ILM156N"))
     run("fedRate (FRED FEDFUNDS, else NY Fed)", lambda: fred_or("fedRate", "FEDFUNDS", nyfed_fed_funds))
 

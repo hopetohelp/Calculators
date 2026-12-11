@@ -21,9 +21,7 @@ FRED-csv https://fred.stlouisfed.org/graph/fredgraph.csv?id=FEDFUNDS
 FRED-api-nokey https://api.stlouisfed.org/fred/series/observations?series_id=FEDFUNDS&file_type=json
 BLS-v1 https://api.bls.gov/publicAPI/v1/timeseries/data/CUUR0000SA0
 NYFed-EFFR https://markets.newyorkfed.org/api/rates/unsecured/effr/last/1.json
-BOI-EXR-USD https://edge.boi.org.il/FusionEdgeServer/sdmx/v2/data/dataflow/BOI.STATISTICS/EXR/1.0/RER_USD_ILS?format=csv&lastNObservations=1
-BOI-EXR-all https://edge.boi.org.il/FusionEdgeServer/sdmx/v2/data/dataflow/BOI.STATISTICS/EXR/1.0?format=csv&lastNObservations=1
-BOI-rate https://edge.boi.org.il/FusionEdgeServer/sdmx/v2/data/dataflow/BOI.STATISTICS/BR/1.0?format=csv&lastNObservations=1
+BOI-EXR-USD https://edge.boi.org.il/FusionEdgeServer/sdmx/v2/data/dataflow/BOI.STATISTICS/EXR/1.0/RER_USD_ILS?startperiod=2026-12-01&format=csv
 OECD-SDMX https://sdmx.oecd.org/public/rest/data/OECD.SDD.STES,DSD_STES@DF_FINMARK,4.0/ISR.M.IR3TIB+CC..?lastNObservations=1&format=csvfilewithlabels
 shillerdata https://shillerdata.com/
 multpl https://www.multpl.com/s-p-500-pe-ratio/table/by-month
