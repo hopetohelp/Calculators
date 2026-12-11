@@ -45,17 +45,18 @@ HEB_MONTHS = ["ינואר", "פברואר", "מרץ", "אפריל", "מאי", "�
 
 
 # ---------------------------------------------------------------- helpers
-def fetch(url, binary=False, tries=3):
+def fetch(url, binary=False, tries=2):
     last = None
     for k in range(tries):
         try:
             req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept": "*/*"})
-            with urllib.request.urlopen(req, timeout=90) as r:
+            with urllib.request.urlopen(req, timeout=45) as r:
                 body = r.read()
             return body if binary else body.decode("utf-8", "replace")
         except Exception as e:  # network hiccup: wait and try again
             last = e
-            time.sleep(5 * (k + 1))
+            print(f"  retry {url}: {e}", flush=True)
+            time.sleep(5)
     raise RuntimeError(f"fetch failed: {url}: {last}")
 
 
@@ -452,6 +453,7 @@ def main():
     results = []   # (name, status, detail)
 
     def run(name, fn):
+        print(f"- {name} ...", flush=True)
         try:
             info = fn()
             results.append((name, "ok", info))
@@ -474,6 +476,7 @@ def main():
 
     earn_through = None
     shiller = {}
+    print("- Shiller file ...", flush=True)
     try:
         parsed, url = shiller_rows()
         shiller = parsed
