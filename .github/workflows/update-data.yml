@@ -61,6 +61,8 @@ jobs:
 
       - id: update
         if: steps.gate.outputs.open == 'true'
+        env:
+          FRED_API_KEY: ${{ secrets.FRED_API_KEY }}
         run: |
           args="compass/index.html --report /tmp/report.md"
           if [ "${{ steps.gate.outputs.dry }}" = true ]; then args="$args --dry-run"; fi
