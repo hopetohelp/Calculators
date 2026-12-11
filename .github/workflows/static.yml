@@ -9,6 +9,11 @@ on:
   # Allows you to run this workflow manually from the Actions tab
   workflow_dispatch:
 
+  # Saturday night, after Shabbat (18:15 UTC = 20:15 in winter, 21:15 in summer, Israel time):
+  # publishes whatever was merged while the Shabbat gate below held the deploy back.
+  schedule:
+    - cron: "15 18 * * 6"
+
 # Sets permissions of the GITHUB_TOKEN to allow deployment to GitHub Pages
 permissions:
   contents: read
@@ -22,8 +27,27 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  # Shabbat gate: nothing is published from Friday 16:00 to Saturday 20:00, Israel time.
+  shabbat-gate:
+    runs-on: ubuntu-latest
+    outputs:
+      open: ${{ steps.check.outputs.open }}
+    steps:
+      - id: check
+        run: |
+          dow=$(TZ=Asia/Jerusalem date +%u)   # 5 = Friday, 6 = Saturday
+          hour=$(TZ=Asia/Jerusalem date +%H)
+          if { [ "$dow" = 5 ] && [ "$hour" -ge 16 ]; } || { [ "$dow" = 6 ] && [ "$hour" -lt 20 ]; }; then
+            echo "Shabbat: deploy waits for Saturday night ($(TZ=Asia/Jerusalem date))"
+            echo "open=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "open=true" >> "$GITHUB_OUTPUT"
+          fi
+
   # Single deploy job since we're just deploying
   deploy:
+    needs: shabbat-gate
+    if: needs.shabbat-gate.outputs.open == 'true'
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
