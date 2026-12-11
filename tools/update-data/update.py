@@ -1,0 +1,552 @@
+#!/usr/bin/env python3
+"""Pull fresh numbers for compass/index.html from the official sources.
+
+Runs from .github/workflows/update-data.yml on a schedule. Every source is
+fetched, parsed and checked on its own: if one fails, the others still update
+and the page keeps the old numbers for the one that failed.
+
+Sources (same ones the page names):
+  ilCpi        CBS (Israel) API, index 120010, chained by the monthly % change
+  usCpi        FRED CPIAUCNS
+  fx           FRED CCUSMA02ILM618N
+  ilRate       FRED IRSTCI01ILM156N
+  fedRate      FRED FEDFUNDS
+  sp           Robert Shiller's ie_data (shillerdata.com): price, dividend, CPI, real total return
+  multiples    multpl.com tables (P/E, dividend yield, earnings yield, price/book, price/sales)
+  shiller_pe   Shiller ie_data CAPE column
+  growth (D)   annual rows for the growth-multiple calculator, from the same Shiller file
+
+Safety: a new series replaces the old one only if it starts at the same month,
+does not end earlier, and matches the old numbers on all history older than the
+last two years (sources revise only recent months). Otherwise the old series stays
+and the run is reported as failed.
+
+Usage: update.py PAGE.html [--dry-run] [--report report.md]
+Needs: Python 3.9+, xlrd (for .xls) or openpyxl (for .xlsx) for the Shiller file.
+"""
+import argparse
+import csv
+import datetime as dt
+import html as htmlmod
+import io
+import json
+import math
+import os
+import re
+import sys
+import time
+import urllib.request
+
+UA = ("Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) "
+      "Chrome/124.0 Safari/537.36")
+RECENT = 24          # months at the end that a source may revise
+HEB_MONTHS = ["ינואר", "פברואר", "מרץ", "אפריל", "מאי", "יוני", "יולי",
+              "אוגוסט", "ספטמבר", "אוקטובר", "נובמבר", "דצמבר"]
+
+
+# ---------------------------------------------------------------- helpers
+def fetch(url, binary=False, tries=3):
+    last = None
+    for k in range(tries):
+        try:
+            req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept": "*/*"})
+            with urllib.request.urlopen(req, timeout=90) as r:
+                body = r.read()
+            return body if binary else body.decode("utf-8", "replace")
+        except Exception as e:  # network hiccup: wait and try again
+            last = e
+            time.sleep(5 * (k + 1))
+    raise RuntimeError(f"fetch failed: {url}: {last}")
+
+
+def ym_i(s):
+    y, m = int(s[:4]), int(s[5:7])
+    return y * 12 + m - 1
+
+
+def i_ym(i):
+    return f"{i // 12}-{i % 12 + 1:02d}"
+
+
+def series_end(s):
+    return i_ym(ym_i(s["start"]) + len(s["vals"]) - 1)
+
+
+def decimals_of(vals):
+    """Most decimals used in the last 60 values, so new numbers look like the old ones."""
+    best = 0
+    for v in vals[-60:]:
+        if v is None:
+            continue
+        t = repr(float(v))
+        if "e" in t:
+            continue
+        best = max(best, len(t.split(".")[1].rstrip("0")) if "." in t else 0)
+    return best
+
+
+def rnd(v, d):
+    return None if v is None else round(float(v), d)
+
+
+def close(a, b, d, rel=1e-6):
+    if a is None or b is None:
+        return a is None and b is None
+    return abs(a - b) <= max(1.5 * 10 ** -d, rel * abs(b))
+
+
+class Reject(Exception):
+    pass
+
+
+def check_monthly(name, old, new, rel=1e-6, recent=RECENT):
+    """New monthly series may replace the old one only if the old history matches."""
+    if new["start"] != old["start"]:
+        raise Reject(f"{name}: starts {new['start']}, page starts {old['start']}")
+    o, n = old["vals"], new["vals"]
+    if len(n) < len(o):
+        raise Reject(f"{name}: source ends {series_end(new)}, page already has {series_end(old)}")
+    d = decimals_of(o)
+    bad = [i for i in range(max(0, len(o) - recent)) if not close(n[i], o[i], d, rel)]
+    if bad:
+        i = bad[0]
+        raise Reject(f"{name}: {len(bad)} old months differ, first {i_ym(ym_i(old['start']) + i)}: "
+                     f"page {o[i]} source {n[i]}")
+    revised = sum(1 for i in range(max(0, len(o) - recent), len(o)) if not close(n[i], o[i], d, rel))
+    return {"added": len(n) - len(o), "revised": revised, "end": series_end(new)}
+
+
+# ---------------------------------------------------------------- FRED
+def fred(series_id):
+    text = fetch(f"https://fred.stlouisfed.org/graph/fredgraph.csv?id={series_id}")
+    rows = list(csv.reader(io.StringIO(text)))
+    if len(rows) < 10 or series_id not in rows[0]:
+        raise RuntimeError(f"FRED {series_id}: unexpected file: {text[:120]!r}")
+    out = {}
+    for r in rows[1:]:
+        if len(r) < 2 or r[1] in (".", ""):
+            continue
+        out[ym_i(r[0][:7])] = float(r[1])
+    return out
+
+
+def fred_series(old, series_id):
+    pts = fred(series_id)
+    start = ym_i(old["start"])
+    end = max(pts)
+    d = decimals_of(old["vals"])
+    vals = []
+    for i in range(start, end + 1):
+        if i not in pts:
+            raise RuntimeError(f"FRED {series_id}: missing month {i_ym(i)}")
+        vals.append(rnd(pts[i], d))
+    return {"start": old["start"], "vals": vals}
+
+
+# ---------------------------------------------------------------- CBS (Israel CPI)
+def cbs_months():
+    """Monthly % change of index 120010 for the last few years, as {month_index: percent}."""
+    today = dt.date.today()
+    url = ("https://api.cbs.gov.il/index/data/price?id=120010&format=json&download=false"
+           f"&startPeriod=01-{today.year - 3}&endPeriod={today.month:02d}-{today.year}&PageSize=200")
+    data = json.loads(fetch(url))
+    found = {}
+
+    def walk(x):
+        if isinstance(x, dict):
+            if "year" in x and "month" in x and "percent" in x:
+                if x["percent"] is not None:
+                    found[int(x["year"]) * 12 + int(x["month"]) - 1] = float(x["percent"])
+            for v in x.values():
+                walk(v)
+        elif isinstance(x, list):
+            for v in x:
+                walk(v)
+    walk(data)
+    if len(found) < 12:
+        raise RuntimeError(f"CBS: only {len(found)} months in answer: {json.dumps(data)[:200]}")
+    return found
+
+
+def cbs_series(old):
+    pct = cbs_months()
+    o = old["vals"]
+    start = ym_i(old["start"])
+    # the monthly changes CBS gives now must match the page's chain where both exist
+    for i, p in pct.items():
+        k = i - start
+        if 1 <= k < len(o):
+            mine = (o[k] / o[k - 1] - 1) * 100
+            if abs(mine - p) > 0.051:
+                raise Reject(f"ilCpi: CBS gives {p}% for {i_ym(i)}, page chain has {mine:.3f}%")
+    vals = list(o)
+    i = start + len(vals)
+    while i in pct:
+        vals.append(round(vals[-1] * (1 + pct[i] / 100), 6))
+        i += 1
+    return {"start": old["start"], "vals": vals}
+
+
+# ---------------------------------------------------------------- Shiller
+def shiller_rows():
+    page = fetch("https://shillerdata.com/")
+    links = re.findall(r'href="([^"]*ie_data[^"]*)"', page, re.I)
+    if not links:
+        raise RuntimeError("shillerdata.com: no ie_data link on the page")
+    url = htmlmod.unescape(links[0])
+    if url.startswith("//"):
+        url = "https:" + url
+    blob = fetch(url, binary=True)
+    if blob[:2] == b"PK":
+        import openpyxl
+        wb = openpyxl.load_workbook(io.BytesIO(blob), data_only=True, read_only=True)
+        ws = wb["Data"]
+        grid = [list(r) for r in ws.iter_rows(values_only=True)]
+    else:
+        import xlrd
+        wb = xlrd.open_workbook(file_contents=blob)
+        ws = wb.sheet_by_name("Data")
+        grid = [ws.row_values(r) for r in range(ws.nrows)]
+    return parse_shiller_grid(grid), url
+
+
+def parse_shiller_grid(grid):
+    head = None
+    for r, row in enumerate(grid[:30]):
+        cells = [str(c).strip() for c in row]
+        if cells[:5] == ["Date", "P", "D", "E", "CPI"]:
+            head = r
+            break
+    if head is None:
+        raise RuntimeError("Shiller file: header row Date,P,D,E,CPI not found")
+    ncol = max(len(r) for r in grid)
+    names = []
+    for c in range(ncol):
+        parts = []
+        for r in range(max(0, head - 2), head + 1):
+            v = grid[r][c] if c < len(grid[r]) else ""
+            if v not in (None, ""):
+                parts.append(str(v).strip())
+        names.append(" ".join(parts))
+
+    def col(test, what):
+        for c, n in enumerate(names):
+            if test(n.lower()):
+                return c
+        raise RuntimeError(f"Shiller file: column '{what}' not found in {names}")
+    c_tr = col(lambda n: "total return" in n and "price" in n and "bond" not in n, "Real Total Return Price")
+    c_cape = col(lambda n: ("cape" in n or "p/e10" in n) and "tr" not in n.split() and "excess" not in n, "CAPE")
+
+    def num(v):
+        if v in (None, "", "NA", "#N/A"):
+            return None
+        try:
+            x = float(v)
+        except (TypeError, ValueError):
+            return None
+        return None if math.isnan(x) else x
+    rows = []
+    for row in grid[head + 1:]:
+        row = list(row) + [None] * (ncol - len(row))
+        dv = num(row[0])
+        if dv is None or dv < 1800:
+            continue
+        y = int(dv)
+        m = int(round((dv - y) * 100))
+        if not 1 <= m <= 12:
+            continue
+        p = num(row[1])
+        if p is None:
+            continue
+        rows.append({"ym": f"{y}-{m:02d}", "P": p, "D": num(row[2]), "E": num(row[3]),
+                     "CPI": num(row[4]), "TR": num(row[c_tr]), "CAPE": num(row[c_cape])})
+    if len(rows) < 1800:
+        raise RuntimeError(f"Shiller file: only {len(rows)} monthly rows")
+    return {"rows": rows, "columns": {"total_return": names[c_tr], "cape": names[c_cape]}}
+
+
+def shiller_sp(rows, old):
+    if rows[0]["ym"] != old["start"]:
+        raise Reject(f"sp: Shiller starts {rows[0]['ym']}, page starts {old['start']}")
+    dec = {k: decimals_of(old[k]) for k in ("price", "div", "cpiUs", "realTR")}
+    return {"start": rows[0]["ym"],
+            "price": [rnd(r["P"], dec["price"]) for r in rows],
+            "div": [rnd(r["D"], dec["div"]) for r in rows],
+            "cpiUs": [rnd(r["CPI"], dec["cpiUs"]) for r in rows],
+            "realTR": [rnd(r["TR"], dec["realTR"]) for r in rows]}
+
+
+def check_sp(old, new):
+    info = None
+    for k, rel in (("price", 1e-6), ("div", 1e-6), ("cpiUs", 1e-3), ("realTR", 1e-3)):
+        info = check_monthly(f"sp.{k}", {"start": old["start"], "vals": old[k]},
+                             {"start": new["start"], "vals": new[k]}, rel=rel)
+    return info
+
+
+def shiller_cape(rows, old):
+    first = next(i for i, r in enumerate(rows) if r["CAPE"] is not None)
+    sub = rows[first:]
+    # keep months up to the last one that has a CAPE value
+    last = max(i for i, r in enumerate(sub) if r["CAPE"] is not None)
+    new = dict(old)
+    new["start"] = sub[0]["ym"]
+    new["vals"] = [rnd(r["CAPE"], 2) for r in sub[:last + 1]]
+    return new
+
+
+def growth_rows(rows):
+    """Annual rows [year, real price, real earnings, CAPE] like the growth calculator needs.
+
+    Real = in dollars of the last month in the file. Each year uses December, or
+    its latest month for the current year. Earnings come from the same month, or,
+    when that month has none yet, from the latest month of that year that has them.
+    A year with no published earnings at all (early in a new year) is left out
+    until its first earnings arrive."""
+    cpi_last = next(r["CPI"] for r in reversed(rows) if r["CPI"])
+    last_row, last_e = {}, {}
+    for r in rows:
+        y = int(r["ym"][:4])
+        last_row[y] = r
+        if r["E"] is not None:
+            last_e[y] = r
+    real = lambda v, r: v * cpi_last / r["CPI"]
+    out, through = [], None
+    for y in sorted(last_row):
+        r = last_row[y]
+        er = r if r["E"] is not None else last_e.get(y)
+        if er is None:
+            if y != max(last_row):
+                out.append([y, round(real(r["P"], r), 2), None, None if r["CAPE"] is None else round(r["CAPE"], 2)])
+            continue
+        out.append([y, round(real(r["P"], r), 2), round(real(er["E"], er), 3),
+                    None if r["CAPE"] is None else round(r["CAPE"], 2)])
+        through = er["ym"]
+    return out, through
+
+
+def check_growth(old, new):
+    """Real values all move by the same factor (new last-month CPI), so compare ratios."""
+    o = {r[0]: r for r in old}
+    years = [y for y in sorted(o) if y <= max(o) - 2]
+    if [r[0] for r in new[:len(years)]] != years:
+        raise Reject("growth: years differ from the page")
+    nn = {r[0]: r for r in new}
+    for col in (1, 2):
+        ratios = [nn[y][col] / o[y][col] for y in years if o[y][col] and nn[y][col]]
+        ratios.sort()
+        f = ratios[len(ratios) // 2]
+        off = [y for y in years if o[y][col] and nn[y][col] and abs(nn[y][col] / o[y][col] / f - 1) > 0.003]
+        if off:
+            raise Reject(f"growth: column {col} differs in {len(off)} years, first {off[0]}")
+    off = [y for y in years if (o[y][3] is None) != (nn[y][3] is None) or
+           (o[y][3] is not None and abs(o[y][3] - nn[y][3]) > 0.02)]
+    if off:
+        raise Reject(f"growth: CAPE differs in {len(off)} years, first {off[0]}")
+    return {"added": len(new) - len(old), "end": new[-1][0]}
+
+
+# ---------------------------------------------------------------- multpl
+MONTHS_EN = {m: i for i, m in enumerate(
+    ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"], 1)}
+
+
+def multpl_table(path):
+    text = fetch(f"https://www.multpl.com/{path}")
+    out = []
+    for tr in re.findall(r"<tr[^>]*>(.*?)</tr>", text, re.S | re.I):
+        tds = re.findall(r"<td[^>]*>(.*?)</td>", tr, re.S | re.I)
+        if len(tds) < 2:
+            continue
+        date = re.sub(r"<[^>]+>", "", htmlmod.unescape(tds[0])).strip()
+        val = re.sub(r"<[^>]+>", " ", htmlmod.unescape(tds[1]))
+        md = re.match(r"([A-Za-z]{3})\w*\s+\d+,\s*(\d{4})", date)
+        mv = re.search(r"-?\d+(?:\.\d+)?", val.replace(",", ""))
+        if not md or not mv:
+            continue
+        out.append((int(md.group(2)), MONTHS_EN[md.group(1).lower()], float(mv.group(0))))
+    if len(out) < 20:
+        raise RuntimeError(f"multpl {path}: only {len(out)} rows")
+    out.sort()
+    return out
+
+
+MULTPL_PATHS = {"pe": "s-p-500-pe-ratio", "div_yield": "s-p-500-dividend-yield",
+                "earnings_yield": "s-p-500-earnings-yield", "pb": "s-p-500-price-to-book",
+                "ps": "s-p-500-price-to-sales"}
+
+
+def multpl_monthly(key, old):
+    rows = multpl_table(MULTPL_PATHS[key] + "/table/by-month")
+    pts = {y * 12 + m - 1: v for y, m, v in rows}
+    start, end = ym_i(old["start"]), max(pts)
+    d = decimals_of(old["vals"])
+    vals = []
+    for i in range(start, end + 1):
+        if i not in pts:
+            raise RuntimeError(f"multpl {key}: missing month {i_ym(i)}")
+        vals.append(rnd(pts[i], d))
+    new = dict(old)
+    new["vals"] = vals
+    return new
+
+
+def multpl_sparse(key, old):
+    rows = multpl_table(MULTPL_PATHS[key] + "/table/by-year")
+    new = dict(old)
+    new["points"] = [[y, m, v] for y, m, v in rows]
+    return new
+
+
+def check_sparse(name, old, new):
+    o = old["points"]
+    n = {(p[0], p[1]): p[2] for p in new["points"]}
+    keep = o[:-2]           # the last points may move (current estimate)
+    bad = [p for p in keep if (p[0], p[1]) not in n or abs(n[(p[0], p[1])] - p[2]) > 0.011]
+    if bad:
+        raise Reject(f"{name}: {len(bad)} old points differ, first {bad[0]}")
+    if new["points"][-1][:2] < o[-1][:2]:
+        raise Reject(f"{name}: source ends before the page")
+    last = new["points"][-1]
+    return {"added": len(new["points"]) - len(o), "end": f"{last[0]}-{last[1]:02d}"}
+
+
+# ---------------------------------------------------------------- page I/O
+RAW_OPEN = '<script id="raw-data" type="application/json">'
+
+
+def read_page(path):
+    s = open(path, encoding="utf-8").read()
+    a = s.index(RAW_OPEN) + len(RAW_OPEN)
+    b = s.index("</script>", a)
+    i = s.index("const D=[")
+    j = s.index("];", i)
+    return s, (a, b), json.loads(s[a:b]), (i + 8, j + 1), json.loads(s[i + 8:j + 1])
+
+
+def write_page(path, s, span_data, data, span_d, growth, earn_through):
+    a, b = span_data
+    i, j = span_d
+    dump = lambda x: json.dumps(x, separators=(",", ":"), ensure_ascii=False)
+    parts = [(a, b, dump(data)), (i, j, dump(growth))]
+    for a2, b2, text in sorted(parts, reverse=True):
+        s = s[:a2] + text + s[b2:]
+    if earn_through:
+        y, m = int(earn_through[:4]), int(earn_through[5:7])
+        s, n = re.subn(r"const EARN_THROUGH=\[\d{4},\d{1,2}\];", f"const EARN_THROUGH=[{y},{m}];", s)
+        if n != 1:
+            raise RuntimeError("page: const EARN_THROUGH not found")
+    open(path, "w", encoding="utf-8").write(s)
+
+
+# ---------------------------------------------------------------- main
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("page")
+    ap.add_argument("--dry-run", action="store_true")
+    ap.add_argument("--report", default="")
+    args = ap.parse_args()
+
+    s, span_data, data, span_d, growth = read_page(args.page)
+    before = json.dumps([data, growth], sort_keys=True)
+    results = []   # (name, status, detail)
+
+    def run(name, fn):
+        try:
+            info = fn()
+            results.append((name, "ok", info))
+        except Reject as e:
+            results.append((name, "rejected", str(e)))
+        except Exception as e:
+            results.append((name, "error", f"{type(e).__name__}: {e}"))
+
+    def upd_fred(key, sid):
+        new = fred_series(data[key], sid)
+        info = check_monthly(key, data[key], new)
+        data[key] = new
+        return info
+    run("ilCpi (CBS 120010)", lambda: (lambda new: (check_monthly("ilCpi", data["ilCpi"], new),
+                                                     data.__setitem__("ilCpi", new))[0])(cbs_series(data["ilCpi"])))
+    run("usCpi (FRED CPIAUCNS)", lambda: upd_fred("usCpi", "CPIAUCNS"))
+    run("fx (FRED CCUSMA02ILM618N)", lambda: upd_fred("fx", "CCUSMA02ILM618N"))
+    run("ilRate (FRED IRSTCI01ILM156N)", lambda: upd_fred("ilRate", "IRSTCI01ILM156N"))
+    run("fedRate (FRED FEDFUNDS)", lambda: upd_fred("fedRate", "FEDFUNDS"))
+
+    earn_through = None
+    shiller = {}
+    try:
+        parsed, url = shiller_rows()
+        shiller = parsed
+        results.append(("Shiller file", "ok", {"url": url, "rows": len(parsed["rows"]),
+                                               "last": parsed["rows"][-1]["ym"], **parsed["columns"]}))
+    except Exception as e:
+        results.append(("Shiller file", "error", f"{type(e).__name__}: {e}"))
+    if shiller:
+        rows = shiller["rows"]
+
+        def upd_sp():
+            new = shiller_sp(rows, data["sp"])
+            info = check_sp(data["sp"], new)
+            data["sp"] = new
+            return info
+
+        def upd_cape():
+            old = data["multiples"]["shiller_pe"]
+            new = shiller_cape(rows, old)
+            info = check_monthly("shiller_pe", old, new, rel=1e-3)
+            data["multiples"]["shiller_pe"] = new
+            return info
+
+        def upd_growth():
+            nonlocal growth, earn_through
+            new, et = growth_rows(rows)
+            info = check_growth(growth, new)
+            growth = new
+            earn_through = et
+            info["earnings_through"] = et
+            return info
+        run("sp (Shiller)", upd_sp)
+        run("shiller_pe (Shiller)", upd_cape)
+        run("growth multiple (Shiller)", upd_growth)
+
+    for key in ("pe", "div_yield", "earnings_yield"):
+        def upd(key=key):
+            old = data["multiples"][key]
+            new = multpl_monthly(key, old)
+            info = check_monthly(key, old, new, rel=1e-3)
+            data["multiples"][key] = new
+            return info
+        run(f"{key} (multpl)", upd)
+    for key in ("pb", "ps"):
+        def upd(key=key):
+            old = data["multiples"][key]
+            new = multpl_sparse(key, old)
+            info = check_sparse(key, old, new)
+            data["multiples"][key] = new
+            return info
+        run(f"{key} (multpl)", upd)
+
+    changed = json.dumps([data, growth], sort_keys=True) != before
+    if changed and not args.dry_run:
+        write_page(args.page, s, span_data, data, span_d, growth, earn_through)
+
+    failed = [r for r in results if r[1] != "ok"]
+    lines = ["| מקור | מצב | פרטים |", "|---|---|---|"]
+    for name, st, info in results:
+        mark = {"ok": "✅", "rejected": "⚠️ נדחה", "error": "❌ שגיאה"}[st]
+        det = info if isinstance(info, str) else ", ".join(f"{k}={v}" for k, v in info.items())
+        lines.append(f"| {name} | {mark} | {det.replace('|', '/')} |")
+    summary = ("השתנו נתונים" if changed else "אין נתונים חדשים") + (" (ניסיון בלבד, לא נשמר)" if args.dry_run else "")
+    report = f"### עדכון נתוני המחשבונים: {summary}\n\n" + "\n".join(lines) + "\n"
+    print(report)
+    if args.report:
+        open(args.report, "w", encoding="utf-8").write(report)
+    gh_out = os.environ.get("GITHUB_OUTPUT")
+    if gh_out:
+        with open(gh_out, "a") as f:
+            f.write(f"changed={'true' if changed else 'false'}\nfailed={len(failed)}\n")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -1008,8 +1008,8 @@
     <li>זה כלי להשוואה בין תקופות, לא המלצה לקנות או למכור.</li>
     <li>"רווח" כאן הוא רווח בדוחות. חלק ממנו מושקע בחזרה בחברות ולא מגיע לבעלי המניות.</li>
     <li>הקו הוא הנחה שהעבר נמשך. כשהרווחים קופצים, הקו פחות אמין.</li>
-    <li>הורדת מס החברות בארה"ב ב-2018 הקפיצה את הרווחים. בלי הקפיצה הזו, המספר של 2026 גבוה בכשנה.</li>
-    <li>הנתונים של 2026 כוללים רווחים עד ספטמבר.</li>
+    <li>הורדת מס החברות בארה"ב ב-2018 הקפיצה את הרווחים. <span id="tcjaNote">בלי הקפיצה הזו, המספר של 2026 גבוה בכשנה.</span></li>
+    <li id="earnNote">הנתונים של 2026 כוללים רווחים עד ספטמבר.</li>
   </ul>
   <details><summary>הגדרות מתקדמות</summary>
     <div class="opts">
@@ -1022,7 +1022,7 @@
   </details>
   <details><summary>כל השנים בטבלה</summary><div class="scroll"><table id="tbl"></table></div></details>
 </div>
-<p class="foot">נתונים: מאגר המחירים, הרווחים והאינפלציה של פרופ' רוברט שילר, 1871 עד 2026.</p>
+<p class="foot">נתונים: מאגר המחירים, הרווחים והאינפלציה של פרופ' רוברט שילר, 1871 עד <span id="lastYearNote">2026</span>. מתעדכנים אוטומטית כל יום.</p>
 
       </div>
     </section>
@@ -2088,10 +2088,9 @@
   /* ==================================================================
      TAB 5 — MARKET MULTIPLES (VALUATION RATIOS)
      ================================================================== */
-  // Snapshot pulled from multpl.com on the build date below — not live. See the update
-  // note rendered into #multiplesUpdateNote for why (no backend, and multpl.com doesn't
-  // serve CORS headers so a client-side "refresh" button can't fetch it either) and how
-  // to refresh it (re-run the scrape from a Claude Code session against this repo).
+  // Pulled from multpl.com (and Shiller's data for CAPE) by tools/update-data/update.py,
+  // which .github/workflows/update-data.yml runs every day. multpl.com serves no CORS
+  // headers, so the page can't fetch it itself; the numbers are as of the month below.
   var MULTIPLES_SNAPSHOT_DATE = DATA.multiples.pe.start ? seriesEnd(DATA.multiples.pe) : '';
   var fmtNum2 = new Intl.NumberFormat('he-IL', {minimumFractionDigits:2, maximumFractionDigits:2});
 
@@ -2184,7 +2183,7 @@
     window.compassMultDrawer = multDrawer;
 
     document.getElementById('multiplesUpdateNote').innerHTML =
-      '📌 <strong>הנתונים בטאב הזה הם תמונת מצב (Snapshot)</strong> שנשלפה מ-multpl.com נכון לחודש ' + MULTIPLES_SNAPSHOT_DATE + ', ואינם מתעדכנים אוטומטית. מכפיל שילר נלקח ישירות מהנתונים של רוברט שילר, עד ' + seriesEnd(shl) + '.';
+      '📌 <strong>הנתונים בטאב הזה מתעדכנים אוטומטית כל יום</strong> מ-multpl.com, ונכונים לחודש ' + MULTIPLES_SNAPSHOT_DATE + '. מכפיל שילר נלקח ישירות מהנתונים של רוברט שילר, עד ' + seriesEnd(shl) + '.';
 
     document.getElementById('multiplesSourceLine').innerHTML =
       'מקורות: <a href="https://shillerdata.com/" target="_blank" rel="noopener">' + shl.title + '</a> — ישירות מהנתונים של רוברט שילר. ' + order.filter(function(k){ return k !== 'shiller_pe'; }).map(function(k){
@@ -2676,9 +2675,15 @@
 {
 const D=[[1871,126.63,10.686,null],[1872,132.41,11.23,null],[1873,122.64,12.763,null],[1874,133.3,13.506,null],[1875,134.99,11.121,null],[1876,112.54,8.802,null],[1877,115.49,10.661,null],[1878,142.53,12.807,null],[1879,171.41,13.239,null],[1880,207.53,17.412,null],[1881,199.51,14.606,15.96],[1882,197.55,14.546,15.38],[1883,195.51,14.645,14.9],[1884,177.13,12.652,13.43],[1885,214.83,11.154,16.3],[1886,244.36,14.297,18.19],[1887,215.09,14.693,15.46],[1888,209.78,10.612,14.95],[1889,230.49,12.998,16.61],[1890,196.78,12.405,14.44],[1891,243.12,15.279,18.21],[1892,244.68,16.431,18.01],[1893,211.69,12.481,15.61],[1894,221.18,8.23,16.67],[1895,215.96,12.498,16.55],[1896,214.13,10.656,16.5],[1897,241.02,15.73,18.75],[1898,282.45,17.497,21.4],[1899,257.52,20.533,18.51],[1900,305.08,21.316,20.74],[1901,336.25,21.148,21.68],[1902,317.81,24.872,19.63],[1903,274.45,22.139,16.04],[1904,329.16,19.55,18.16],[1905,380.63,26.732,19.58],[1906,371.96,28.729,17.66],[1907,253.74,25.49,11.33],[1908,337.57,21.682,14.58],[1909,348.43,25.709,14.75],[1910,331.35,26.728,13.74],[1911,340.56,22.056,13.93],[1912,326.79,24.387,13.39],[1913,271.7,21.29,11.17],[1914,245.93,17.399,10.17],[1915,311.04,28.873,12.88],[1916,285.5,44.573,11.41],[1917,167.74,31.574,6.41],[1918,161.8,20.276,6.13],[1919,159.49,16.629,6.16],[1920,118.63,13.936,4.78],[1921,142.79,5.665,6.11],[1922,175.57,13.798,7.96],[1923,167.02,19.143,7.81],[1924,198.47,18.167,9.31],[1925,235.24,23.599,11.15],[1926,257.56,23.675,13.01],[1927,341.07,21.683,18.65],[1928,457.5,27.272,25.3],[1929,420.46,31.633,22.01],[1930,325.56,20.36,16.06],[1931,195.36,14.119,9.31],[1932,175.94,10.577,8.26],[1933,255.25,11.265,12.28],[1934,233.53,12.358,11.64],[1935,319.33,18.611,16.16],[1936,411.8,24.621,21.13],[1937,258.62,26.519,13.01],[1938,306.32,15.449,15.76],[1939,298.59,21.725,16.28],[1940,252.38,25.166,13.91],[1941,190.99,25.291,10.09],[1942,190.37,20.596,9.62],[1943,222.96,18.257,10.74],[1944,248.71,17.656,11.64],[1945,321.79,17.825,15.02],[1946,237.82,16.661,11.37],[1947,217.06,23.251,10.68],[1948,213.0,32.111,10.16],[1949,236.84,33.221,10.53],[1950,266.97,38.39,11.31],[1951,298.53,31.116,12.15],[1952,329.59,30.377,12.93],[1953,311.93,31.533,11.75],[1954,442.61,35.06,15.79],[1955,572.1,45.647,18.94],[1956,568.62,41.753,17.2],[1957,479.9,40.101,13.67],[1958,625.48,33.794,17.36],[1959,678.87,38.967,18.62],[1960,644.13,37.083,17.56],[1961,808.13,35.934,22.04],[1962,696.33,40.797,18.59],[1963,811.17,43.965,21.04],[1964,909.41,49.283,22.75],[1965,974.82,55.154,23.69],[1966,835.4,57.008,19.74],[1967,950.02,53.133,21.75],[1968,1013.82,54.832,22.28],[1969,816.7,51.811,17.33],[1970,764.61,43.559,15.87],[1971,815.41,46.868,16.6],[1972,934.3,51.049,18.65],[1973,693.29,59.688,13.49],[1974,436.72,57.886,8.29],[1975,540.1,48.469,10.25],[1976,607.94,57.543,11.6],[1977,510.56,59.262,9.68],[1978,479.75,61.548,9.01],[1979,474.97,65.473,8.75],[1980,522.77,58.033,9.39],[1981,445.07,55.221,7.83],[1982,482.67,43.766,8.47],[1983,548.44,46.805,9.82],[1984,527.93,53.403,9.6],[1985,640.94,45.172,11.69],[1986,760.29,44.284,14.09],[1987,705.75,51.247,13.39],[1988,775.44,66.606,14.7],[1989,934.23,61.29,17.65],[1990,830.33,53.899,15.85],[1991,952.09,39.136,18.44],[1992,1037.49,45.464,20.45],[1993,1079.99,50.737,21.16],[1994,1027.57,69.078,19.91],[1995,1353.01,74.765,25.03],[1996,1583.69,82.525,27.72],[1997,2016.26,83.217,33.03],[1998,2453.72,77.753,38.82],[1999,2868.74,96.724,44.2],[2000,2584.91,97.109,37.27],[2001,2189.69,47.22,30.5],[2002,1679.76,51.541,23.1],[2003,1981.51,89.372,26.64],[2004,2129.59,103.975,27.14],[2005,2167.19,119.91,26.44],[2006,2371.98,136.499,27.28],[2007,2379.96,106.479,25.96],[2008,1410.66,23.919,15.38],[2009,1737.63,79.763,20.32],[2010,1914.24,119.261,22.4],[2011,1861.87,130.207,20.52],[2012,2093.42,127.331,21.24],[2013,2621.42,145.298,24.86],[2014,2956.52,147.245,26.79],[2015,2934.75,123.629,25.97],[2016,3144.71,132.346,27.87],[2017,3652.39,150.628,32.09],[2018,3453.4,178.083,28.29],[2019,4177.73,183.416,30.33],[2020,4794.38,122.127,33.77],[2021,5666.4,239.843,38.3],[2022,4454.68,196.695,28.32],[2023,5161.42,211.996,31.45],[2024,6436.19,225.04,37.71],[2025,7146.77,245.921,39.59],[2026,7405.98,296.395,38.33]];
 const Y=D.map(r=>r[0]),P=D.map(r=>r[1]),E=D.map(r=>r[2]),C=D.map(r=>r[3]);
+/* Written by tools/update-data/update.py: the last month whose earnings are in D. */
+const EARN_THROUGH=[2026,9];
+const LASTY=Y[Y.length-1],HEB_M=['ינואר','פברואר','מרץ','אפריל','מאי','יוני','יולי','אוגוסט','ספטמבר','אוקטובר','נובמבר','דצמבר'];
+const EARN_TXT=HEB_M[EARN_THROUGH[1]-1]+(EARN_THROUGH[0]===LASTY?'':' '+EARN_THROUGH[0]);
 const $=id=>document.getElementById(id);
-const st={year:2026,win:20,est:'ppml',mode:'val'};
+const st={year:LASTY,win:20,est:'ppml',mode:'val'};
 try{Object.assign(st,JSON.parse(localStorage.getItem('xtp-ui')||'{}'))}catch(e){}
+if(!(st.year>=1890&&st.year<=LASTY))st.year=LASTY;
+$('yr').max=LASTY;
 const f1=(v,d=1)=>v==null||isNaN(v)?'—':(v===Infinity?'∞':v.toFixed(d));
 
 function solve2(a,b,c,d,e,f){const det=a*d-b*c;return[(e*d-b*f)/det,(a*f-c*e)/det]}
@@ -2713,7 +2718,7 @@ function series(){NV=S.map(s=>s?s.N:null);NP=NV.map((_,i)=>pct(NV,i));CP=C.map((
 const s1=$('s1'),tip=$('tip');let geo=null;
 function draw1(){
   const W=s1.clientWidth,H=s1.clientHeight,m={l:38,r:44,t:14,b:28},iw=W-m.l-m.r,ih=H-m.t-m.b;
-  const x0=1890,x1=2026,X=y=>m.l+(y-x0)/(x1-x0)*iw;
+  const x0=1890,x1=LASTY,X=y=>m.l+(y-x0)/(x1-x0)*iw;
   const A=st.mode==='val'?NV:NP,B=st.mode==='val'?C:CP;
   let ymax=100;if(st.mode==='val'){const fin=[...A,...B].filter(v=>v!=null&&isFinite(v)&&v>0);ymax=Math.min(80,Math.ceil(Math.max(...fin,10)/10)*10)}
   const Yp=v=>m.t+ih-(Math.min(v,ymax))/ymax*ih;
@@ -2725,11 +2730,11 @@ function draw1(){
   const si=Y.indexOf(st.year),sx=X(st.year);
   g+=`<line x1="${sx}" x2="${sx}" y1="${m.t}" y2="${m.t+ih}" stroke="var(--ink)" stroke-width="1" stroke-dasharray="3 3"/>`;
   [[A,'--x'],[B,'--c']].forEach(([vals,k])=>{const v=vals[si];if(v!=null&&!isNaN(v))g+=`<circle cx="${sx}" cy="${Yp(v===Infinity?ymax:v)}" r="5" fill="var(${k})" stroke="var(--bg)" stroke-width="2"/>`});
-  const li=Y.length-1;[[A,'--x'],[B,'--c']].forEach(([vals,k])=>{const v=vals[li];if(v!=null&&isFinite(v))g+=`<text x="${X(2026)+6}" y="${Yp(v)+4}" style="font:700 13px Heebo;fill:var(--ink)">${f1(v,st.mode==='pct'?0:1)}</text>`});
+  const li=Y.length-1;[[A,'--x'],[B,'--c']].forEach(([vals,k])=>{const v=vals[li];if(v!=null&&isFinite(v))g+=`<text x="${X(LASTY)+6}" y="${Yp(v)+4}" style="font:700 13px Heebo;fill:var(--ink)">${f1(v,st.mode==='pct'?0:1)}</text>`});
   g+=`<rect id="hit" x="${m.l}" y="${m.t}" width="${iw}" height="${ih}" fill="transparent" style="cursor:crosshair"/>`;
   s1.innerHTML=g;geo={X,x0,x1,m,iw};
 }
-function yearAt(ev){const r=s1.getBoundingClientRect(),px=ev.clientX-r.left;const y=Math.round(geo.x0+(px-geo.m.l)/geo.iw*(geo.x1-geo.x0));return Math.max(1890,Math.min(2026,y))}
+function yearAt(ev){const r=s1.getBoundingClientRect(),px=ev.clientX-r.left;const y=Math.round(geo.x0+(px-geo.m.l)/geo.iw*(geo.x1-geo.x0));return Math.max(1890,Math.min(LASTY,y))}
 s1.addEventListener('pointermove',ev=>{if(!geo)return;const y=yearAt(ev),i=Y.indexOf(y),pc=st.mode==='pct';
   tip.innerHTML=`<b>${y}</b><br>מכפיל צמיחה: ${f1(pc?NP[i]:NV[i],pc?0:1)}${pc?'%':''}<br>מכפיל שילר: ${f1(pc?CP[i]:C[i],pc?0:1)}${pc?'%':''}`;
   tip.style.display='block';const r=s1.getBoundingClientRect(),px=ev.clientX-r.left;tip.style.left=Math.min(px+12,r.width-140)+'px';tip.style.top='10px'});
@@ -2784,6 +2789,22 @@ $('mp').addEventListener('click',()=>{st.mode='pct';render()});
 const ro1=new ResizeObserver(()=>{draw1();draw2()});ro1.observe(s1);ro1.observe(s2);
 recalc();
 
+/* Notes that follow the data: last year, earnings month, and how much the 2018 US tax cut
+   moves the latest number (earnings from 2018 on divided by 1.09, default settings). */
+(function dataNotes(){
+  $('lastYearNote').textContent=LASTY;
+  $('earnNote').textContent='הנתונים של '+LASTY+' כוללים רווחים עד '+EARN_TXT+'.';
+  const li=Y.length-1,base=calcAll(20,'ppml')[li];
+  const e2=E.map((v,i)=>v!=null&&Y[i]>=2018?v/1.09:v),idx=base&&base.idx;
+  if(!base||!idx||!isFinite(base.N))return;
+  const r=fit(idx.map(k=>Y[k]-Y[li]),idx.map(k=>e2[k]),'ppml');if(!r)return;
+  /* today's level stays post-tax-cut: only the growth line changes */
+  const n2=payback(P[li]/(Math.exp(r.a)*1.09),Math.exp(r.b)-1),d=n2-base.N;
+  if(!isFinite(d))return;
+  const t=Math.abs(d)<0.75?'בפחות משנה':Math.abs(d)<1.25?'בכשנה':'בכ-'+Math.abs(d).toFixed(1)+' שנים';
+  $('tcjaNote').textContent='בלי הקפיצה הזו, המספר של '+LASTY+' '+(d>=0?'גבוה':'נמוך')+' '+t+'.';
+})();
+
 /* The growth multiple as one more drawer in the multiples tab. It always uses the
    default settings (20 years, average line), so it doesn't move with the calculator's
    advanced options. The button opens the full calculator. */
@@ -2794,7 +2815,7 @@ recalc();
   if(pts.length<2)return;
   const m={kind:'annual',unit:'years',points:pts,title:'מכפיל צמיחה',
     short:'תוך כמה שנים הרווחים של החברות במדד מחזירים את המחיר, כשמתחשבים בכך שהרווחים גדלים. מכפיל הרווח מניח שהרווח קבוע, ומכפיל שילר מסתכל על ממוצע של העבר, ולכן שניהם מראים שוק יקר יותר כשהרווחים צומחים. מספר נמוך יותר הוא שוק זול יותר. כאן מוצג חישוב שנתי לפי 20 השנים האחרונות של רווחים אחרי אינפלציה.',
-    source_html:'מקור: חישוב של האתר מנתוני המחירים והרווחים של <a href="https://shillerdata.com/" target="_blank" rel="noopener">רוברט שילר</a>. הנתונים של 2026 כוללים רווחים עד ספטמבר.',
+    source_html:'מקור: חישוב של האתר מנתוני המחירים והרווחים של <a href="https://shillerdata.com/" target="_blank" rel="noopener">רוברט שילר</a>. הנתונים של '+LASTY+' כוללים רווחים עד '+EARN_TXT+'.',
     extra_html:'<p class="mult-goto"><button type="button" class="btn-primary" data-goto-tab="xtp">להרחבה במחשבון מכפיל הצמיחה</button></p>'};
   const html=window.compassMultDrawer('growth',m);
   const after=$('mult-shiller_pe');
@@ -2809,7 +2830,7 @@ recalc();
   const src=$('multiplesSourceLine');
   if(src)src.insertAdjacentHTML('beforeend',' מכפיל צמיחה: חישוב של האתר מנתוני רוברט שילר.');
   const note=$('multiplesUpdateNote');
-  if(note)note.insertAdjacentHTML('beforeend',' מכפיל הצמיחה מחושב באתר עצמו מנתוני שילר, עם רווחים עד ספטמבר 2026.');
+  if(note)note.insertAdjacentHTML('beforeend',' מכפיל הצמיחה מחושב באתר עצמו מנתוני שילר, עם רווחים עד '+HEB_M[EARN_THROUGH[1]-1]+' '+EARN_THROUGH[0]+'.');
 })();
 }
 </script>
