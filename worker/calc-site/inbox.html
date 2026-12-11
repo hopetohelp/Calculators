@@ -42,6 +42,10 @@ button.pri{background:var(--acc);color:#fff;border-color:var(--acc)}
 .compose textarea{flex:1;font:inherit;border:1px solid var(--line);border-radius:10px;padding:8px;min-height:44px;max-height:160px;resize:vertical;background:var(--bg);color:var(--ink)}
 .empty{margin:auto;color:var(--muted);text-align:center;padding:30px}
 .gate{max-width:460px;margin:60px auto;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:24px;text-align:center}
+.gate form{display:grid;gap:10px;text-align:start;margin-top:12px}.gate label{display:grid;gap:4px;font-weight:600;font-size:14px}
+.gate input{font:inherit;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg,transparent);color:var(--ink);direction:ltr;text-align:left}
+.gate .err{color:#b3312e;min-height:1.4em;margin:0;font-size:14px}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .gate .err{color:#ff8e86}}:root[data-theme=dark] .gate .err{color:#ff8e86}
 .back{display:none}
 @media (max-width:760px){.app{grid-template-columns:1fr}.app.open .list{display:none}.app:not(.open) .conv{display:none}.back{display:inline-block}}
 .zoom{position:fixed;inset:0;background:rgba(0,0,0,.8);display:flex;align-items:center;justify-content:center;z-index:9}.zoom img{max-width:96vw;max-height:94vh}
@@ -49,7 +53,7 @@ button.pri{background:var(--acc);color:#fff;border-color:var(--acc)}
 </head>
 <body>
 <a class="skip" href="#root">דילוג לתוכן</a>
-<header><h1>תיבת הצ׳אט · מצפן כלכלי</h1><button id="theme" type="button" aria-label="החלפת מצב תצוגה בהיר או כהה">מצב תצוגה</button><button id="refresh" hidden>רענון</button><button id="invite" hidden>כניסה ממכשיר נוסף</button></header>
+<header><h1>תיבת הצ׳אט · מצפן כלכלי</h1><button id="theme" type="button" aria-label="החלפת מצב תצוגה בהיר או כהה">מצב תצוגה</button><button id="refresh" hidden>רענון</button><button id="pw" type="button" hidden>החלפת סיסמה</button><button id="logout" type="button" hidden>יציאה</button></header>
 <main id="root" tabindex="-1"></main>
 <script>
 (function(){
@@ -63,23 +67,55 @@ button.pri{background:var(--acc);color:#fff;border-color:var(--acc)}
   var TK='calcOwnerToken', token=localStorage.getItem(TK), root=document.getElementById('root');
   var threads=[], cur=null, imgCache={};
   function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
-  function api(path,data){return fetch('/api/owner/'+path,{method:data?'POST':'GET',headers:{'authorization':'Bearer '+token,'content-type':'application/json'},body:data?JSON.stringify(data):undefined}).then(function(r){if(r.status===401){localStorage.removeItem(TK);token=null;gate('המכשיר הזה לא מחובר יותר. צריך קישור כניסה חדש.');throw new Error('401')}return r.json()})}
+  function api(path,data){return fetch('/api/owner/'+path,{method:data?'POST':'GET',headers:{'authorization':'Bearer '+token,'content-type':'application/json'},body:data?JSON.stringify(data):undefined}).then(function(r){if(r.status===401){localStorage.removeItem(TK);token=null;gate('הכניסה פגה. היכנסו שוב.');throw new Error('401')}return r.json()})}
   function fmt(s){var d=new Date(s);return d.toLocaleString('he-IL',{day:'numeric',month:'numeric',hour:'2-digit',minute:'2-digit'})}
-  function gate(msg){root.innerHTML='';var g=el('div','gate');g.appendChild(el('h2',null,'כניסה לתיבה'));g.appendChild(el('p',null,msg||'כדי להיכנס, פתחו כאן את קישור הכניסה החד-פעמי.'));root.appendChild(g);document.getElementById('refresh').hidden=true;document.getElementById('invite').hidden=true}
-  var m=location.hash.match(/claim=([a-f0-9]+)/);
-  if(m){history.replaceState(null,'',location.pathname);fetch('/api/owner/claim',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({code:m[1],label:navigator.userAgent.slice(0,60)})}).then(function(r){return r.json()}).then(function(j){if(j.ok){token=j.token;localStorage.setItem(TK,token);start()}else gate('הקישור כבר נוצל או שפג תוקפו.')});return}
+  function btns(on){['refresh','pw','logout'].forEach(function(id){document.getElementById(id).hidden=!on})}
+  /* כניסה: המייל של צוות האתר וסיסמה. בכניסה הראשונה קובעים סיסמה. */
+  function gate(msg,setup,email){
+    root.innerHTML='';btns(false);
+    var g=el('div','gate');g.appendChild(el('h2',null,setup?'קביעת סיסמה לתיבה':'כניסה לתיבה'));
+    g.appendChild(el('p',null,msg||(setup?'זו הכניסה הראשונה. בחרו סיסמה, לפחות 8 תווים.':'כניסה במייל של צוות האתר.')));
+    var f=el('form');f.noValidate=true;
+    function field(lbl,type,id,ac){var l=el('label',null,lbl);var i=el('input');i.type=type;i.id=id;i.autocomplete=ac;i.required=true;l.appendChild(i);f.appendChild(l);return i}
+    var em=field('מייל','email','inEmail','username');if(email)em.value=email;
+    var p1=field(setup?'סיסמה חדשה':'סיסמה','password','inPass',setup?'new-password':'current-password');
+    var p2=setup?field('הסיסמה שוב','password','inPass2','new-password'):null;
+    var er=el('p','err');er.setAttribute('role','alert');f.appendChild(er);
+    var sb=el('button','pri',setup?'קביעת סיסמה וכניסה':'כניסה');sb.type='submit';f.appendChild(sb);
+    f.onsubmit=function(e){e.preventDefault();er.textContent='';
+      if(setup&&p1.value.length<8){er.textContent='הסיסמה צריכה לפחות 8 תווים.';p1.focus();return}
+      if(setup&&p1.value!==p2.value){er.textContent='הסיסמאות לא זהות.';p2.focus();return}
+      sb.disabled=true;
+      fetch('/api/owner/login',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({email:em.value.trim(),password:p1.value,setup:!!setup,label:navigator.userAgent.slice(0,60)})})
+      .then(function(r){return r.json()}).then(function(j){sb.disabled=false;
+        if(j.ok){token=j.token;localStorage.setItem(TK,token);start();return}
+        if(j.error==='setup_needed'){gate(null,true,em.value.trim());return}
+        er.textContent={bad_login:'המייל או הסיסמה לא נכונים.',rate:'יותר מדי ניסיונות. נסו שוב בעוד שעה.',weak:'הסיסמה צריכה לפחות 8 תווים.',setup_closed:'עוד לא נקבעה סיסמה, וחלון קביעת הסיסמה נסגר. צריך לפתוח אותו מחדש בשרת.'}[j.error]||'משהו השתבש. נסו שוב.';
+      }).catch(function(){sb.disabled=false;er.textContent='אין חיבור לשרת. נסו שוב.'})};
+    g.appendChild(f);root.appendChild(g);(email?p1:em).focus();
+  }
   if(!token){gate();return}
   start();
   function start(){
     root.innerHTML='<div class="app" id="app"><div class="list" id="list"></div><div class="conv" id="conv"><div class="empty">בחרו שיחה מהרשימה</div></div></div>';
-    document.getElementById('refresh').hidden=false;document.getElementById('invite').hidden=false;
-    loadList();setInterval(function(){loadList();if(cur)openThread(cur,true)},20000);
+    btns(true);
+    loadList();if(!window._poll)window._poll=setInterval(function(){if(token){loadList();if(cur)openThread(cur,true)}},20000);
   }
   document.getElementById('refresh').onclick=function(){loadList();if(cur)openThread(cur,true)};
-  document.getElementById('invite').onclick=function(){api('invite',{}).then(function(j){if(!j.ok)return;var t=prompt('קישור כניסה חד-פעמי למכשיר נוסף (בתוקף 24 שעות). העתיקו ופתחו אותו במכשיר השני:',j.link)})};
+  document.getElementById('logout').onclick=function(){api('logout',{}).catch(function(){}).then(function(){localStorage.removeItem(TK);token=null;gate('יצאתם מהתיבה.')})};
+  document.getElementById('pw').onclick=function(){
+    var d=document.getElementById('pwDlg');if(!d){d=el('dialog','gate');d.id='pwDlg';d.setAttribute('aria-labelledby','pwT');
+      d.innerHTML='<h2 id="pwT">החלפת סיסמה</h2><form method="dialog"><label>הסיסמה הנוכחית<input type="password" id="pwOld" autocomplete="current-password"></label><label>סיסמה חדשה (לפחות 8 תווים)<input type="password" id="pwNew" autocomplete="new-password"></label><label>הסיסמה החדשה שוב<input type="password" id="pwNew2" autocomplete="new-password"></label><p class="err" id="pwErr" role="alert"></p><button class="pri" type="submit" id="pwOk">החלפה</button> <button type="button" id="pwCancel">ביטול</button></form>';
+      document.body.appendChild(d);
+      d.querySelector('#pwCancel').onclick=function(){d.close()};
+      d.querySelector('form').onsubmit=function(e){e.preventDefault();var er=d.querySelector('#pwErr'),o=d.querySelector('#pwOld').value,n=d.querySelector('#pwNew').value;er.textContent='';
+        if(n.length<8){er.textContent='הסיסמה צריכה לפחות 8 תווים.';return}
+        if(n!==d.querySelector('#pwNew2').value){er.textContent='הסיסמאות לא זהות.';return}
+        api('password',{old:o,password:n}).then(function(j){if(j.ok){er.textContent='';d.close();alert('הסיסמה הוחלפה. מכשירים אחרים נותקו.')}else er.textContent=j.error==='bad_password'?'הסיסמה הנוכחית לא נכונה.':'משהו השתבש. נסו שוב.'}).catch(function(){})}}
+    d.querySelectorAll('input').forEach(function(i){i.value=''});d.querySelector('#pwErr').textContent='';d.showModal();d.querySelector('#pwOld').focus()};
   function loadList(){api('threads').then(function(j){threads=j.threads||[];var unread=threads.reduce(function(a,t){return a+t.unread},0);document.title=(unread?'('+unread+') ':'')+'תיבת הצ׳אט · מצפן כלכלי';renderList()})}
   function renderList(){var L=document.getElementById('list');if(!L)return;L.innerHTML='';if(!threads.length){L.appendChild(el('div','empty','עוד אין הודעות'));return}
-    threads.forEach(function(t,i){var it=el('div','item'+(t.participant===cur?' sel':'')+(t.status==='done'?' done':''));var top=el('div','top');top.appendChild(el('span',null,'שיחה '+t.participant.slice(0,5)));top.appendChild(el('span',null,'· '+fmt(t.updated_at)));if(t.bugs)top.appendChild(el('span','badge bug','תקלה'));if(t.unread)top.appendChild(el('span','badge',t.unread+' חדשות'));it.appendChild(top);it.appendChild(el('div','txt',(t.last_author==='owner'?'אני: ':'')+(t.last_text||'(תמונה / נקודה מסומנת)')));it.onclick=function(){openThread(t.participant)};L.appendChild(it)})}
+    threads.forEach(function(t,i){var it=el('div','item'+(t.participant===cur?' sel':'')+(t.status==='done'?' done':''));var top=el('div','top');top.appendChild(el('span',null,'שיחה '+t.participant.slice(0,5)));top.appendChild(el('span',null,'· '+fmt(t.updated_at)));if(t.bugs)top.appendChild(el('span','badge bug','תקלה'));if(t.unread)top.appendChild(el('span','badge',t.unread+' חדשות'));it.appendChild(top);it.appendChild(el('div','txt',(t.last_author==='owner'?'הצוות: ':'')+(t.last_text||'(תמונה / נקודה מסומנת)')));it.onclick=function(){openThread(t.participant)};L.appendChild(it)})}
   function pointText(p,pg){var parts=[];var tab=(p&&p.tabName)||(pg&&pg.tabName);if(tab)parts.push('מחשבון: '+tab);if(p&&p.label)parts.push('רכיב: "'+p.label+'"');if(p&&p.x!=null)parts.push('מיקום במסך: '+Math.round(p.x)+'% מימין, '+Math.round(p.y)+'% מלמעלה');if(pg&&pg.w)parts.push('מסך '+pg.w+'×'+pg.h+(pg.theme?' · '+(pg.theme==='dark'?'כהה':'בהיר'):''));if(pg&&pg.ua)parts.push(pg.ua);return parts.join(' · ')}
   function img(id,box){if(imgCache[id]){var i=new Image();i.src=imgCache[id];i.onclick=function(){zoom(i.src)};box.appendChild(i);return}
     fetch('/api/chat/img/'+id,{headers:{authorization:'Bearer '+token}}).then(function(r){return r.ok?r.blob():null}).then(function(b){if(!b)return;imgCache[id]=URL.createObjectURL(b);img(id,box)})}
