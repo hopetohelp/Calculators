@@ -330,6 +330,7 @@
   .source-line { margin: 0; font-size: 13px; color: var(--muted); }
   .source-line a, .mult-source a { color: var(--accent); text-decoration: underline; text-decoration-color: var(--accent-soft-line); text-underline-offset: 3px; }
 
+  .mult-goto { margin: 16px 0 2px; }
   .mult-drawer { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); margin-bottom: 10px; overflow: hidden; transition: border-color .15s; }
   .mult-drawer[open] { border-color: var(--accent-soft-line); box-shadow: var(--shadow-sm); }
   .mult-drawer summary { cursor: pointer; list-style: none; padding: 15px 18px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; min-height: 56px; }
@@ -743,7 +744,7 @@
     </button>
     <button role="tab" id="tabbtn-xtp" aria-controls="tab-xtp" aria-selected="false" data-tab="xtp">
       <span class="t-ico"><svg class="ico"><use href="#i-growth"/></svg></span>
-      <span class="t-q">תוך כמה שנים הרווחים מחזירים את המחיר?</span><span class="t-name">מכפיל צמיחה (XTP)</span><span class="t-short">צמיחה</span>
+      <span class="t-q">תוך כמה שנים הרווחים מחזירים את המחיר?</span><span class="t-name">מכפיל צמיחה</span><span class="t-short">צמיחה</span>
     </button>
     <button role="tab" id="tabbtn-multiples" aria-controls="tab-multiples" aria-selected="false" data-tab="multiples">
       <span class="t-ico"><svg class="ico"><use href="#i-gauge"/></svg></span>
@@ -956,9 +957,9 @@
     <section class="tabpanel" id="tab-xtp" role="tabpanel" aria-labelledby="tabbtn-xtp">
       <div class="panel-head">
         <div>
-          <p class="kicker">מכפיל צמיחה (XTP)</p>
+          <p class="kicker">מכפיל צמיחה</p>
           <h2>תוך כמה שנים הרווחים של השוק מחזירים את המחיר?</h2>
-          <p class="panel-intro">מדד חדש, XTP, משווה את מחיר מדד S&amp;P 500 לרווחים של החברות בו, ומתחשב בכך שהרווחים גדלים. בוחרים שנה מ-1890 ועד היום ורואים אותה מול כל השנים שלפניה.</p>
+          <p class="panel-intro">מכפיל צמיחה הוא מדד חדש שמשווה את מחיר מדד S&amp;P 500 לרווחים של החברות בו, ומתחשב בכך שהרווחים גדלים. התוצאה היא מספר שנים: תוך כמה זמן הרווחים מחזירים את המחיר. בוחרים שנה מ-1890 ועד היום ורואים אותה מול כל השנים שלפניה.</p>
         </div>
       </div>
       <div class="xtp">
@@ -967,9 +968,9 @@
 <p class="sum" id="sum"></p>
 
 <div class="yr"><output id="yo">2026</output><input id="yr" type="range" min="1890" max="2026" step="1" value="2026" aria-label="בחירת שנה"></div>
-<div class="legend"><span style="--k:var(--x)">שנים להחזר (XTP)</span><span style="--k:var(--c)">מכפיל שילר</span>
+<div class="legend"><span style="--k:var(--x)">מכפיל צמיחה (שנים להחזר)</span><span style="--k:var(--c)">מכפיל שילר</span>
   <span class="seg" role="group" aria-label="תצוגה"><button id="mv" aria-pressed="true">ערכים</button><button id="mp" aria-pressed="false">מול השנים שלפני</button></span></div>
-<div class="fig" id="f1"><svg id="s1" role="img" aria-label="שנים להחזר ומכפיל שילר לאורך השנים"></svg><div class="tip" id="tip"></div></div>
+<div class="fig" id="f1"><svg id="s1" role="img" aria-label="מכפיל צמיחה ומכפיל שילר לאורך השנים"></svg><div class="tip" id="tip"></div></div>
 <p class="mute" style="font-size:15px">אפשר ללחוץ על הגרף כדי לבחור שנה.</p>
 
 <div class="xsec">
@@ -990,7 +991,7 @@
 </div>
 
 <div class="xsec">
-  <h3>מה XTP עושה אחרת</h3>
+  <h3>מה מכפיל הצמיחה עושה אחרת</h3>
   <ul>
     <li>מסמנים את הרווחים של 20 השנים האחרונות, אחרי ניכוי אינפלציה.</li>
     <li>מותחים דרכם קו. הקו אומר כמה מרוויחים "באמת" היום, בלי רעש של שנה אחת, ובאיזה קצב הרווח גדל.</li>
@@ -1032,7 +1033,7 @@
         <div>
           <p class="kicker">מכפילים</p>
           <h2>האם מדד S&amp;P 500 יקר או זול ביחס לעבר?</h2>
-          <p class="panel-intro">שישה מדדים שמשווים את מחיר השוק לרווחים, לדיבידנדים, להון ולמכירות של החברות. פותחים כל אחד ורואים איפה הוא עומד היום מול ההיסטוריה.</p>
+          <p class="panel-intro">שבעה מדדים שמשווים את מחיר השוק לרווחים, לצמיחת הרווחים, לדיבידנדים, להון ולמכירות של החברות. פותחים כל אחד ורואים איפה הוא עומד היום מול ההיסטוריה.</p>
         </div>
         <button class="card-export-btn" type="button" aria-label="שמירת התוצאה כתמונה"><svg class="ico"><use href="#i-share"/></svg>שמירה כתמונה</button>
       </div>
@@ -2095,6 +2096,9 @@
   var fmtNum2 = new Intl.NumberFormat('he-IL', {minimumFractionDigits:2, maximumFractionDigits:2});
 
   function multSeriesPoints(m){
+    if (m.kind === 'annual') {
+      return m.points.map(function(p){ return {d: String(p[0]), v: p[1]}; });
+    }
     if (m.kind === 'sparse') {
       return m.points.map(function(p){ return {d: p[0] + '-' + (p[1]<10?'0':'') + p[1], v: p[2]}; });
     }
@@ -2104,7 +2108,12 @@
     }
     return pts;
   }
-  function multFmt(v, unit){ return unit === '%' ? (fmtPct2.format(v) + '%') : fmtNum2.format(v); }
+  var fmtNum1 = new Intl.NumberFormat('he-IL', {minimumFractionDigits:1, maximumFractionDigits:1});
+  function multFmt(v, unit){
+    if (unit === '%') return fmtPct2.format(v) + '%';
+    if (unit === 'years') return fmtNum1.format(v) + ' שנים';
+    return fmtNum2.format(v);
+  }
 
   function multLineChart(points){
     var w = 720, h = 190, padL = 6, padR = 6, padT = 14, padB = 22;
@@ -2157,7 +2166,8 @@
           '</div>' +
           '<div class="mult-chart-wrap">' + multLineChart(pts) + '</div>' +
           '<p class="mult-chart-disclaimer">הגרף נועד להמחשת המגמה הכללית בלבד ולא לקריאת ערכים מדויקים בנקודת זמן ספציפית — לנתון המדויק לכל תאריך ראו את הטבלה במקור.</p>' +
-          '<p class="mult-source">היסטוריה מלאה מ-' + pts[0].d + ' עד ' + current.d + ' (' + fmtInt.format(pts.length) + ' נקודות). מקור: ' + m.source_name + ', דרך <a href="' + m.source_url + '" target="_blank" rel="noopener">multpl.com</a>.</p>' +
+          '<p class="mult-source">היסטוריה מלאה מ-' + pts[0].d + ' עד ' + current.d + ' (' + fmtInt.format(pts.length) + ' נקודות). ' + (m.source_html || ('מקור: ' + m.source_name + ', דרך <a href="' + m.source_url + '" target="_blank" rel="noopener">multpl.com</a>.')) + '</p>' +
+          (m.extra_html || '') +
         '</div>' +
       '</details>'
     );
@@ -2167,6 +2177,7 @@
     var order = ['pe','shiller_pe','earnings_yield','div_yield','pb','ps'];
     var html = order.map(function(k){ return multDrawer(k, DATA.multiples[k]); }).join('');
     document.getElementById('multiplesDrawers').innerHTML = html;
+    window.compassMultDrawer = multDrawer;
 
     document.getElementById('multiplesUpdateNote').innerHTML =
       '📌 <strong>הנתונים בטאב הזה הם תמונת מצב (Snapshot)</strong> שנשלפה מ-multpl.com נכון לחודש ' + MULTIPLES_SNAPSHOT_DATE + ', ואינם מתעדכנים אוטומטית.';
@@ -2678,14 +2689,15 @@ function fit(t,e,est){
 }
 function payback(pe,g){if(Math.abs(g)<1e-9)return pe;const v=1+pe*g/(1+g);return v<=0?Infinity:Math.log(v)/Math.log(1+g)}
 let S=[];
-function compute(){
-  S=Y.map((y,i)=>{
-    if(i<st.win-1)return null;const idx=[];for(let k=i-st.win+1;k<=i;k++)idx.push(k);
+function calcAll(win,est){
+  return Y.map((y,i)=>{
+    if(i<win-1)return null;const idx=[];for(let k=i-win+1;k<=i;k++)idx.push(k);
     if(idx.some(k=>E[k]==null))return null;
-    const t=idx.map(k=>Y[k]-y),e=idx.map(k=>E[k]);const r=fit(t,e,st.est);if(!r)return{y,N:NaN};
+    const t=idx.map(k=>Y[k]-y),e=idx.map(k=>E[k]);const r=fit(t,e,est);if(!r)return{y,N:NaN};
     const E0=Math.exp(r.a),g=Math.exp(r.b)-1;return{y,E0,g,a:r.a,b:r.b,pe0:P[i]/E0,N:payback(P[i]/E0,g),idx}
   });
 }
+function compute(){S=calcAll(st.win,st.est)}
 const inv=v=>v===Infinity?0:1/v;
 function pct(vals,i){ // share of earlier valid years that were cheaper (higher 1/value)
   const v=vals[i];if(v==null||isNaN(v))return null;let n=0,c=0;
@@ -2715,7 +2727,7 @@ function draw1(){
 }
 function yearAt(ev){const r=s1.getBoundingClientRect(),px=ev.clientX-r.left;const y=Math.round(geo.x0+(px-geo.m.l)/geo.iw*(geo.x1-geo.x0));return Math.max(1890,Math.min(2026,y))}
 s1.addEventListener('pointermove',ev=>{if(!geo)return;const y=yearAt(ev),i=Y.indexOf(y),pc=st.mode==='pct';
-  tip.innerHTML=`<b>${y}</b><br>שנים להחזר: ${f1(pc?NP[i]:NV[i],pc?0:1)}${pc?'%':''}<br>מכפיל שילר: ${f1(pc?CP[i]:C[i],pc?0:1)}${pc?'%':''}`;
+  tip.innerHTML=`<b>${y}</b><br>מכפיל צמיחה: ${f1(pc?NP[i]:NV[i],pc?0:1)}${pc?'%':''}<br>מכפיל שילר: ${f1(pc?CP[i]:C[i],pc?0:1)}${pc?'%':''}`;
   tip.style.display='block';const r=s1.getBoundingClientRect(),px=ev.clientX-r.left;tip.style.left=Math.min(px+12,r.width-140)+'px';tip.style.top='10px'});
 s1.addEventListener('pointerleave',()=>tip.style.display='none');
 s1.addEventListener('click',ev=>{if(geo)setYear(yearAt(ev))});
@@ -2741,7 +2753,7 @@ function draw2(){
 function kpis(){
   const i=Y.indexOf(st.year),s=S[i],pX=NP[i],pC=CP[i];
   const cell=(cls,l,v,e)=>`<div class="${cls}"><small>${l}</small><strong>${v}</strong><em>${e||''}</em></div>`;
-  $('big').innerHTML=cell('x','שנים להחזר (XTP)',s&&!isNaN(s.N)?f1(s.N):'—',pX!=null?`יקר מ-${Math.round(pX)}% מהשנים שלפני`:'')+
+  $('big').innerHTML=cell('x','מכפיל צמיחה (שנים להחזר)',s&&!isNaN(s.N)?f1(s.N):'—',pX!=null?`יקר מ-${Math.round(pX)}% מהשנים שלפני`:'')+
     cell('c','מכפיל שילר',f1(C[i]),pC!=null?`יקר מ-${Math.round(pC)}% מהשנים שלפני`:'')+
     cell('','צמיחת הרווחים בשנה',s&&s.g!=null?(s.g*100).toFixed(1)+'%':'—','אחרי אינפלציה, לפי הקו');
   $('sum').innerHTML=(pX!=null&&pC!=null)?`ב-<b>${st.year}</b>, לפי שילר השוק היה יקר מ-<b>${Math.round(pC)}%</b> מכל השנים שלפניו. כשמתחשבים בצמיחת הרווחים, הוא יקר רק מ-<b>${Math.round(pX)}%</b> מהן.`:`ב-<b>${st.year}</b> אין עדיין מספיק שנים קודמות להשוואה.`;
@@ -2749,7 +2761,7 @@ function kpis(){
   else if(pX!=null&&pC!=null&&pX>pC)$('sum').innerHTML=`ב-<b>${st.year}</b>, כשמתחשבים בצמיחת הרווחים, השוק היה יקר מ-<b>${Math.round(pX)}%</b> מהשנים שלפניו. לפי שילר, רק מ-<b>${Math.round(pC)}%</b>.`;
 }
 function table(){
-  let h='<thead><tr><th>שנה</th><th>שנים להחזר</th><th>יקר מ-% מהשנים שלפני</th><th>מכפיל שילר</th><th>יקר מ-% מהשנים שלפני</th><th>צמיחה</th></tr></thead><tbody>';
+  let h='<thead><tr><th>שנה</th><th>מכפיל צמיחה (שנים)</th><th>יקר מ-% מהשנים שלפני</th><th>מכפיל שילר</th><th>יקר מ-% מהשנים שלפני</th><th>צמיחה</th></tr></thead><tbody>';
   for(let i=Y.length-1;i>=0;i--){if(Y[i]<1890)continue;const s=S[i];
     h+=`<tr${Y[i]===st.year?' class="sel"':''}><td>${Y[i]}</td><td>${f1(NV[i])}</td><td>${NP[i]==null?'—':Math.round(NP[i])+'%'}</td><td>${f1(C[i])}</td><td>${CP[i]==null?'—':Math.round(CP[i])+'%'}</td><td>${s&&s.g!=null?(s.g*100).toFixed(1)+'%':'—'}</td></tr>`}
   $('tbl').innerHTML=h+'</tbody>';
@@ -2767,6 +2779,34 @@ $('mv').addEventListener('click',()=>{st.mode='val';render()});
 $('mp').addEventListener('click',()=>{st.mode='pct';render()});
 const ro1=new ResizeObserver(()=>{draw1();draw2()});ro1.observe(s1);ro1.observe(s2);
 recalc();
+
+/* The growth multiple as one more drawer in the multiples tab. It always uses the
+   default settings (20 years, average line), so it doesn't move with the calculator's
+   advanced options. The button opens the full calculator. */
+(function growthDrawer(){
+  const host=$('multiplesDrawers');if(!host||!window.compassMultDrawer)return;
+  const pts=[];
+  calcAll(20,'ppml').forEach(s=>{if(s&&s.y>=1890&&isFinite(s.N)&&s.N>0)pts.push([s.y,+s.N.toFixed(2)])});
+  if(pts.length<2)return;
+  const m={kind:'annual',unit:'years',points:pts,title:'מכפיל צמיחה',
+    short:'תוך כמה שנים הרווחים של החברות במדד מחזירים את המחיר, כשמתחשבים בכך שהרווחים גדלים. מכפיל הרווח מניח שהרווח קבוע, ומכפיל שילר מסתכל על ממוצע של העבר, ולכן שניהם מראים שוק יקר יותר כשהרווחים צומחים. מספר נמוך יותר הוא שוק זול יותר. כאן מוצג חישוב שנתי לפי 20 השנים האחרונות של רווחים אחרי אינפלציה.',
+    source_html:'מקור: חישוב של האתר מנתוני המחירים והרווחים של <a href="https://shillerdata.com/" target="_blank" rel="noopener">רוברט שילר</a>. הנתונים של 2026 כוללים רווחים עד ספטמבר.',
+    extra_html:'<p class="mult-goto"><button type="button" class="btn-primary" data-goto-tab="xtp">להרחבה במחשבון מכפיל הצמיחה</button></p>'};
+  const html=window.compassMultDrawer('growth',m);
+  const after=$('mult-shiller_pe');
+  if(after)after.insertAdjacentHTML('afterend',html);else host.insertAdjacentHTML('beforeend',html);
+  const go=host.querySelector('[data-goto-tab="xtp"]'),tabBtn=$('tabbtn-xtp'),panel=$('tab-xtp');
+  if(go&&tabBtn)go.addEventListener('click',()=>{
+    tabBtn.click();
+    try{tabBtn.focus({preventScroll:true})}catch(e){tabBtn.focus()}
+    const still=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if(panel&&panel.scrollIntoView)panel.scrollIntoView({behavior:still?'auto':'smooth',block:'start'});
+  });
+  const src=$('multiplesSourceLine');
+  if(src)src.insertAdjacentHTML('beforeend',' מכפיל צמיחה: חישוב של האתר מנתוני רוברט שילר.');
+  const note=$('multiplesUpdateNote');
+  if(note)note.insertAdjacentHTML('beforeend',' מכפיל הצמיחה מחושב באתר עצמו מנתוני שילר, עם רווחים עד ספטמבר 2026.');
+})();
 }
 </script>
 <script>
