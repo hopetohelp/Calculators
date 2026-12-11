@@ -1,4 +1,4 @@
--- צ׳אט עם בעל האתר (חובה)
+-- צ׳אט עם צוות האתר (חובה)
 CREATE TABLE messages(id INTEGER PRIMARY KEY AUTOINCREMENT, participant TEXT NOT NULL, author TEXT NOT NULL CHECK(author IN ('visitor','owner')), kind TEXT NOT NULL DEFAULT 'message', text TEXT NOT NULL DEFAULT '', point TEXT, page TEXT, image_id INTEGER, created_at TEXT NOT NULL, via TEXT);
 CREATE INDEX ix_messages_participant ON messages(participant, id);
 CREATE TABLE images(id INTEGER PRIMARY KEY AUTOINCREMENT, participant TEXT NOT NULL, mime TEXT NOT NULL, data BLOB NOT NULL, created_at TEXT NOT NULL);

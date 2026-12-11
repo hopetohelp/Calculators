@@ -1,0 +1,46 @@
+/* צבעים ומצב יום/לילה. הצבעים כאן הם של "מצפן כלכלי": באתר אחר מחליפים רק את הערכים.
+   בכל הצבעים נשמרת ניגודיות AA. אחרי שינוי, כדאי לבדוק ניגודיות בכלי כמו WebAIM Contrast Checker. */
+:root {
+  color-scheme: light;
+  --bg: #fbfaf8; --surface: #ffffff; --surface-2: #f4f3f9;
+  --ink: #1d1a40; --ink-soft: #4b4868; --muted: #686580;
+  --line: #e7e5ef; --line-strong: #d2cfe0;
+  --accent: #24206b; --accent-ink: #ffffff; --accent-soft: #eeedf9; --accent-soft-line: #d3d0f1;
+  --teal: #0b7770; --teal-soft: #e3f4f1; --good: #0f7a52; --good-soft: #e5f4ed;
+  --critical: #b3312e; --critical-soft: #fbe9e7; --focus: #0b8a80;
+  --shadow-sm: 0 1px 2px rgba(29,26,64,.06);
+  --shadow: 0 1px 2px rgba(29,26,64,.05), 0 10px 30px -14px rgba(29,26,64,.22);
+}
+/* לילה: לפי הגדרת המכשיר, אלא אם הגולש בחר יום */
+@media (prefers-color-scheme: dark) {
+  :root:where(:not([data-theme="light"])) {
+    color-scheme: dark;
+    --bg: #11111c; --surface: #191928; --surface-2: #222235; --ink: #f1f0fb; --ink-soft: #c5c3dd;
+    --muted: #9290ad; --line: #2b2b42; --line-strong: #3b3b58; --accent: #d9d7ff; --accent-ink: #11111c;
+    --accent-soft: #26244a; --accent-soft-line: #3a3770; --teal: #3ad3c2; --teal-soft: #15302e;
+    --good: #4fd19a; --good-soft: #143026; --critical: #ff8e86; --critical-soft: #3a1e22; --focus: #3ad3c2;
+    --shadow-sm: 0 1px 2px rgba(0,0,0,.4); --shadow: 0 1px 2px rgba(0,0,0,.4), 0 12px 30px -14px rgba(0,0,0,.7);
+  }
+}
+/* לילה: כשהגולש בחר בכפתור */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #11111c; --surface: #191928; --surface-2: #222235; --ink: #f1f0fb; --ink-soft: #c5c3dd;
+  --muted: #9290ad; --line: #2b2b42; --line-strong: #3b3b58; --accent: #d9d7ff; --accent-ink: #11111c;
+  --accent-soft: #26244a; --accent-soft-line: #3a3770; --teal: #3ad3c2; --teal-soft: #15302e;
+  --good: #4fd19a; --good-soft: #143026; --critical: #ff8e86; --critical-soft: #3a1e22; --focus: #3ad3c2;
+  --shadow-sm: 0 1px 2px rgba(0,0,0,.4); --shadow: 0 1px 2px rgba(0,0,0,.4), 0 12px 30px -14px rgba(0,0,0,.7);
+}
+
+/* בסיס משותף לכל רכיבי הערכה */
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; border-radius: 6px; }
+svg.ico { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex: 0 0 auto; }
+.kit-btn, .theme-toggle {
+  height: 40px; min-width: 40px; padding: 0 12px; border-radius: 999px;
+  background: var(--surface); border: 1px solid var(--line-strong); color: var(--ink-soft);
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; text-decoration: none;
+}
+.kit-btn:hover, .theme-toggle:hover { border-color: var(--accent); color: var(--accent); }
+@media (max-width: 720px) { .kit-btn .btn-label, .theme-toggle .btn-label { display: none; } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; scroll-behavior: auto !important; } }

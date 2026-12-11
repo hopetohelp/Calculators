@@ -1,0 +1,50 @@
+/* קישור דילוג, תפריט נגישות וההגדרות שהוא מפעיל. משתמש בצבעים של theme.css. */
+.skip-link { position: absolute; inset-inline-start: 12px; top: -60px; z-index: 200; background: var(--accent); color: var(--accent-ink);
+  padding: 10px 16px; border-radius: 10px; font-weight: 700; text-decoration: none; transition: top .15s; }
+.skip-link:focus { top: 10px; }
+main:focus { outline: none; }
+.a11y-wrap { position: relative; }
+.a11y-panel { position: absolute; top: calc(100% + 8px); inset-inline-end: 0; z-index: 120; width: 270px; background: var(--surface); color: var(--ink);
+  border: 1px solid var(--line-strong); border-radius: 14px; box-shadow: var(--shadow); padding: 12px; display: grid; gap: 6px; }
+.a11y-panel[hidden] { display: none; }
+.a11y-title { margin: 0 0 4px; font-weight: 800; font-size: 15px; }
+.a11y-row { display: flex; align-items: center; gap: 6px; font-size: 14px; }
+.a11y-row span { flex: 1; }
+.a11y-row button, .a11y-opt, .a11y-foot button { min-height: 40px; border: 1px solid var(--line-strong); background: var(--surface-2); color: var(--ink);
+  border-radius: 10px; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; padding: 0 10px; }
+.a11y-row button:disabled { opacity: .45; cursor: default; }
+.a11y-row output { min-width: 44px; text-align: center; font-weight: 700; }
+.a11y-opt { text-align: start; width: 100%; }
+.a11y-opt[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.a11y-opt[aria-pressed="true"]::after { content: " ✓"; }
+.a11y-foot { display: flex; justify-content: space-between; align-items: center; margin-top: 4px; font-size: 14px; }
+.a11y-foot a { color: var(--ink); }
+@media (max-width: 720px) { .a11y-panel { position: fixed; top: 64px; inset-inline: 10px; width: auto; } }
+
+/* ההגדרות עצמן */
+html[data-a11y-text="1"] body { zoom: 1.15; }
+html[data-a11y-text="2"] body { zoom: 1.3; }
+html[data-a11y-text="3"] body { zoom: 1.5; }
+html[data-a11y-contrast] { --muted: var(--ink-soft); --line: var(--line-strong); }
+html[data-a11y-contrast]:not([data-theme="dark"]) { --ink-soft: #1d1a40; --muted: #2e2b52; --line-strong: #1d1a40; --line: #55527a; }
+html[data-a11y-contrast][data-theme="dark"] { --ink-soft: #ffffff; --muted: #e6e4f7; --line-strong: #ffffff; --line: #b9b7d6; --bg: #000; --surface: #0b0b12; }
+html[data-a11y-links] a, html[data-a11y-links] button { text-decoration: underline !important; text-underline-offset: 3px; }
+html[data-a11y-links] button, html[data-a11y-links] [role="tab"] { outline: 1px dashed var(--ink-soft); outline-offset: 1px; }
+html[data-a11y-font] body, html[data-a11y-font] button, html[data-a11y-font] input, html[data-a11y-font] select {
+  font-family: Arial, 'Segoe UI', sans-serif !important; letter-spacing: .02em; word-spacing: .08em; }
+html[data-a11y-font] p, html[data-a11y-font] li { line-height: 1.75; }
+html[data-a11y-still] *, html[data-a11y-still] *::before, html[data-a11y-still] *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+
+/* חלוניות נפתחות להצהרת נגישות ולמדיניות פרטיות (legal/) */
+details.more { margin-top: 14px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); }
+details.more > summary { list-style: none; cursor: pointer; padding: 13px 16px; font-size: 14.5px; font-weight: 700; color: var(--ink);
+  display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 48px; }
+details.more > summary::-webkit-details-marker { display: none; }
+details.more > summary::after { content: ""; width: 8px; height: 8px; border-inline-start: 2px solid var(--muted); border-bottom: 2px solid var(--muted); transform: rotate(-45deg); transition: transform .15s; margin-inline-end: 4px; }
+details.more[open] > summary::after { transform: rotate(135deg); }
+details.more > .more-body { padding: 0 16px 16px; font-size: 14.5px; color: var(--ink-soft); }
+details.more > .more-body p { margin: 0 0 10px; }
+.more-body ul { margin: 6px 0; padding-inline-start: 20px; }
+.more-body li { margin: 3px 0; }
+.foot-links { font-size: 13.5px; margin: 10px 0 4px; }
+.foot-links a { color: var(--ink-soft); }

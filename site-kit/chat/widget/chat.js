@@ -51,7 +51,7 @@
   /* ---------- rendering ---------- */
   function welcome(){
     var w = el('div', 'chat-welcome');
-    w.appendChild(el('p', null, 'שלום! כאן כותבים לי ישירות. אם משהו באתר לא עובד או נראה לא נכון, סמנו את המקום ואפשר לצרף צילום מסך.'));
+    w.appendChild(el('p', null, 'שלום! כאן כותבים לנו ישירות. אם משהו באתר לא עובד או נראה לא נכון, סמנו את המקום ואפשר לצרף צילום מסך.'));
     var q = el('div', 'chat-quick');
     var a = el('button', null, 'שאלה או הערה'); a.type = 'button'; a.onclick = function(){ ta.focus(); };
     var b = el('button', null, 'דיווח על תקלה'); b.type = 'button'; b.onclick = startPick;
@@ -85,7 +85,7 @@
       if (m.text) b.appendChild(document.createTextNode(m.text));
       if (m.point) b.appendChild(el('span', 'chat-pt', pointLine(m.point)));
       showImage(m, b);
-      b.appendChild(el('span', 'chat-meta', (mine ? 'אני' : (m.via === 'claude' ? 'Claude, העוזר של בעל האתר' : 'בעל האתר')) + ' · ' + (m.pending ? 'נשלח…' : fmt(m.created_at))));
+      b.appendChild(el('span', 'chat-meta', (mine ? 'אני' : (m.via === 'claude' ? 'Claude, העוזר של צוות האתר' : 'צוות האתר')) + ' · ' + (m.pending ? 'נשלח…' : fmt(m.created_at))));
       list.appendChild(b);
     });
     list.scrollTop = list.scrollHeight;
