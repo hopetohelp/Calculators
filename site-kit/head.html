@@ -1,6 +1,7 @@
 <!-- ערכה אחידה: מדביקים בתוך <head>, לפני קובצי ה-CSS.
      שם האתר לשמירת ההגדרות נלקח מ-<html data-kit="שם-קצר"> (ברירת מחדל: site).
-     הסקריפט מחיל את מצב יום/לילה ואת הגדרות הנגישות לפני שהדף מצויר, בלי הבהוב. -->
+     הסקריפט מחיל את מצב יום/לילה ואת הגדרות הנגישות לפני שהדף מצויר, בלי הבהוב.
+     אתר שחוסם סקריפט בתוך הדף (Content-Security-Policy בלי unsafe-inline): במקום הסקריפט, <script src="boot.js"></script>. -->
 <script>
 (function(){ try {
   var r = document.documentElement, P = r.getAttribute('data-kit') || 'site';

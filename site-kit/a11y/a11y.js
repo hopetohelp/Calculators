@@ -37,6 +37,14 @@
     $('a11yReset').addEventListener('click', function(){ s = {}; save(s); apply(); });
   }
   apply();
+  /* קישור הדילוג מעביר את המיקוד לתוכן הראשי בלי לשנות את הכתובת, כדי שיעבוד גם באתר שמנווט לפי # (למשל #/מסך) */
+  document.addEventListener('click', function(e){
+    var a = e.target.closest && e.target.closest('a.skip-link'); if (!a) return;
+    var t = document.getElementById((a.getAttribute('href') || '').slice(1)); if (!t) return;
+    e.preventDefault();
+    if (!t.hasAttribute('tabindex')) t.setAttribute('tabindex', '-1');
+    t.focus(); t.scrollIntoView({ block: 'start' });
+  });
   /* links to a footer section open it and move focus there */
   document.addEventListener('click', function(e){
     var a = e.target.closest && e.target.closest('a[data-open-details], a[href="#legal"]'); if (!a) return;
