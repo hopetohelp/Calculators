@@ -1,6 +1,6 @@
 {
   "source": "hopetohelp/shared-skills:site-kit",
-  "kit_commit": "8c2ad65184b436c6ebaf636d6a631cbeeb8b1295",
+  "kit_commit": "5189072f7687afc78016192dd65d0acb57b20b25",
   "synced_at": "2026-12-12",
   "note": "נוצר אוטומטית בסנכרון מ-shared-skills. לא עורכים קובצי ערכה כאן: משנים ב-site-kit בריפו shared-skills.",
   "copies": [
@@ -10,8 +10,8 @@
     }
   ],
   "files": {
-    "AGENTS.md": "db54fe60dce2cd3687529647b5777e90776ecf692c75429a06b70e1ae8bf1207",
-    "README.md": "df2ef086e4942338cdfed9628f1aca1022be35f0cf88ac08270bbf1c92f65290",
+    "AGENTS.md": "c6221eb3cf964faaafe8b99c6abc3293b0eb26e5f173b48877bdc22ba303e44b",
+    "README.md": "15bc608dc9bd9f8a9a89addc0e14399b887debc98c0789c738049be7717b4742",
     "SYNC.md": "5e920295169dd3f3effd9d79f58418e1b5710ae76b659a421e350cb9ec0c6f44",
     "a11y/a11y-markup.html": "4c73a611b3fd9a6ee59edcf2031ba69f483b1fad809ca6580d3e90826742ff88",
     "a11y/a11y.css": "e251e7c79eb3d60484fc0df18390c2c1b60a3a745e07a147752a504ff8b81dac",
@@ -26,7 +26,7 @@
     "assistant/assistant.js": "e73f5d16441efd01baff3fa5b282a8cb78c3ea9b2f5dc1361aec0192e64659de",
     "assistant/tests/assistant.test.mjs": "ccc75c731235a80407ede68dc43734f14128e4bbd064ad61f0ed39af57ff213f",
     "boot.js": "9c19329771b233fd647872e9d1fe607f05a23fdf8c09586509e19c95892e25c1",
-    "brand/brand-markup.html": "ba84d14bc51fa0802c3656cfc089aa769c41c6c64f87773100a6f1b892565254",
+    "brand/brand-markup.html": "ffb99d665179102fe2c342a60e2b4a06a1ae4cffd13d08b7782d02cb600ddf9d",
     "brand/brand.css": "0217ad70c98aded0761e5bd11ccb9898347ec8c3f686b858df9a3439902b7622",
     "brand/logo-inline.svg.html": "6089556f852338a3c08d72d9c7adb3a06943259e62e81af6c20e1e23635135d3",
     "brand/logo-tagline-dark.svg": "fa9d0ceb95200cb950f83043c4df199eaaeeedc766da128a9b53347489a1f058",
@@ -42,7 +42,7 @@
     "chat/widget/chat-markup.html": "cc47eb5999c069c9e09d5858a8ef922cc08e680b072870691a0a2d9cb13dfcc0",
     "chat/widget/chat.css": "6a9b0b8ad82b1ac9dfad0cebc3a10f79df79163756ef11e0088f67042a4fd771",
     "chat/widget/chat.js": "4356d41ceb9473d00c913fa9658e008f1d930da052d463cea580483067b59bb8",
-    "example.html": "680b631a5d0e2fe7afcea6c4de601cf0f6212de2c39b8ffa422204ee4f3df49c",
+    "example.html": "b15a8a58a6d61d4ad356057d18aca5532d79efb849fa139839e71565d4f0da4c",
     "head.html": "54070ac7bd0e13c351f1c592c0cd1d4212ba46d0d2b59d497999b029e8ac5e23",
     "icons.html": "4a55de5003248f47dab8bd759b0bcf3edb61b0ace4ae956640d7cda81d6347e8",
     "legal/accessibility-statement.html": "bc3a7b64400dc43dec438f1b05b9712d7346816973f2253a397205ebb143069e",
