@@ -26,5 +26,12 @@ BOI-rate https://edge.boi.org.il/FusionEdgeServer/sdmx/v2/data/dataflow/BOI.STAT
 OECD-SDMX https://sdmx.oecd.org/public/rest/data/OECD.SDD.STES,DSD_STES@DF_FINMARK,4.0/ISR.M.IR3TIB+CC..?lastNObservations=1&format=csvfilewithlabels
 shillerdata https://shillerdata.com/
 multpl https://www.multpl.com/s-p-500-pe-ratio/table/by-month
+SPDJI-eps-xlsx https://www.spglobal.com/spdji/en/documents/additional-material/sp-500-eps-est.xlsx
+multpl-book-q https://www.multpl.com/s-p-500-book-value/table/by-quarter
+multpl-pb https://www.multpl.com/s-p-500-price-to-book/table/by-quarter
+multpl-ps https://www.multpl.com/s-p-500-price-to-sales/table/by-quarter
+dqydj-ps https://dqydj.com/sp-500-ps-ratio/
+damodaran-spearn https://pages.stern.nyu.edu/~adamodar/New_Home_Page/datafile/spearn.html
+datahub-sp500 https://datahub.io/core/s-and-p-500
 LIST
 
