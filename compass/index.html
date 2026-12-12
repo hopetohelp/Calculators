@@ -2088,9 +2088,10 @@
   /* ==================================================================
      TAB 5 — MARKET MULTIPLES (VALUATION RATIOS)
      ================================================================== */
-  // Pulled from multpl.com (and Shiller's data for CAPE) by tools/update-data/update.py,
-  // which .github/workflows/update-data.yml runs every day. multpl.com serves no CORS
-  // headers, so the page can't fetch it itself; the numbers are as of the month below.
+  // P/E, earnings yield, dividend yield and CAPE come from Robert Shiller's monthly data,
+  // pulled every day by tools/update-data/update.py (.github/workflows/update-data.yml).
+  // Price/book and price/sales come from multpl.com, which GitHub's servers can't reach,
+  // so they stay as of their last point.
   var MULTIPLES_SNAPSHOT_DATE = DATA.multiples.pe.start ? seriesEnd(DATA.multiples.pe) : '';
   var fmtNum2 = new Intl.NumberFormat('he-IL', {minimumFractionDigits:2, maximumFractionDigits:2});
 
@@ -2178,18 +2179,25 @@
     // growth-multiple calculator, so both tabs show the same number.
     var shl = DATA.multiples.shiller_pe;
     shl.source_html = 'מקור: <a href="https://shillerdata.com/" target="_blank" rel="noopener">הנתונים של רוברט שילר</a> (אוניברסיטת ייל), אותו מקור כמו מחשבון מכפיל הצמיחה.';
+    var shillerKeys = ['pe','earnings_yield','div_yield'];
+    shillerKeys.forEach(function(k){
+      DATA.multiples[k].source_html = 'מקור: חישוב מהמחיר ומהרווחים או הדיבידנדים של 12 החודשים האחרונים בנתונים של <a href="https://shillerdata.com/" target="_blank" rel="noopener">רוברט שילר</a> (אוניברסיטת ייל). הרווחים מתפרסמים באיחור של כרבעון, ולכן הנתון האחרון מוקדם מהיום.';
+    });
+    var pbEnd = DATA.multiples.pb.points[DATA.multiples.pb.points.length - 1];
     var html = order.map(function(k){ return multDrawer(k, DATA.multiples[k]); }).join('');
     document.getElementById('multiplesDrawers').innerHTML = html;
     window.compassMultDrawer = multDrawer;
 
     document.getElementById('multiplesUpdateNote').innerHTML =
-      '📌 <strong>הנתונים בטאב הזה מתעדכנים אוטומטית כל יום</strong> מ-multpl.com, ונכונים לחודש ' + MULTIPLES_SNAPSHOT_DATE + '. מכפיל שילר נלקח ישירות מהנתונים של רוברט שילר, עד ' + seriesEnd(shl) + '.';
+      '📌 <strong>הנתונים בטאב הזה מתעדכנים אוטומטית כל יום.</strong> מכפיל הרווח, תשואת הרווח, תשואת הדיבידנד ומכפיל שילר מחושבים מהנתונים של רוברט שילר: מכפיל שילר עד ' + seriesEnd(shl) + ', והשאר עד ' + MULTIPLES_SNAPSHOT_DATE + ', החודש האחרון שיש לו רווחים. מכפיל ההון ומכפיל המכירות נכונים ל-' + pbEnd[0] + '-' + (pbEnd[1] < 10 ? '0' : '') + pbEnd[1] + ', מ-multpl.com.';
 
     document.getElementById('multiplesSourceLine').innerHTML =
-      'מקורות: <a href="https://shillerdata.com/" target="_blank" rel="noopener">' + shl.title + '</a> — ישירות מהנתונים של רוברט שילר. ' + order.filter(function(k){ return k !== 'shiller_pe'; }).map(function(k){
+      'מקורות: ' + ['shiller_pe'].concat(shillerKeys).map(function(k){
+        return DATA.multiples[k].title;
+      }).join(', ') + ' — מ<a href="https://shillerdata.com/" target="_blank" rel="noopener">הנתונים של רוברט שילר</a>. ' + ['pb','ps'].map(function(k){
         var m = DATA.multiples[k];
         return '<a href="' + m.source_url + '" target="_blank" rel="noopener">' + m.title + '</a>';
-      }).join(', ') + ' — דרך multpl.com (נתוני Robert Shiller ו-Standard & Poor\'s).';
+      }).join(', ') + ' — דרך multpl.com (נתוני Standard & Poor\'s).';
   })();
 
   /* ==================================================================

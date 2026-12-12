@@ -26,3 +26,28 @@ OECD-SDMX https://sdmx.oecd.org/public/rest/data/OECD.SDD.STES,DSD_STES@DF_FINMA
 shillerdata https://shillerdata.com/
 multpl https://www.multpl.com/s-p-500-pe-ratio/table/by-month
 LIST
+
+# Bank of Israel: which content fields (dataflows) exist, to find the policy-rate series.
+echo
+echo "### Bank of Israel dataflows"
+echo
+echo '```'
+BOI="https://edge.boi.org.il/FusionEdgeServer/sdmx/v2"
+curl -s -m 60 -A "$UA" "$BOI/structure/dataflow/BOI.STATISTICS/*/*?format=sdmx-json" \
+  | python3 -c '
+import json,sys
+try:
+    d=json.load(sys.stdin)
+except Exception as e:
+    print("no json:", e); sys.exit()
+for f in d.get("data",{}).get("dataflows",[]):
+    n=f.get("name") or f.get("names",{})
+    if isinstance(n,dict): n=n.get("en") or next(iter(n.values()),"")
+    print(f.get("id"), "|", n)
+' | head -80
+for flow in BR INT IR RIB MNT; do
+  echo "--- $flow"
+  curl -s -m 60 -A "$UA" "$BOI/data/dataflow/BOI.STATISTICS/$flow/1.0/?lastNObservations=1&format=csv&labels=both" | head -c 1500
+  echo
+done
+echo '```'

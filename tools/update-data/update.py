@@ -12,8 +12,8 @@ Sources (same ones the page names):
   ilRate       FRED IRSTCI01ILM156N
   fedRate      FRED FEDFUNDS
   sp           Robert Shiller's ie_data (shillerdata.com): price, dividend, CPI, real total return
-  multiples    multpl.com tables (P/E, dividend yield, earnings yield, price/book, price/sales)
-  shiller_pe   Shiller ie_data CAPE column
+  multiples    P/E, earnings yield, dividend yield and CAPE from the same Shiller file;
+               price/book and price/sales have no reachable source and stay as they are
   growth (D)   annual rows for the growth-multiple calculator, from the same Shiller file
 
 Safety: a new series replaces the old one only if it starts at the same month,
@@ -473,69 +473,55 @@ def check_growth(old, new):
     return {"added": len(new) - len(old), "end": new[-1][0]}
 
 
-# ---------------------------------------------------------------- multpl
-MONTHS_EN = {m: i for i, m in enumerate(
-    ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"], 1)}
+# ---------------------------------------------------------------- ratios from Shiller
+# P/E, earnings yield and dividend yield, from the same Shiller file as CAPE: the price
+# over trailing 12-month earnings (or dividends). Until December 2026 the page took them
+# from multpl.com, whose history is Shiller's but whose latest months use S&P estimates;
+# multpl doesn't answer GitHub's runners. Price/book and price/sales have no Shiller
+# column, so they stay as the page has them.
+SHILLER_RATIOS = {
+    "pe": ("E", lambda r: r["P"] / r["E"]),
+    "earnings_yield": ("E", lambda r: r["E"] / r["P"] * 100),
+    "div_yield": ("D", lambda r: r["D"] / r["P"] * 100),
+}
+SHILLER_SOURCE = "Robert Shiller (Yale)"
+SHILLER_URL = "https://shillerdata.com/"
 
 
-def multpl_table(path):
-    text = fetch(f"https://www.multpl.com/{path}")
-    out = []
-    for tr in re.findall(r"<tr[^>]*>(.*?)</tr>", text, re.S | re.I):
-        tds = re.findall(r"<td[^>]*>(.*?)</td>", tr, re.S | re.I)
-        if len(tds) < 2:
-            continue
-        date = re.sub(r"<[^>]+>", "", htmlmod.unescape(tds[0])).strip()
-        val = re.sub(r"<[^>]+>", " ", htmlmod.unescape(tds[1]))
-        md = re.match(r"([A-Za-z]{3})\w*\s+\d+,\s*(\d{4})", date)
-        mv = re.search(r"-?\d+(?:\.\d+)?", val.replace(",", ""))
-        if not md or not mv:
-            continue
-        out.append((int(md.group(2)), MONTHS_EN[md.group(1).lower()], float(mv.group(0))))
-    if len(out) < 20:
-        raise RuntimeError(f"multpl {path}: only {len(out)} rows")
-    out.sort()
-    return out
-
-
-MULTPL_PATHS = {"pe": "s-p-500-pe-ratio", "div_yield": "s-p-500-dividend-yield",
-                "earnings_yield": "s-p-500-earnings-yield", "pb": "s-p-500-price-to-book",
-                "ps": "s-p-500-price-to-sales"}
-
-
-def multpl_monthly(key, old):
-    rows = multpl_table(MULTPL_PATHS[key] + "/table/by-month")
-    pts = {y * 12 + m - 1: v for y, m, v in rows}
-    start, end = ym_i(old["start"]), max(pts)
-    d = decimals_of(old["vals"])
+def shiller_ratio(rows, old, key):
+    need, fn = SHILLER_RATIOS[key]
+    if rows[0]["ym"] != old["start"]:
+        raise Reject(f"{key}: Shiller starts {rows[0]['ym']}, page starts {old['start']}")
+    last = max(i for i, r in enumerate(rows) if r[need])
     vals = []
-    for i in range(start, end + 1):
-        if i not in pts:
-            raise RuntimeError(f"multpl {key}: missing month {i_ym(i)}")
-        vals.append(rnd(pts[i], d))
+    for r in rows[:last + 1]:
+        if not r[need]:
+            raise RuntimeError(f"{key}: Shiller has no {need} for {r['ym']}")
+        vals.append(rnd(fn(r), 2))
     new = dict(old)
     new["vals"] = vals
+    new["source_name"] = SHILLER_SOURCE
+    new["source_url"] = SHILLER_URL
     return new
 
 
-def multpl_sparse(key, old):
-    rows = multpl_table(MULTPL_PATHS[key] + "/table/by-year")
-    new = dict(old)
-    new["points"] = [[y, m, v] for y, m, v in rows]
-    return new
-
-
-def check_sparse(name, old, new):
-    o = old["points"]
-    n = {(p[0], p[1]): p[2] for p in new["points"]}
-    keep = o[:-2]           # the last points may move (current estimate)
-    bad = [p for p in keep if (p[0], p[1]) not in n or abs(n[(p[0], p[1])] - p[2]) > 0.011]
+def check_ratio(name, old, new, rel=0.01):
+    """Like check_monthly, but history may differ by up to 1%: multpl rounded some months
+    differently from Shiller's own numbers (largest gap seen: 0.7%)."""
+    if new["start"] != old["start"]:
+        raise Reject(f"{name}: starts {new['start']}, page starts {old['start']}")
+    o, n = old["vals"], new["vals"]
+    if len(n) < len(o) - RECENT:
+        raise Reject(f"{name}: source ends {series_end(new)}, much earlier than the page")
+    keep = range(max(0, len(o) - RECENT))
+    bad = [i for i in keep if i >= len(n) or abs(n[i] / o[i] - 1) > rel]
     if bad:
-        raise Reject(f"{name}: {len(bad)} old points differ, first {bad[0]}")
-    if new["points"][-1][:2] < o[-1][:2]:
-        raise Reject(f"{name}: source ends before the page")
-    last = new["points"][-1]
-    return {"added": len(new["points"]) - len(o), "end": f"{last[0]}-{last[1]:02d}"}
+        i = bad[0]
+        raise Reject(f"{name}: {len(bad)} old months differ by more than {rel:.0%}, first "
+                     f"{i_ym(ym_i(old['start']) + i)}")
+    common = min(len(o), len(n))
+    revised = sum(1 for i in range(common) if abs(n[i] - o[i]) > 0.005)
+    return {"added": len(n) - len(o), "revised": revised, "end": series_end(new)}
 
 
 # ---------------------------------------------------------------- page I/O
@@ -654,22 +640,19 @@ def main():
         run("shiller_pe (Shiller)", upd_cape)
         run("growth multiple (Shiller)", upd_growth)
 
-    for key in ("pe", "div_yield", "earnings_yield"):
-        def upd(key=key):
-            old = data["multiples"][key]
-            new = multpl_monthly(key, old)
-            info = check_monthly(key, old, new, rel=1e-3)
-            data["multiples"][key] = new
-            return info
-        run(f"{key} (multpl)", upd)
+        for key in SHILLER_RATIOS:
+            def upd_ratio(key=key):
+                old = data["multiples"][key]
+                new = shiller_ratio(rows, old, key)
+                info = check_ratio(key, old, new)
+                data["multiples"][key] = new
+                return info
+            run(f"{key} (Shiller)", upd_ratio)
+
     for key in ("pb", "ps"):
-        def upd(key=key):
-            old = data["multiples"][key]
-            new = multpl_sparse(key, old)
-            info = check_sparse(key, old, new)
-            data["multiples"][key] = new
-            return info
-        run(f"{key} (multpl)", upd)
+        p = data["multiples"][key]["points"][-1]
+        results.append((f"{key} (unchanged)", "ok",
+                        {"kept_at": f"{p[0]}-{p[1]:02d}", "why": "no source reachable from GitHub"}))
 
     changed = json.dumps([data, growth], sort_keys=True) != before
     if changed and not args.dry_run:
