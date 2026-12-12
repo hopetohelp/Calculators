@@ -77,8 +77,8 @@ async function threadMessages(env, participant, since) {
   return (results || []).map((m) => ({ ...m, point: m.point ? JSON.parse(m.point) : null, page: m.page ? JSON.parse(m.page) : null }));
 }
 
-// ---------- חשבונות גולשים: מייל וסיסמה, כניסה עם גוגל, היסטוריית חישובים ----------
-const PBKDF2_ITER = 100000, SESSION_DAYS = 180, HISTORY_MAX = 500;
+// ---------- חשבונות גולשים: מייל וסיסמה, כניסה עם גוגל, תרחישים שמורים במחשבון ----------
+const PBKDF2_ITER = 100000, SESSION_DAYS = 180, SCENARIO_SLOTS = 10;
 const EMAIL_RE = /^[^\s@]{1,64}@[^\s@]{1,190}\.[^\s@]{2,24}$/;
 function b64u(bytes) { return btoa(String.fromCharCode(...bytes)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""); }
 function unb64u(s) { s = s.replace(/-/g, "+").replace(/_/g, "/"); while (s.length % 4) s += "="; return Uint8Array.from(atob(s), (c) => c.charCodeAt(0)); }
@@ -153,6 +153,24 @@ async function verifyGoogle(env, credential) {
   if (!claims.exp || claims.exp * 1000 < Date.now()) return null;
   if (!claims.sub || !claims.email || claims.email_verified !== true) return null;
   return { sub: String(claims.sub), email: String(claims.email).toLowerCase() };
+}
+function cleanScenario(o) {
+  if (!o || typeof o !== "object") return null;
+  const name = cleanText(o.name).replace(/\s+/g, " ").slice(0, 60);
+  const inputs = cleanState(o.inputs);
+  const engine = Number(o.engine);
+  if (!name || !inputs || !(Number.isInteger(engine) && engine > 0 && engine < 1000)) return null;
+  return { name, inputs, engine };
+}
+async function scenarioList(env, userId) {
+  const { results } = await env.DB.prepare("SELECT slot, name, inputs, engine, updated_at FROM calc_scenarios WHERE user_id = ? ORDER BY slot").bind(userId).all();
+  return (results || []).map((r) => ({ ...r, inputs: JSON.parse(r.inputs) }));
+}
+async function freeSlot(env, userId) {
+  const { results } = await env.DB.prepare("SELECT slot FROM calc_scenarios WHERE user_id = ?").bind(userId).all();
+  const used = new Set((results || []).map((r) => r.slot));
+  for (let i = 1; i <= SCENARIO_SLOTS; i++) if (!used.has(i)) return i;
+  return 0;
 }
 function cleanState(o) {
   if (!o || typeof o !== "object") return null;
@@ -236,6 +254,7 @@ async function account(req, env, p, origin) {
     const part = await userParticipant(u.id);
     await env.DB.batch([
       env.DB.prepare("DELETE FROM calc_history WHERE user_id = ?").bind(u.id),
+      env.DB.prepare("DELETE FROM calc_scenarios WHERE user_id = ?").bind(u.id),
       env.DB.prepare("DELETE FROM user_sessions WHERE user_id = ?").bind(u.id),
       env.DB.prepare("DELETE FROM google_links WHERE user_id = ?").bind(u.id),
       env.DB.prepare("DELETE FROM messages WHERE participant = ?").bind(part),
@@ -246,35 +265,37 @@ async function account(req, env, p, origin) {
     ]);
     return json({ ok: true }, 200, origin);
   }
-  if (p === "/api/account/history") {
-    const { results } = await env.DB.prepare("SELECT id, tab, state, title, result, created_at FROM calc_history WHERE user_id = ? ORDER BY created_at DESC, id DESC LIMIT ?").bind(u.id, HISTORY_MAX).all();
-    return json({ ok: true, items: (results || []).map((r) => ({ ...r, state: JSON.parse(r.state) })) }, 200, origin);
-  }
-  if (p === "/api/account/history/add") {
-    const list = Array.isArray(b.items) ? b.items.slice(0, 200) : [b];
-    const out = [];
-    for (const it of list) {
-      const tab = typeof it.tab === "string" ? it.tab.slice(0, 20) : "";
-      const state = cleanState(it.state);
-      if (!tab || !state) continue;
-      const title = cleanText(it.title).slice(0, 200), result = cleanText(it.result).slice(0, 300);
-      const at = typeof it.created_at === "string" && /^\d{4}-\d\d-\d\dT[\d:.]+Z$/.test(it.created_at) && it.created_at <= now() ? it.created_at : now();
-      if (it.replace_id) {
-        const r = await env.DB.prepare("UPDATE calc_history SET state = ?, title = ?, result = ?, created_at = ? WHERE id = ? AND user_id = ? RETURNING id").bind(state, title, result, at, Number(it.replace_id), u.id).first();
-        if (r) { out.push(r.id); continue; }
-      }
-      const same = await env.DB.prepare("SELECT id FROM calc_history WHERE user_id = ? AND tab = ? AND state = ?").bind(u.id, tab, state).first();
-      if (same) { await env.DB.prepare("UPDATE calc_history SET created_at = ?, title = ?, result = ? WHERE id = ?").bind(at, title, result, same.id).run(); out.push(same.id); continue; }
-      const r = await env.DB.prepare("INSERT INTO calc_history (user_id, tab, state, title, result, created_at) VALUES (?, ?, ?, ?, ?, ?) RETURNING id").bind(u.id, tab, state, title, result, at).first();
-      out.push(r.id);
+  // תרחישים שמורים: רק נתוני הבסיס של החישוב (סכומים, תקופות), עד 10 לכל חשבון.
+  // החישוב עצמו לא נשמר: הדפדפן מחשב מחדש בכל פתיחה, לפי גרסת המנוע שנשמרה לידו.
+  if (p === "/api/account/scenarios") return json({ ok: true, items: await scenarioList(env, u.id), max: SCENARIO_SLOTS }, 200, origin);
+  if (p === "/api/account/scenarios/save") {
+    const it = cleanScenario(b);
+    if (!it) return json({ ok: false, error: "bad" }, 400, origin);
+    let slot = Number(b.slot);
+    if (!(Number.isInteger(slot) && slot >= 1 && slot <= SCENARIO_SLOTS)) {
+      slot = await freeSlot(env, u.id);
+      if (!slot) return json({ ok: false, error: "full", items: await scenarioList(env, u.id), max: SCENARIO_SLOTS }, 409, origin);
     }
-    await env.DB.prepare("DELETE FROM calc_history WHERE user_id = ? AND id NOT IN (SELECT id FROM calc_history WHERE user_id = ? ORDER BY created_at DESC LIMIT ?)").bind(u.id, u.id, HISTORY_MAX).run();
-    return json({ ok: true, ids: out }, 200, origin);
+    await env.DB.prepare("INSERT INTO calc_scenarios (user_id, slot, name, inputs, engine, updated_at) VALUES (?, ?, ?, ?, ?, ?) ON CONFLICT(user_id, slot) DO UPDATE SET name = excluded.name, inputs = excluded.inputs, engine = excluded.engine, updated_at = excluded.updated_at")
+      .bind(u.id, slot, it.name, it.inputs, it.engine, now()).run();
+    return json({ ok: true, slot, items: await scenarioList(env, u.id), max: SCENARIO_SLOTS }, 200, origin);
   }
-  if (p === "/api/account/history/delete") {
-    if (b.all === true) await env.DB.prepare("DELETE FROM calc_history WHERE user_id = ?").bind(u.id).run();
-    else await env.DB.prepare("DELETE FROM calc_history WHERE id = ? AND user_id = ?").bind(Number(b.id), u.id).run();
-    return json({ ok: true }, 200, origin);
+  if (p === "/api/account/scenarios/import") {
+    const list = Array.isArray(b.items) ? b.items.slice(0, SCENARIO_SLOTS * 2) : [];
+    let saved = 0, skipped = 0;
+    for (const raw of list) {
+      const it = cleanScenario(raw);
+      if (!it) { skipped++; continue; }
+      const slot = await freeSlot(env, u.id);
+      if (!slot) { skipped++; continue; }
+      await env.DB.prepare("INSERT INTO calc_scenarios (user_id, slot, name, inputs, engine, updated_at) VALUES (?, ?, ?, ?, ?, ?)").bind(u.id, slot, it.name, it.inputs, it.engine, now()).run();
+      saved++;
+    }
+    return json({ ok: true, saved, skipped, items: await scenarioList(env, u.id), max: SCENARIO_SLOTS }, 200, origin);
+  }
+  if (p === "/api/account/scenarios/delete") {
+    await env.DB.prepare("DELETE FROM calc_scenarios WHERE user_id = ? AND slot = ?").bind(u.id, Number(b.slot)).run();
+    return json({ ok: true, items: await scenarioList(env, u.id), max: SCENARIO_SLOTS }, 200, origin);
   }
   return json({ ok: false, error: "not_found" }, 404, origin);
 }

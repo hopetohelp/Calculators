@@ -8,7 +8,7 @@ Serves `compass/` from GitHub Pages at calc.hopetohelp.net and runs the site cha
 - `/lib/h2i.js` – the screenshot library, served from this domain so the page loads no third-party script.
 - A daily cron (`17 3 * * *`) deletes chat older than 12 months, rate rows older than 2 days and expired sessions.
 
-Tables: messages, images, threads, owner_tokens, owner_auth, rate, claude_notes, users, user_sessions, google_links, calc_history.
+Tables: messages, images, threads, owner_tokens, owner_auth, rate, claude_notes, users, user_sessions, google_links, calc_scenarios (see scenarios.sql), and calc_history (old automatic history, no longer used).
 
 ## Publishing
 
