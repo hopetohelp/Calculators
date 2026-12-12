@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#fbfaf8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#11111c" media="(prefers-color-scheme: dark)">
+<title>התקנת מצפן כלכלי</title>
+<script>(function(){ try { var t = localStorage.getItem('compass-theme'); if (t === 'dark' || t === 'light') document.documentElement.setAttribute('data-theme', t); } catch (e) {} })();</script>
+<style>
+  :root {
+    color-scheme: light;
+    --bg: #fbfaf8; --surface: #ffffff; --surface-2: #f4f3f9; --ink: #1d1a40; --ink-soft: #4b4868;
+    --muted: #686580; --line: #e7e5ef; --accent: #24206b; --accent-ink: #ffffff; --accent-soft: #eeedf9;
+    --focus: #0b8a80; --r: 16px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:where(:not([data-theme="light"])) {
+      color-scheme: dark;
+      --bg: #11111c; --surface: #191928; --surface-2: #222235; --ink: #f1f0fb; --ink-soft: #c5c3dd;
+      --muted: #9290ad; --line: #2b2b42; --accent: #d9d7ff; --accent-ink: #11111c; --accent-soft: #26244a; --focus: #3ad3c2;
+    }
+  }
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --bg: #11111c; --surface: #191928; --surface-2: #222235; --ink: #f1f0fb; --ink-soft: #c5c3dd;
+    --muted: #9290ad; --line: #2b2b42; --accent: #d9d7ff; --accent-ink: #11111c; --accent-soft: #26244a; --focus: #3ad3c2;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font-family: 'Heebo', 'Assistant', 'Segoe UI', Arial, sans-serif; line-height: 1.6; }
+  .skip { position: absolute; inset-inline-start: -9999px; }
+  .skip:focus { inset-inline-start: 12px; top: 12px; background: var(--surface); padding: 8px 12px; border-radius: 8px; z-index: 2; }
+  :focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+  header { display: flex; align-items: center; justify-content: space-between; gap: 12px; max-width: 880px; margin: 0 auto; padding: 20px 20px 0; }
+  header a.back { color: var(--accent); font-weight: 600; text-decoration: none; }
+  header a.back:hover { text-decoration: underline; }
+  .theme-toggle { min-width: 44px; min-height: 44px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); cursor: pointer; font: inherit; padding: 0 12px; }
+  main { max-width: 880px; margin: 0 auto; padding: 12px 20px 32px; }
+  h1 { font-size: clamp(1.6rem, 4vw, 2.2rem); margin: 12px 0 4px; }
+  .lead { color: var(--ink-soft); margin: 0 0 24px; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
+  .card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 20px; display: flex; flex-direction: column; gap: 10px; }
+  .card h2 { margin: 0; font-size: 1.25rem; }
+  .card p { margin: 0; color: var(--ink-soft); }
+  .ver { color: var(--muted); font-size: .95rem; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 20px; border-radius: 12px; background: var(--accent); color: var(--accent-ink); font-weight: 700; text-decoration: none; border: 0; }
+  .btn[aria-disabled="true"] { background: var(--surface-2); color: var(--muted); pointer-events: none; }
+  details { border-top: 1px solid var(--line); padding-top: 8px; }
+  summary { cursor: pointer; font-weight: 600; min-height: 32px; }
+  ol { margin: 8px 0 0; padding-inline-start: 22px; color: var(--ink-soft); }
+  .note { margin-top: 24px; background: var(--accent-soft); border-radius: var(--r); padding: 14px 18px; color: var(--ink-soft); }
+  footer { text-align: center; color: var(--muted); font-size: .85rem; padding: 8px 20px 28px; }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">דילוג לתוכן</a>
+<header>
+  <a class="back" href="/">חזרה לאתר</a>
+  <button type="button" class="theme-toggle" id="themeToggle" aria-pressed="false">מצב כהה</button>
+</header>
+<main id="main">
+  <h1>התקנת מצפן כלכלי</h1>
+  <p class="lead">המחשבון והנתונים של האתר, כאפליקציה במכשיר שלך. ההתקנה חינמית, בלי הרשמה ובלי פרסומות.</p>
+
+  <div class="cards">
+    <section class="card" aria-labelledby="h-android">
+      <h2 id="h-android">אנדרואיד</h2>
+      <p>מחשבון ההשקעה עובד גם בלי חיבור לרשת. האפליקציה בודקת פעם ביום אם יש גרסה חדשה.</p>
+      <p class="ver" id="androidVer" aria-live="polite">בודקים אם יש גרסה זמינה…</p>
+      <a class="btn" id="androidBtn" href="/download/android" aria-disabled="true" download>הורדה לאנדרואיד</a>
+      <details>
+        <summary>איך מתקינים</summary>
+        <ol>
+          <li>מורידים את הקובץ ופותחים אותו מההתראה או מתיקיית ההורדות.</li>
+          <li>אם הטלפון שואל, מאשרים לדפדפן להתקין אפליקציות ממקור זה.</li>
+          <li>לוחצים התקנה, ואחר כך פותחים את "מצפן כלכלי".</li>
+        </ol>
+      </details>
+    </section>
+
+    <section class="card" aria-labelledby="h-windows">
+      <h2 id="h-windows">ווינדוס</h2>
+      <p>חלון משלו לאתר, עם הנתונים המעודכנים. האפליקציה מתעדכנת לבד.</p>
+      <p class="ver" id="windowsVer" aria-live="polite">בודקים אם יש גרסה זמינה…</p>
+      <a class="btn" id="windowsBtn" href="/download/windows" aria-disabled="true" download>הורדה לווינדוס</a>
+      <details>
+        <summary>איך מתקינים</summary>
+        <ol>
+          <li>מורידים את קובץ ההתקנה ופותחים אותו.</li>
+          <li>ההתקנה רצה לבד ופותחת את האפליקציה בסופה.</li>
+          <li>אפשר להסיר אותה בכל עת מ"הגדרות" ואז "אפליקציות".</li>
+        </ol>
+      </details>
+    </section>
+  </div>
+
+  <p class="note">באפליקציות אין מעקב ואין פרסומות. הן פותחות רק את האתר הזה, וכל קישור אחר נחסם.</p>
+</main>
+<footer>מבית HTH</footer>
+<script>
+(function () {
+  var root = document.documentElement, btn = document.getElementById('themeToggle');
+  function isDark() {
+    var t = root.getAttribute('data-theme');
+    return t ? t === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches;
+  }
+  function paint() { var d = isDark(); btn.textContent = d ? 'מצב בהיר' : 'מצב כהה'; btn.setAttribute('aria-pressed', d ? 'true' : 'false'); }
+  btn.addEventListener('click', function () {
+    var next = isDark() ? 'light' : 'dark';
+    root.setAttribute('data-theme', next);
+    try { localStorage.setItem('compass-theme', next); } catch (e) {}
+    paint();
+  });
+  paint();
+
+  function show(id, btnId, info, label) {
+    var el = document.getElementById(id), a = document.getElementById(btnId);
+    if (info && info.version) {
+      el.textContent = 'גרסה ' + info.version + (info.size ? ' · ' + Math.round(info.size / 1048576) + ' מ"ב' : '');
+      a.removeAttribute('aria-disabled');
+    } else {
+      el.textContent = label + ' עוד לא זמינה להורדה.';
+      a.setAttribute('aria-disabled', 'true');
+      a.removeAttribute('href');
+    }
+  }
+  fetch('/api/downloads', { cache: 'no-store' })
+    .then(function (r) { return r.ok ? r.json() : {}; })
+    .catch(function () { return {}; })
+    .then(function (d) {
+      show('androidVer', 'androidBtn', d && d.android, 'הגרסה לאנדרואיד');
+      show('windowsVer', 'windowsBtn', d && d.windows, 'הגרסה לווינדוס');
+    });
+})();
+</script>
+</body>
+</html>

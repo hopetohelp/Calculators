@@ -1,0 +1,29 @@
+{
+  "name": "calc-hopetohelp",
+  "version": "1.0.0",
+  "description": "מצפן כלכלי: calc.hopetohelp.net as a Windows app",
+  "author": "HTH",
+  "private": true,
+  "main": "main.cjs",
+  "scripts": {
+    "test": "node --test links.test.cjs",
+    "build:windows": "electron-builder --win nsis --x64 --publish never"
+  },
+  "devDependencies": {
+    "electron": "45.4.1",
+    "electron-builder": "26.18.0"
+  },
+  "dependencies": {
+    "electron-updater": "6.8.11"
+  },
+  "build": {
+    "appId": "com.hopetohelp.calc",
+    "productName": "מצפן כלכלי",
+    "executableName": "calc-hopetohelp",
+    "artifactName": "Calc-Setup-${version}.${ext}",
+    "files": ["main.cjs", "links.cjs"],
+    "directories": { "output": "dist" },
+    "nsis": { "oneClick": true, "perMachine": false },
+    "publish": { "provider": "generic", "url": "https://calc.hopetohelp.net/updates/windows/" }
+  }
+}

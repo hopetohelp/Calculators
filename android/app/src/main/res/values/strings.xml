@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">מצפן כלכלי</string>
+    <string name="update_title">יש גרסה חדשה</string>
+    <string name="update_text">גרסה %1$s של מצפן כלכלי מוכנה להורדה, עם הנתונים העדכניים. אצלכם מותקנת גרסה %2$s.</string>
+    <string name="update_open">להורדה</string>
+    <string name="update_later">אחר כך</string>
+    <style name="Theme.Calc" parent="android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">#FBFAF8</item>
+        <item name="android:colorAccent">#24206B</item>
+    </style>
+</resources>
