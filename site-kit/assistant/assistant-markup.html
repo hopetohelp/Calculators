@@ -1,0 +1,51 @@
+<!-- העוזר של האתר (עם המפתח של המשפחה). הדביקו בתוך <body>: הכפתור בסרגל העליון, והחלון בסוף ה-body.
+     הסמלים i-spark ו-i-gear נמצאים כאן; i-trash ו-i-chat מגיעים מ-chat/widget/chat-markup.html (אם אין צ׳אט, העתיקו אותם). -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3.5l1.9 5.1 5.1 1.9-5.1 1.9L12 17.5l-1.9-5.1L5 10.5l5.1-1.9Z"/><path d="M18.5 15.5l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8Z"/></symbol>
+  <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 3.5v2.2M12 18.3v2.2M3.5 12h2.2M18.3 12h2.2M6 6l1.6 1.6M16.4 16.4 18 18M6 18l1.6-1.6M16.4 7.6 18 6"/></symbol>
+</svg>
+
+<!-- הכפתור -->
+<button class="feedback-btn asst-btn" id="asstBtn" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="asstPanel" aria-label="העוזר של האתר">
+  <svg class="ico"><use href="#i-spark"/></svg><span class="btn-label">עוזר</span>
+</button>
+
+<!-- חלון העוזר -->
+<div class="asst-panel" id="asstPanel" role="dialog" aria-modal="false" aria-labelledby="asstTitle" hidden>
+  <div class="asst-head">
+    <div class="asst-head-t"><strong id="asstTitle">העוזר של האתר</strong><span id="asstSub">עובד עם המפתח שלכם. השיחה נשמרת רק במכשיר הזה.</span></div>
+    <button class="asst-x" id="asstTeam" type="button" aria-label="פתיחת הצ׳אט עם צוות האתר" title="צ׳אט עם צוות האתר" hidden><svg class="ico"><use href="#i-chat"/></svg></button>
+    <button class="asst-x" id="asstSettings" type="button" aria-label="הגדרות העוזר והמפתח" title="הגדרות" aria-expanded="false" aria-controls="asstSetup"><svg class="ico"><use href="#i-gear"/></svg></button>
+    <button class="asst-x" id="asstClear" type="button" aria-label="מחיקת השיחה עם העוזר" title="מחיקת השיחה" hidden><svg class="ico"><use href="#i-trash"/></svg></button>
+    <button class="asst-x" id="asstClose" type="button" aria-label="סגירת העוזר">✕</button>
+  </div>
+
+  <div class="asst-msgs" id="asstMsgs" aria-live="polite"></div>
+
+  <section class="asst-setup" id="asstSetup" aria-labelledby="asstSetupT" hidden>
+    <h2 id="asstSetupT">חיבור העוזר למפתח שלכם</h2>
+    <p class="asst-small">העוזר עובד עם מפתח של שירות בינה מלאכותית שלכם. המפתח נשמר רק בדפדפן הזה ונשלח ישירות לשירות שבחרתם. צוות האתר לא רואה אותו.</p>
+    <label for="asstProv">שירות</label>
+    <select id="asstProv"></select>
+    <div class="asst-help" id="asstHelp"></div>
+    <label for="asstKey">מפתח (API key)</label>
+    <input id="asstKey" type="password" autocomplete="off" spellcheck="false" dir="ltr" aria-describedby="asstKeyHint">
+    <p class="asst-small" id="asstKeyHint"></p>
+    <label for="asstModel">מודל</label>
+    <input id="asstModel" type="text" autocomplete="off" spellcheck="false" dir="ltr" list="asstModels" aria-describedby="asstModelHint">
+    <datalist id="asstModels"></datalist>
+    <p class="asst-small" id="asstModelHint">אחרי הבדיקה אפשר לבחור מהרשימה. אפשר להשאיר את ברירת המחדל.</p>
+    <label class="asst-check"><input type="checkbox" id="asstRemember"> לזכור את המפתח במכשיר הזה (לא במחשב משותף)</label>
+    <div class="asst-row">
+      <button type="button" class="asst-primary" id="asstSave">בדיקה ושמירה</button>
+      <button type="button" class="asst-ghost" id="asstForget">מחיקת המפתח</button>
+    </div>
+  </section>
+
+  <form class="asst-form" id="asstForm">
+    <textarea id="asstText" rows="1" maxlength="4000" placeholder="שאלו את העוזר…" aria-label="שאלה לעוזר"></textarea>
+    <button type="submit" id="asstSend">שליחה</button>
+  </form>
+  <p class="asst-status" id="asstStatus" role="status" aria-live="polite"></p>
+  <p class="asst-note">העוזר עלול לטעות. אל תשלחו לו סיסמאות או מספרי חשבון. <a href="#privacy" data-open-details>מדיניות פרטיות</a></p>
+</div>
