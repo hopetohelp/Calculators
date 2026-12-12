@@ -1,0 +1,23 @@
+# calc.hopetohelp.net — מתפרסם אוטומטית בכל דחיפה לענף claude/economic-data-files-nu2bak,
+# בבנייה של Cloudflare (Workers Builds) מתוך התיקייה worker/calc-site.
+# פקודת בנייה: node scripts/shabbat-guard.mjs && node build.mjs   פקודת פרסום: npx wrangler@4 deploy
+# שומר השבת עוצר את הבנייה משישי 16:00 עד מוצאי שבת 20:00 (שעון ישראל), ולכן שום דבר לא מתפרסם בזמן הזה.
+name = "calc-hopetohelp"
+main = "dist/worker.js"
+compatibility_date = "2026-12-01"
+workers_dev = false
+preview_urls = false
+# GOOGLE_CLIENT_ID מוגדר בלוח הבקרה של Cloudflare ונשמר בכל פרסום.
+keep_vars = true
+
+[[d1_databases]]
+binding = "DB"
+database_name = "calc-chat"
+database_id = "86ca1040-7fb9-41e8-aa1b-35fd904e3978"
+
+[triggers]
+crons = ["17 3 * * *"]
+
+[[routes]]
+pattern = "calc.hopetohelp.net"
+custom_domain = true
