@@ -9,7 +9,7 @@ Sources (same ones the page names):
   ilCpi        CBS (Israel) API, index 120010, chained by the monthly % change
   usCpi        FRED CPIAUCNS
   fx           FRED CCUSMA02ILM618N
-  ilRate       FRED IRSTCI01ILM156N
+  ilRate       FRED IRSTCI01ILM156N, else the Bank of Israel's own daily rate
   fedRate      FRED FEDFUNDS
   sp           Robert Shiller's ie_data (shillerdata.com): price, dividend, CPI, real total return
   multiples    P/E, earnings yield, dividend yield and CAPE from the same Shiller file;
@@ -258,6 +258,40 @@ def boi_usd_ils(old):
     pts = {k: sum(v) / len(v) for k, v in sums.items() if first_k < k < this_month}
     # the OECD average sometimes differs from the Bank of Israel's own by up to ~1% in a month
     return extend_series("fx (BOI)", old, pts, tol=0.004, outliers=2, max_rel=0.02)
+
+
+def boi_policy_rate(old):
+    """Monthly average of the Bank of Israel's own interest rate (BR / MNT_RIB_BOI_D), every
+    calendar day counted and a day with no row carrying the last rate, for when FRED
+    (OECD IRSTCI01ILM156N, the same rate averaged) doesn't answer."""
+    begin = i_ym(ym_i(series_end(old)) - 12) + "-01"
+    text = fetch("https://edge.boi.org.il/FusionEdgeServer/sdmx/v2/data/dataflow/BOI.STATISTICS/BR/1.0/"
+                 f"MNT_RIB_BOI_D?startperiod={begin}&format=csv")
+    rows = list(csv.DictReader(io.StringIO(text)))
+    if not rows or "TIME_PERIOD" not in rows[0] or "OBS_VALUE" not in rows[0]:
+        raise RuntimeError(f"BOI rate: unexpected answer: {text[:160]!r}")
+    daily = {}
+    for r in rows:
+        try:
+            daily[dt.date.fromisoformat(r["TIME_PERIOD"][:10])] = float(r["OBS_VALUE"])
+        except ValueError:
+            continue
+    if len(daily) < 100:
+        raise RuntimeError(f"BOI rate: only {len(daily)} days")
+    first, last = min(daily), max(daily)
+    sums, rate, day = {}, None, first
+    while day <= last:
+        rate = daily.get(day, rate)
+        sums.setdefault(day.year * 12 + day.month - 1, []).append(rate)
+        day += dt.timedelta(days=1)
+    today = dt.date.today()
+    this_month = today.year * 12 + today.month - 1
+    first_k = first.year * 12 + first.month - 1
+    pts = {k: sum(v) / len(v) for k, v in sums.items() if first_k < k < this_month}
+    last_k = last.year * 12 + last.month - 1
+    if (last + dt.timedelta(days=1)).month == last.month:
+        pts.pop(last_k, None)
+    return extend_series("ilRate (BOI)", old, pts, tol=0.0051)
 
 
 # ---------------------------------------------------------------- CBS (Israel CPI)
@@ -599,7 +633,7 @@ def main():
             return info
     run("usCpi (FRED CPIAUCNS, else BLS)", lambda: fred_or("usCpi", "CPIAUCNS", bls_us_cpi))
     run("fx (FRED CCUSMA02ILM618N, else BOI)", lambda: fred_or("fx", "CCUSMA02ILM618N", boi_usd_ils))
-    run("ilRate (FRED IRSTCI01ILM156N)", lambda: upd_fred("ilRate", "IRSTCI01ILM156N"))
+    run("ilRate (FRED IRSTCI01ILM156N, else BOI)", lambda: fred_or("ilRate", "IRSTCI01ILM156N", boi_policy_rate))
     run("fedRate (FRED FEDFUNDS, else NY Fed)", lambda: fred_or("fedRate", "FEDFUNDS", nyfed_fed_funds))
 
     earn_through = None
