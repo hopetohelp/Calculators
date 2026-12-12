@@ -1,7 +1,7 @@
 {
   "source": "hopetohelp/shared-skills:site-kit",
-  "kit_commit": "4a678bd13e3be6a4f1e9a56e43d243ed14f2f3b5",
-  "synced_at": "2026-12-11",
+  "kit_commit": "8c2ad65184b436c6ebaf636d6a631cbeeb8b1295",
+  "synced_at": "2026-12-12",
   "note": "נוצר אוטומטית בסנכרון מ-shared-skills. לא עורכים קובצי ערכה כאן: משנים ב-site-kit בריפו shared-skills.",
   "copies": [
     {
@@ -12,7 +12,7 @@
   "files": {
     "AGENTS.md": "db54fe60dce2cd3687529647b5777e90776ecf692c75429a06b70e1ae8bf1207",
     "README.md": "df2ef086e4942338cdfed9628f1aca1022be35f0cf88ac08270bbf1c92f65290",
-    "SYNC.md": "6a8cc0f59558b193eaea4bc42a09f0984d4f785280b6d7bb15e18af03dd2d0c7",
+    "SYNC.md": "5e920295169dd3f3effd9d79f58418e1b5710ae76b659a421e350cb9ec0c6f44",
     "a11y/a11y-markup.html": "4c73a611b3fd9a6ee59edcf2031ba69f483b1fad809ca6580d3e90826742ff88",
     "a11y/a11y.css": "e251e7c79eb3d60484fc0df18390c2c1b60a3a745e07a147752a504ff8b81dac",
     "a11y/a11y.js": "4d1f79b526a400022fd5cfd53748f150c4b91aaca592078d40e616d9089a6d47",
