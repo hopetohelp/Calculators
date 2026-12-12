@@ -1,0 +1,47 @@
+name: אפליקציות
+
+# בונה ובודק את אפליקציית האנדרואיד ואת אפליקציית הווינדוס בכל שינוי בהן. לא מפרסם כלום.
+on:
+  pull_request:
+    paths: ['android/**', 'desktop/**', 'compass/index.html', '.github/workflows/apps.yml']
+  push:
+    branches: [claude/economic-data-files-nu2bak]
+    paths: ['android/**', 'desktop/**', 'compass/index.html', '.github/workflows/apps.yml']
+
+permissions:
+  contents: read
+
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: android
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v4
+      - run: ./gradlew --no-daemon :app:testDebugUnitTest :app:assembleDebug
+      - name: The site page is inside the app
+        run: unzip -l app/build/outputs/apk/debug/app-debug.apk | grep -q 'assets/index.html'
+
+  windows-app:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: desktop
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: desktop/package-lock.json
+      - run: npm ci
+        env:
+          ELECTRON_SKIP_BINARY_DOWNLOAD: '1'
+      - run: npm test
+      - run: node --check main.cjs

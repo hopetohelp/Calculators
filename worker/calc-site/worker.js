@@ -453,11 +453,85 @@ async function cleanup(env) {
   ]);
 }
 
+// ---------- קבצי ההתקנה (R2) ----------
+// הקבצים שמורים בדלי R2 שמחובר כ-env.DOWNLOADS. כל עוד הדלי לא מחובר, הכתובות האלה עונות שאין גרסה זמינה.
+// android/latest.json  {versionCode, versionName, minSdk, size}   android/calc.apk
+// windows/latest.yml (של electron-updater)   windows/Calc-Setup-<גרסה>.exe   ו-.blockmap שלו
+const WIN_FILE = /^(latest\.yml|Calc-Setup-\d{1,4}\.\d{1,4}\.\d{1,4}\.exe(\.blockmap)?)$/;
+function noFile() { return new Response("not found", { status: 404, headers: { "cache-control": "no-store", "x-robots-tag": "noindex" } }); }
+async function r2json(env, key) {
+  try { const o = await env.DOWNLOADS.get(key); return o ? JSON.parse(await o.text()) : null; } catch (e) { return null; }
+}
+async function windowsLatest(env) {
+  try {
+    const o = await env.DOWNLOADS.get("windows/latest.yml");
+    if (!o) return null;
+    const t = await o.text();
+    const v = (t.match(/^version:\s*([\d.]+)\s*$/m) || [])[1];
+    const f = (t.match(/^path:\s*(\S+)\s*$/m) || [])[1];
+    if (!v || !f || !WIN_FILE.test(f)) return null;
+    const head = await env.DOWNLOADS.head("windows/" + f);
+    return head ? { version: v, file: f, size: head.size } : null;
+  } catch (e) { return null; }
+}
+function serveFile(o, name, type) {
+  const h = new Headers();
+  h.set("content-type", type);
+  h.set("content-length", String(o.size));
+  h.set("cache-control", "no-store");
+  h.set("x-robots-tag", "noindex");
+  h.set("x-content-type-options", "nosniff");
+  if (name) h.set("content-disposition", 'attachment; filename="' + name + '"');
+  return new Response(o.body, { headers: h });
+}
+async function downloads(request, env, url) {
+  const p = url.pathname;
+  const mine = p === "/api/downloads" || p === "/api/android/latest" || p.startsWith("/download/") || p.startsWith("/updates/");
+  if (!mine) return null;
+  if (request.method !== "GET" && request.method !== "HEAD") return new Response("", { status: 405, headers: { allow: "GET, HEAD" } });
+  const has = env && env.DOWNLOADS && typeof env.DOWNLOADS.get === "function";
+  if (p === "/api/downloads") {
+    const out = { android: null, windows: null };
+    if (has) {
+      const a = await r2json(env, "android/latest.json");
+      if (a && a.versionName) out.android = { version: String(a.versionName), size: Number(a.size) || null };
+      const w = await windowsLatest(env);
+      if (w) out.windows = { version: w.version, size: w.size };
+    }
+    return json(out, 200, null);
+  }
+  if (p === "/api/android/latest") {
+    const a = has ? await r2json(env, "android/latest.json") : null;
+    if (!a || !Number.isInteger(a.versionCode)) return json({ ok: false }, 404, null);
+    return json({ versionCode: a.versionCode, versionName: String(a.versionName || ""), minSdk: Number(a.minSdk) || 23 }, 200, null);
+  }
+  if (!has) return noFile();
+  if (p === "/download/android") {
+    const o = await env.DOWNLOADS.get("android/calc.apk");
+    return o ? serveFile(o, "calc-hopetohelp.apk", "application/vnd.android.package-archive") : noFile();
+  }
+  if (p === "/download/windows") {
+    const w = await windowsLatest(env);
+    const o = w ? await env.DOWNLOADS.get("windows/" + w.file) : null;
+    return o ? serveFile(o, w.file, "application/octet-stream") : noFile();
+  }
+  if (p.startsWith("/updates/windows/")) {
+    const f = p.slice("/updates/windows/".length);
+    if (!WIN_FILE.test(f)) return noFile();
+    const o = await env.DOWNLOADS.get("windows/" + f);
+    if (!o) return noFile();
+    return serveFile(o, null, f.endsWith(".yml") ? "text/yaml; charset=utf-8" : "application/octet-stream");
+  }
+  return noFile();
+}
+
 export default {
   async scheduled(event, env, ctx) { ctx.waitUntil(cleanup(env)); },
   async fetch(request, env) {
     const url = new URL(request.url);
     const origin = request.headers.get("origin");
+    const dl = await downloads(request, env, url);
+    if (dl) return dl;
     if (url.pathname.startsWith("/api/")) {
       try { return await api(request, env, url, origin); }
       catch (e) { return json({ ok: false, error: "server" }, 500, origin); }
@@ -467,6 +541,10 @@ export default {
       const r = await fetch(H2I_SRC, { cf: { cacheTtl: 2592000, cacheEverything: true } });
       if (!r.ok) return new Response("", { status: 502 });
       return new Response(r.body, { headers: { "content-type": "application/javascript; charset=utf-8", "cache-control": "public, max-age=604800", "access-control-allow-origin": "*", "x-content-type-options": "nosniff" } });
+    }
+    if (url.pathname === "/install") {
+      // חנות ההתקנה: אין אליה קישור מהאתר והיא לא נכנסת למנועי חיפוש
+      return new Response(INSTALL_HTML, { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store", "x-robots-tag": "noindex, nofollow", "referrer-policy": "no-referrer", "x-content-type-options": "nosniff" } });
     }
     if (url.pathname === "/inbox") {
       return new Response(INBOX_HTML, { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store", "x-robots-tag": "noindex", "referrer-policy": "no-referrer" } });

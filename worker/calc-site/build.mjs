@@ -7,10 +7,11 @@ import { fileURLToPath } from "node:url";
 const here = dirname(fileURLToPath(import.meta.url));
 const worker = readFileSync(join(here, "worker.js"), "utf8");
 const inbox = readFileSync(join(here, "inbox.html"), "utf8");
+const install = readFileSync(join(here, "install.html"), "utf8");
 const compass = readFileSync(join(here, "..", "..", "compass", "index.html"), "utf8");
 if (!compass.includes("<html")) throw new Error("compass/index.html נראה ריק");
 
 mkdirSync(join(here, "dist"), { recursive: true });
-const out = worker + "\nconst INBOX_HTML = " + JSON.stringify(inbox) + ";\n" + "const COMPASS_HTML = " + JSON.stringify(compass) + ";\n";
+const out = worker + "\nconst INBOX_HTML = " + JSON.stringify(inbox) + ";\n" + "const INSTALL_HTML = " + JSON.stringify(install) + ";\n" + "const COMPASS_HTML = " + JSON.stringify(compass) + ";\n";
 writeFileSync(join(here, "dist", "worker.js"), out);
 console.log(`dist/worker.js: ${out.length} תווים (דף ${compass.length}, תיבה ${inbox.length})`);

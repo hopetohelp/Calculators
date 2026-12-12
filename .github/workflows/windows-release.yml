@@ -1,0 +1,67 @@
+name: פרסום אפליקציית ווינדוס
+
+# רץ כשדוחפים תג windows-v<גרסה>. בונה מתקין חתום, מתקין ובודק אותו, ומעלה לדלי ההורדות של calc.hopetohelp.net.
+# צריך: הסודות WINDOWS_CSC_LINK, WINDOWS_CSC_KEY_PASSWORD, CLOUDFLARE_API_TOKEN והמשתנה CLOUDFLARE_ACCOUNT_ID. הדלי: calc-downloads.
+on:
+  push:
+    tags: ['windows-v*']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: calc-windows-release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: pwsh
+        working-directory: desktop
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: desktop/package-lock.json
+      - run: npm ci
+      - run: npm test
+      - name: Check the tag, the version and the settings
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          if (!$env:CLOUDFLARE_API_TOKEN -or $env:CLOUDFLARE_ACCOUNT_ID -notmatch '^[a-f0-9]{32}$') { throw 'Configure Cloudflare access for the downloads bucket' }
+          $version = (Get-Content package.json | ConvertFrom-Json).version
+          if ($version -notmatch '^\d+\.\d+\.\d+$' -or "windows-v$version" -ne $env:GITHUB_REF_NAME) { throw 'The tag must match the version in desktop/package.json' }
+          $published = (Invoke-RestMethod 'https://calc.hopetohelp.net/api/downloads' -TimeoutSec 15).windows
+          if ($published -and [version]$version -le [version]$published.version) { throw 'This version is not newer than the published one' }
+          "CALC_WINDOWS_VERSION=$version" >> $env:GITHUB_ENV
+      - name: Build the signed installer
+        env:
+          CSC_LINK: ${{ secrets.WINDOWS_CSC_LINK }}
+          CSC_KEY_PASSWORD: ${{ secrets.WINDOWS_CSC_KEY_PASSWORD }}
+        run: npm run build:windows -- --config.forceCodeSigning=true
+      - name: Verify the installer and the installed app
+        run: |
+          $name = "Calc-Setup-$env:CALC_WINDOWS_VERSION.exe"
+          $installer = Resolve-Path "dist/$name"
+          if ((Get-AuthenticodeSignature $installer).Status -ne 'Valid') { throw 'Installer signature is invalid' }
+          if (!(Test-Path "dist/$name.blockmap") -or !(Select-String -Path dist/latest.yml -Pattern "^path: $([regex]::Escape($name))$" -Quiet)) { throw 'Update files are incomplete' }
+          $installed = Start-Process -FilePath $installer -ArgumentList '/S' -Wait -PassThru
+          if ($installed.ExitCode -ne 0) { throw "Installer exit code: $($installed.ExitCode)" }
+          $app = Join-Path $env:LOCALAPPDATA 'Programs\calc-hopetohelp\calc-hopetohelp.exe'
+          if ((Get-AuthenticodeSignature $app).Status -ne 'Valid') { throw 'Program signature is invalid' }
+      - name: Upload to the downloads bucket (the installer first, then the update feed)
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          $name = "Calc-Setup-$env:CALC_WINDOWS_VERSION.exe"
+          foreach ($f in @($name, "$name.blockmap", 'latest.yml')) {
+            npx --yes wrangler@4 r2 object put "calc-downloads/windows/$f" --file "dist/$f" --remote
+            if ($LASTEXITCODE -ne 0) { throw "Upload of $f failed" }
+          }
