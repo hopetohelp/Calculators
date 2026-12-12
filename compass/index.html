@@ -264,7 +264,36 @@
   .calc-saved-info { min-width: 0; flex: 1 1 220px; }
   .calc-saved-info strong { display: block; font-size: 15px; overflow-wrap: anywhere; }
   .calc-saved-info span { display: block; font-size: 13px; color: var(--ink-soft); }
-  .calc-saved-acts { display: flex; gap: 6px; }
+  /* "כל תרחיש שהיה" */
+  .hist-pair { border: 1px solid var(--line-strong); border-radius: 14px; padding: 12px 14px; margin: 0 0 14px; display: grid; gap: 10px; }
+  .hist-pair p { margin: 0; }
+  .hist-status { min-height: 1.4em; color: var(--ink-soft); margin: 4px 0 12px; }
+  .hist-extra { margin: 0; flex-basis: 100%; }
+  .hist-chart, .hist-dist { margin-top: 14px; }
+  .hist-svg { display: block; width: 100%; height: auto; cursor: pointer; }
+  .hist-grid { stroke: var(--line); stroke-width: 1; }
+  .hist-axis { fill: var(--muted); font-size: 12px; font-family: inherit; direction: ltr; }
+  .hist-paths { fill: none; stroke: var(--muted); stroke-opacity: .16; stroke-width: 1; }
+  .hist-forecast { fill: none; stroke: var(--teal); stroke-width: 3; stroke-dasharray: 8 5; }
+  .hist-picked { fill: none; stroke: var(--accent); stroke-width: 3; }
+  .hist-key { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 13px; color: var(--ink-soft); margin-top: 8px; }
+  .hist-key span { display: inline-flex; align-items: center; gap: 6px; }
+  .hist-key i { display: inline-block; width: 22px; height: 0; border-top: 3px solid var(--accent); }
+  .hist-key i.hist-k-paths { border-top: 2px solid color-mix(in srgb, var(--muted) 45%, transparent); }
+  .hist-key i.hist-k-forecast { border-top: 3px dashed var(--teal); }
+  .hist-pick { display: grid; gap: 8px; margin: 14px 0 4px; }
+  .hist-pick label { font-weight: 700; font-size: 14px; }
+  .hist-pick input[type="range"] { width: 100%; min-height: 44px; accent-color: var(--accent); }
+  .hist-read { margin: 0; font-weight: 700; }
+  .hist-sub { margin: 22px 0 0; font-size: 16px; }
+  .hist-bar { fill: color-mix(in srgb, var(--muted) 35%, transparent); }
+  .hist-bar:hover { fill: color-mix(in srgb, var(--accent) 55%, transparent); }
+  .hist-bar-on { fill: var(--accent); }
+  .hist-mark { stroke: var(--teal); stroke-width: 2; stroke-dasharray: 5 4; }
+  .hist-mark-t { fill: var(--teal); font-weight: 700; }
+  .view-to-calc .hint { align-self: center; }
+  @media (forced-colors: active) { .hist-paths, .hist-picked, .hist-forecast, .hist-mark { stroke: CanvasText; } .hist-bar, .hist-bar-on { fill: CanvasText; } }
+  .calc-saved-acts { display: flex; gap: 6px; flex-wrap: wrap; }
   .calc-saved-acts button { min-height: 40px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--line-strong); background: var(--surface); color: var(--ink); font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
   .calc-saved-acts button:hover { border-color: var(--accent); color: var(--accent); }
   .calc-saved-acts .calc-del:hover { border-color: var(--critical); color: var(--critical); }
@@ -850,6 +879,10 @@
       <span class="t-ico"><svg class="ico"><use href="#i-steps"/></svg></span>
       <span class="t-q">להשקיע בבת אחת או בהדרגה?</span><span class="t-name">חד-פעמי מול מיצוע</span><span class="t-short">בבת אחת?</span>
     </button>
+    <button role="tab" id="tabbtn-hist" aria-controls="tab-hist" aria-selected="false" data-tab="hist">
+      <span class="t-ico"><svg class="ico"><use href="#i-history"/></svg></span>
+      <span class="t-q">מה היה יוצא לי בכל תקופה בעבר?</span><span class="t-name">כל תרחיש שהיה</span><span class="t-short">כל תרחיש</span>
+    </button>
     <button role="tab" id="tabbtn-xtp" aria-controls="tab-xtp" aria-selected="false" data-tab="xtp">
       <span class="t-ico"><svg class="ico"><use href="#i-growth"/></svg></span>
       <span class="t-q">תוך כמה שנים הרווחים מחזירים את המחיר?</span><span class="t-name">מכפיל צמיחה</span><span class="t-short">צמיחה</span>
@@ -972,6 +1005,10 @@
       <div class="hedge-cards" id="fxHedgeResults"></div>
       <div class="chart-wrap" id="fxHedgeChartWrap"></div>
       <div id="fxInsight"></div>
+      <div class="calc-actions view-to-calc">
+        <button type="button" class="calc-act" id="fxToCalc"><svg class="ico" aria-hidden="true"><use href="#i-cal"/></svg>המשך במחשבון</button>
+        <span class="hint">פותח תרחיש עתידי עם אותו סכום ואותה תקופה, ומציע את התשואה האמצעית שהייתה בעבר.</span>
+      </div>
       <div class="more-group">
         <details class="more">
           <summary>איך זה מחושב?</summary>
@@ -1045,6 +1082,10 @@
       <div class="calc-cards" id="dcaPointResults"></div>
       <div class="chart-wrap" id="dcaChartWrap"></div>
       <div id="dcaInsight"></div>
+      <div class="calc-actions view-to-calc">
+        <button type="button" class="calc-act" id="dcaToCalc"><svg class="ico" aria-hidden="true"><use href="#i-cal"/></svg>המשך במחשבון</button>
+        <span class="hint">פותח תרחיש עתידי לאותה תקופה, ומציע את התשואה האמצעית שהייתה בעבר.</span>
+      </div>
       <div class="more-group">
         <details class="more">
           <summary>איך זה מחושב?</summary>
@@ -1056,6 +1097,98 @@
           <summary>מקורות הנתונים</summary>
           <div class="more-body">
             <p class="source-line">מבוסס על נתוני <a href="https://shillerdata.com/" target="_blank" rel="noopener">S&amp;P 500</a> החודשיים המלאים (רוברט שילר, ייל). תשואה כוללת דיבידנדים מחדש-מושקעים.</p>
+          </div>
+        </details>
+      </div>
+    </section>
+
+    <!-- EVERY SCENARIO THAT HAPPENED -->
+    <section class="tabpanel" id="tab-hist" role="tabpanel" aria-labelledby="tabbtn-hist">
+      <div class="panel-head">
+        <div>
+          <p class="kicker">כל תרחיש שהיה</p>
+          <h2>מה היה יוצא לכם, אילו התחלתם בכל חודש מאז 1957?</h2>
+          <p class="panel-intro">אותה תוכנית, מכל חודש התחלה אפשרי: השקעה במדד S&amp;P 500 כולל דיבידנדים, בשקלים ובכסף של היום. רואים את הגרוע, את האמצעי ואת הטוב, ובכמה מהמקרים הגעתם לתחזית שלכם.</p>
+        </div>
+      </div>
+      <p class="step"><b>1</b>מגדירים את התוכנית</p>
+      <div class="hist-pair" id="histPair" hidden>
+        <p id="histPairText"></p>
+        <div class="calc-saved-acts">
+          <button type="button" class="calc-act" id="histPairCalc">עריכה במחשבון</button>
+          <button type="button" class="calc-act" id="histPairOne">בדיקת תוכנית א׳ בלבד</button>
+        </div>
+      </div>
+      <form class="controls" id="histForm" novalidate>
+        <div class="field half">
+          <label for="histInitial">סכום התחלתי (₪)</label>
+          <input id="histInitial" name="initial" inputmode="decimal" autocomplete="off" placeholder="0">
+        </div>
+        <div class="field half">
+          <label for="histFrequency">הפקדה חוזרת</label>
+          <select id="histFrequency" name="frequency"><option value="NONE">בלי הפקדות</option><option value="MONTHLY">כל חודש</option><option value="YEARLY">כל שנה</option></select>
+        </div>
+        <div class="field half" id="histDepositField" hidden>
+          <label for="histDeposit">סכום כל הפקדה (₪)</label>
+          <input id="histDeposit" name="deposit" inputmode="decimal" autocomplete="off" placeholder="0">
+        </div>
+        <div class="field half">
+          <label for="histYears">לכמה שנים</label>
+          <input id="histYears" name="years" inputmode="numeric" autocomplete="off" placeholder="למשל 20">
+        </div>
+        <div class="field half">
+          <label for="histRate">התשואה השנתית שאתם מצפים לה (%)</label>
+          <input id="histRate" name="annualRate" inputmode="decimal" autocomplete="off" placeholder="למשל 6">
+          <span class="hint">רק כדי להשוות. ההיסטוריה משתמשת בתשואה שהייתה באמת.</span>
+        </div>
+        <div class="field half">
+          <label for="histBalanceFee">דמי ניהול מהצבירה בשנה (%)</label>
+          <input id="histBalanceFee" name="balanceFee" inputmode="decimal" autocomplete="off" placeholder="0">
+        </div>
+        <div class="field calc-check">
+          <label><input type="checkbox" id="histBank"> להשוות גם לכסף שנשאר בבנק, בריבית בנק ישראל (מ-1993)</label>
+        </div>
+        <p class="hint hist-extra" id="histExtra" hidden></p>
+        <p class="calc-error" id="histError" role="alert" hidden></p>
+        <span class="live-note">התוצאה מתעדכנת לבד בכל שינוי</span>
+      </form>
+      <p class="step results-label"><b>2</b>התשובה</p>
+      <p class="hist-status" id="histStatus" role="status" aria-live="polite"></p>
+      <div id="histOut" hidden>
+        <div class="stat-grid" id="histTiles"></div>
+        <div id="histInsight"></div>
+        <div class="chart-wrap hist-chart" id="histChart"></div>
+        <div class="hist-pick" id="histPick">
+          <div class="radiogroup" id="histJump" role="group" aria-label="קפיצה למקרה">
+            <button type="button" data-jump="worst" aria-pressed="false">הגרוע</button>
+            <button type="button" data-jump="median" aria-pressed="true">האמצעי</button>
+            <button type="button" data-jump="best" aria-pressed="false">הטוב</button>
+          </div>
+          <label for="histSlider" id="histSliderLabel">בוחרים חודש התחלה</label>
+          <input type="range" id="histSlider" min="0" max="0" step="1" value="0">
+          <p class="hist-read" id="histRead" aria-live="polite"></p>
+        </div>
+        <h3 class="hist-sub">כמה מקרים הגיעו לכל סכום</h3>
+        <div class="chart-wrap hist-dist" id="histDist"></div>
+        <div class="calc-actions">
+          <button type="button" class="btn-primary" id="histToCalc">המשך במחשבון</button>
+          <span class="hint" id="histToCalcHint"></span>
+        </div>
+      </div>
+      <div class="more-group">
+        <details class="more">
+          <summary>איך זה מחושב?</summary>
+          <div class="more-body">
+            <p>לוקחים את התוכנית שלכם ומריצים אותה מכל חודש התחלה שבו יש נתונים לכל התקופה: מינואר 1957 ועד החודש האחרון שבו התקופה עוד נגמרת בתוך הנתונים. בכל חודש הכסף גדל כמו מדד S&amp;P 500 עם הדיבידנדים, כשהוא מומר לשקלים לפי שער הדולר של אותו חודש.</p>
+            <p>הכול מוצג בכסף של היום, אחרי האינפלציה בישראל, וגם ההפקדות עולות עם המדד. כך שקל של 1960 ושקל של היום שווים, ואפשר להשוות בין התקופות. דמי ניהול, דמי הפקדה ומס על הרווח נכללים כמו במחשבון.</p>
+            <p>התחזית שלכם מחושבת באותה דרך בדיוק, עם התשואה שכתבתם פחות האינפלציה הצפויה (אם כתבתם אותה במחשבון). לכן היא יכולה להיות קצת שונה מהסכום במחשבון, שבו ההפקדות לא עולות עם המדד.</p>
+            <p>ריבית בבנק: הכסף גדל לפי ריבית בנק ישראל של כל חודש, מדצמבר 1992. העבר לא מבטיח דבר לגבי העתיד.</p>
+          </div>
+        </details>
+        <details class="more">
+          <summary>מקורות הנתונים</summary>
+          <div class="more-body">
+            <p class="source-line">מדד S&amp;P 500 ודיבידנדים: <a href="https://shillerdata.com/" target="_blank" rel="noopener">רוברט שילר</a>. שער הדולר וריבית בנק ישראל: <a href="https://www.boi.org.il/roles/markets/exchangerates/usdollar/" target="_blank" rel="noopener">בנק ישראל</a>. מדד המחירים לצרכן: <a href="https://api.cbs.gov.il/index/data/price?id=120010" target="_blank" rel="noopener">הלמ"ס</a>.</p>
           </div>
         </details>
       </div>
@@ -1294,6 +1427,7 @@
         <div class="calc-actions" id="calcActions" hidden>
           <button type="button" class="btn-primary" id="calcSave" aria-controls="calcSaveForm">שמירת התרחיש</button>
           <button type="button" class="calc-act" id="calcShare"><svg class="ico" aria-hidden="true"><use href="#i-share"/></svg>שיתוף קישור</button>
+          <button type="button" class="calc-act" id="calcPast"><svg class="ico" aria-hidden="true"><use href="#i-history"/></svg>מה היה קורה בעבר</button>
         </div>
         <form class="calc-save-form" id="calcSaveForm" hidden>
           <label for="calcSaveName">שם לתרחיש</label>
@@ -4342,7 +4476,8 @@ recalc();
       var acts = el('div', 'calc-saved-acts');
       var o = el('button', null, 'פתיחה'); o.type = 'button'; o.setAttribute('aria-label', 'פתיחת התרחיש ' + it.name); o.onclick = function(){ openItem(it); };
       var d = el('button', 'calc-del', 'מחיקה'); d.type = 'button'; d.setAttribute('aria-label', 'מחיקת התרחיש ' + it.name); d.onclick = function(){ removeItem(it); };
-      acts.appendChild(o); acts.appendChild(d); li.appendChild(acts); ul.appendChild(li);
+      var h = el('button', null, 'בעבר'); h.type = 'button'; h.setAttribute('aria-label', 'מה היה קורה בעבר עם התרחיש ' + it.name); h.onclick = function(){ if (window.compassHistoryOpen) window.compassHistoryOpen(it.inputs); };
+      acts.appendChild(o); acts.appendChild(h); acts.appendChild(d); li.appendChild(acts); ul.appendChild(li);
     });
     var local = a ? localList() : [];
     $('calcMove').hidden = !(a && local.length && !dismissedMove);
@@ -4459,6 +4594,554 @@ recalc();
   });
 
   load();
+})();
+</script>
+<script id="calc-history-engine">
+/* History engine for "כל תרחיש שהיה". One function, used on the page and inside a
+   background worker: it replays a calculator plan over every real start month since
+   1957, in shekels and in today's money (Israeli CPI), with S&P 500 total return
+   (dividends reinvested) converted to shekels, or with the Bank of Israel rate.
+   Deposits keep their value (they rise with the CPI), so a shekel of 1960 and a
+   shekel of today count the same. Plain numbers (not exact decimals), because it
+   runs hundreds of cases; the calculator itself stays exact. */
+(function factory(scope){
+  function ymToIndex(s){ return Number(s.slice(0, 4)) * 12 + Number(s.slice(5, 7)) - 1; }
+  function indexToYm(i){ var y = Math.floor(i / 12), m = i % 12 + 1; return y + '-' + (m < 10 ? '0' : '') + m; }
+
+  /* monthly real factors in shekels: stock (S&P TR × dollar-shekel ÷ CPI) and bank (BoI rate ÷ CPI) */
+  function prepare(D){
+    var start = Math.max(ymToIndex(D.fx.start), ymToIndex(D.ilCpi.start), ymToIndex(D.sp.start));
+    var end = Math.min(ymToIndex(D.fx.start) + D.fx.vals.length - 1, ymToIndex(D.ilCpi.start) + D.ilCpi.vals.length - 1, ymToIndex(D.sp.start) + D.sp.price.length - 1);
+    function at(series, key, i){ var a = series[key || 'vals'], k = i - ymToIndex(series.start); return k >= 0 && k < a.length ? a[k] : null; }
+    var stock = [], bank = [], cpi = [], lastDiv = null, bankFrom = null;
+    for (var i = start; i <= end; i++) {
+      var d = at(D.sp, 'div', i); if (d != null) lastDiv = d;
+      cpi.push(at(D.ilCpi, null, i));
+      if (i === start) { stock.push(null); bank.push(null); continue; }
+      var p0 = at(D.sp, 'price', i - 1), p1 = at(D.sp, 'price', i);
+      var f0 = at(D.fx, null, i - 1), f1 = at(D.fx, null, i);
+      var c0 = at(D.ilCpi, null, i - 1), c1 = at(D.ilCpi, null, i);
+      var div = d != null ? d : lastDiv;
+      stock.push(p0 && p1 && f0 && f1 && c0 && c1 ? (p1 + (div || 0) / 12) / p0 * (f1 / f0) / (c1 / c0) : null);
+      var r = D.ilRate ? at(D.ilRate, null, i - 1) : null;
+      if (r != null && c0 && c1) { if (bankFrom == null) bankFrom = i - 1; bank.push(Math.pow(1 + r / 100, 1 / 12) / (c1 / c0)); }
+      else bank.push(null);
+    }
+    return { start: indexToYm(start), end: indexToYm(end), stock: stock, bank: bank, cpi: cpi, bankFrom: bankFrom == null ? null : indexToYm(bankFrom) };
+  }
+
+  /* one plan, one stream of monthly real factors (factors[k] = growth during month k+1) */
+  var INTERVAL = { NONE: 0, MONTHLY: 1, YEARLY: 12 };
+  function replay(plan, factors, infl, keepPath){
+    var interval = INTERVAL[plan.frequency] || 0, dep = Number(plan.deposit) || 0;
+    var depositRate = (Number(plan.depositFee) || 0) / 100, taxRate = (Number(plan.taxRate) || 0) / 100;
+    var retention = Math.pow(1 - (Number(plan.balanceFee) || 0) / 100, 1 / 12);
+    var balance = 0, contributed = 0, basisReal = 0, basisNominal = 0, price = 1, path = keepPath ? [] : null;
+    function add(a){
+      var fee = a * depositRate, cost = plan.includeDepositFeeInBasis ? a : a - fee;
+      contributed += a; balance += a - fee; basisReal += cost; basisNominal += cost * price;
+    }
+    function net(){
+      if (plan.taxType === 'NONE' || !taxRate) return balance;
+      var gain = plan.taxType === 'REAL' ? balance - basisReal : (balance * price - basisNominal) / price;
+      return gain > 0 ? balance - gain * taxRate : balance;
+    }
+    add(Number(plan.initial) || 0);
+    if (path) path.push(net());
+    for (var m = 1; m <= plan.months; m++) {
+      if (interval && plan.timing === 'START' && (m - 1) % interval === 0) add(dep);
+      balance *= factors[m - 1] * retention;
+      price *= infl ? infl[m - 1] : 1;
+      if (interval && plan.timing === 'END' && m % interval === 0) add(dep);
+      if (path) path.push(net());
+    }
+    return { end: net(), contributed: contributed, path: path };
+  }
+
+  /* the forecast in the same terms: the plan's yearly return less its expected inflation */
+  function forecast(plan){
+    var r = 1 + Number(plan.annualRate) / 100, i = 1 + (Number(plan.inflation) || 0) / 100;
+    var f = Math.pow(r / i, 1 / 12), factors = [], infl = [], pi = Math.pow(i, 1 / 12);
+    for (var k = 0; k < plan.months; k++) { factors.push(f); infl.push(pi); }
+    return replay(plan, factors, infl, true);
+  }
+
+  function quantile(sorted, q){
+    if (!sorted.length) return null;
+    var pos = (sorted.length - 1) * q, lo = Math.floor(pos), hi = Math.ceil(pos);
+    return sorted[lo] + (sorted[hi] - sorted[lo]) * (pos - lo);
+  }
+
+  /* every start month whose whole period fits in the data */
+  function cases(prep, plan, kind){
+    var stream = kind === 'bank' ? prep.bank : prep.stock, out = [];
+    var first = kind === 'bank' ? (prep.bankFrom ? ymToIndex(prep.bankFrom) - ymToIndex(prep.start) : stream.length) : 0;
+    for (var s = first; s + plan.months < stream.length; s++) {
+      var factors = stream.slice(s + 1, s + 1 + plan.months), infl = [];
+      if (factors.some(function(x){ return x == null; })) continue;
+      for (var k = 0; k < plan.months; k++) infl.push(prep.cpi[s + k + 1] / prep.cpi[s + k]);
+      var r = replay(plan, factors, infl, true);
+      out.push({ start: indexToYm(ymToIndex(prep.start) + s), end: r.end, contributed: r.contributed, path: r.path });
+    }
+    return out;
+  }
+
+  function annualized(plan, end){
+    /* yearly real return that turns the same deposits into this end sum (bisection) */
+    var lo = -0.99, hi = 1.5;
+    function value(r){ var copy = {}; for (var k in plan) copy[k] = plan[k]; copy.annualRate = String(r * 100); copy.inflation = '0'; return forecast(copy).end; }
+    if (value(lo) > end || value(hi) < end) return null;
+    for (var n = 0; n < 60; n++) { var mid = (lo + hi) / 2; if (value(mid) < end) lo = mid; else hi = mid; }
+    return (lo + hi) / 2 * 100;
+  }
+
+  function summarize(list, target){
+    var ends = list.map(function(c){ return c.end; }).sort(function(a, b){ return a - b; });
+    var worst = list[0], best = list[0];
+    list.forEach(function(c){ if (c.end < worst.end) worst = c; if (c.end > best.end) best = c; });
+    var median = quantile(ends, 0.5), mid = list[0];
+    list.forEach(function(c){ if (Math.abs(c.end - median) < Math.abs(mid.end - median)) mid = c; });
+    var reached = target == null ? null : list.filter(function(c){ return c.end >= target - 0.005; }).length;
+    return { count: list.length, worst: worst, median: mid, best: best, p10: quantile(ends, 0.1), p90: quantile(ends, 0.9), reached: reached };
+  }
+
+  /* input: { data | prep, plans: [plan, plan?], bank: bool } (plans as the calculator's planFrom gives them) */
+  function run(input){
+    var prep = input.prep || prepare(input.data);
+    var plans = input.plans, result = { start: prep.start, end: prep.end, bankFrom: prep.bankFrom, plans: [] };
+    plans.forEach(function(plan){
+      var f = forecast(plan), list = cases(prep, plan, 'stock'), s = list.length ? summarize(list, f.end) : null;
+      var item = { months: plan.months, forecast: f.end, forecastPath: f.path, cases: list, summary: s };
+      if (s) item.medianRate = annualized(plan, s.median.end);
+      if (input.bank) {
+        var bank = cases(prep, plan, 'bank'), byStart = {};
+        bank.forEach(function(c){ byStart[c.start] = c.end; });
+        var both = list.filter(function(c){ return byStart[c.start] != null; });
+        item.bank = { count: bank.length, from: prep.bankFrom, median: bank.length ? summarize(bank, null).median.end : null,
+          stockWins: both.filter(function(c){ return c.end > byStart[c.start]; }).length, compared: both.length };
+      }
+      result.plans.push(item);
+    });
+    if (plans.length === 2) {
+      var b = {}; result.plans[1].cases.forEach(function(c){ b[c.start] = c.end; });
+      var shared = result.plans[0].cases.filter(function(c){ return b[c.start] != null; });
+      result.compare = { count: shared.length, aWins: shared.filter(function(c){ return c.end > b[c.start] + 0.005; }).length,
+        bWins: shared.filter(function(c){ return b[c.start] > c.end + 0.005; }).length };
+    }
+    return result;
+  }
+
+  /* typical yearly real return of the S&P in shekels over windows of this many years (for "המשך במחשבון") */
+  function typicalRate(prep, years){
+    var months = Math.max(1, Math.round(years * 12)), rates = [];
+    for (var s = 0; s + months < prep.stock.length; s++) {
+      var g = 1, ok = true;
+      for (var k = s + 1; k <= s + months; k++) { if (prep.stock[k] == null) { ok = false; break; } g *= prep.stock[k]; }
+      if (ok) rates.push((Math.pow(g, 12 / months) - 1) * 100);
+    }
+    rates.sort(function(a, b){ return a - b; });
+    return rates.length ? { median: quantile(rates, 0.5), count: rates.length } : null;
+  }
+
+  var api = { prepare: prepare, run: run, replay: replay, forecast: forecast, typicalRate: typicalRate, version: 1 };
+  scope.CompassHistory = api;
+  if (typeof scope.importScripts === 'function' && typeof scope.document === 'undefined') {
+    var cache = null;
+    scope.onmessage = function(e){
+      try {
+        if (e.data.data) cache = prepare(e.data.data);
+        var out = run({ prep: cache, plans: e.data.plans, bank: e.data.bank });
+        scope.postMessage({ id: e.data.id, result: out });
+      } catch (err) { scope.postMessage({ id: e.data.id, error: String(err && err.message || err) }); }
+    };
+  }
+  scope.CompassHistoryFactory = factory;
+})(this);
+</script>
+<script id="calc-history-ui">
+/* "כל תרחיש שהיה": runs a plan from every past start month (in a background worker
+   so phones stay responsive), and the links both ways between the calculator and
+   the market-data views. */
+(function(){
+  var H = window.CompassHistory, calc = window.compassCalc;
+  var $ = function(id){ return document.getElementById(id); };
+  if (!H || !calc || !$('tab-hist')) return;
+  var SVGNS = 'http://www.w3.org/2000/svg';
+  var FIELDS = ['initial', 'frequency', 'deposit', 'years', 'annualRate', 'balanceFee'];
+  var STORE = 'compass-hist-draft';
+  var state = { drafts: [], result: null, order: [], pick: null, jump: 'median' };
+  var raw = null, prep = null, worker = null, workerFailed = false, seq = 0, timer = null, shown = false;
+
+  /* ---------- data and the worker ---------- */
+  function rawData(){
+    if (raw) return raw;
+    var d = JSON.parse($('raw-data').textContent);
+    raw = { fx: d.fx, ilCpi: d.ilCpi, ilRate: d.ilRate, sp: { start: d.sp.start, price: d.sp.price, div: d.sp.div } };
+    return raw;
+  }
+  function getPrep(){ if (!prep) prep = H.prepare(rawData()); return prep; }
+  function startWorker(){
+    if (worker || workerFailed || !window.Worker || !window.Blob || !window.URL || !window.CompassHistoryFactory) return;
+    try {
+      var url = URL.createObjectURL(new Blob(["(" + window.CompassHistoryFactory.toString() + ")(self);"], { type: 'text/javascript' }));
+      worker = new Worker(url); worker.sent = false;
+      worker.onmessage = function(e){ if (e.data.id === seq) done(e.data.error ? null : e.data.result, e.data.error); };
+      worker.onerror = function(){ workerFailed = true; worker = null; go(); };
+    } catch (e) { workerFailed = true; worker = null; }
+  }
+  function run(plans, bank){
+    seq++;
+    startWorker();
+    if (worker) {
+      var msg = { id: seq, plans: plans, bank: bank };
+      if (!worker.sent) { msg.data = rawData(); worker.sent = true; }
+      worker.postMessage(msg);
+      return;
+    }
+    var id = seq;
+    setTimeout(function(){ if (id !== seq) return; try { done(H.run({ prep: getPrep(), plans: plans, bank: bank })); } catch (e) { done(null, String(e)); } }, 0);
+  }
+
+  /* ---------- formatting ---------- */
+  var nf = new Intl.NumberFormat('he-IL', { maximumFractionDigits: 0 });
+  var pf = new Intl.NumberFormat('he-IL', { maximumFractionDigits: 1 });
+  var mf = new Intl.DateTimeFormat('he-IL', { month: 'long', year: 'numeric', timeZone: 'UTC' });
+  function ils(v){ return '₪ ' + nf.format(Math.round(v)); }
+  function short(v){ var a = Math.abs(v); return '₪' + (a >= 1e6 ? pf.format(v / 1e6) + 'M' : a >= 1e3 ? nf.format(v / 1e3) + 'K' : nf.format(v)); }
+  function month(ym){ return mf.format(new Date(Date.UTC(+ym.slice(0, 4), +ym.slice(5, 7) - 1, 1))); }
+  function addMonths(ym, n){ var t = +ym.slice(0, 4) * 12 + +ym.slice(5, 7) - 1 + n; var m = t % 12 + 1; return Math.floor(t / 12) + '-' + (m < 10 ? '0' : '') + m; }
+  function years(m){ var y = Math.floor(m / 12), r = m % 12; var ys = y === 1 ? 'שנה' : y === 2 ? 'שנתיים' : y + ' שנים'; return r ? ys + ' ו-' + r + ' חודשים' : ys; }
+  function share(n, of){ return of ? Math.round(n / of * 100) : 0; }
+  function el(tag, cls, text){ var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+  function svg(tag, attrs){ var e = document.createElementNS(SVGNS, tag); for (var k in attrs) e.setAttribute(k, attrs[k]); return e; }
+  function tile(parent, label, value, sub, cls){
+    var t = el('div', 'stat-tile' + (cls ? ' ' + cls : ''));
+    t.appendChild(el('div', 'stat-label', label)); t.appendChild(el('div', 'stat-value', value));
+    if (sub) t.appendChild(el('div', 'stat-sub', sub));
+    parent.appendChild(t);
+  }
+
+  /* ---------- the drafts (same keys as the calculator) ---------- */
+  function fromPacked(obj){
+    if (!obj || !Array.isArray(obj.p) || !obj.p.length) return null;
+    return obj.p.slice(0, obj.n === 2 ? 2 : 1).map(function(d){ return calc.clean(d); });
+  }
+  function readForm(){
+    var d = state.drafts[0] || calc.clean({});
+    var years = $('histYears').value.trim();
+    d.initial = $('histInitial').value; d.frequency = $('histFrequency').value; d.deposit = $('histDeposit').value;
+    if (years !== (d._shownYears || '')) { d.years = years; d.months = ''; }
+    d.annualRate = $('histRate').value; d.balanceFee = $('histBalanceFee').value;
+    state.drafts = [d];
+  }
+  function yearsText(d){
+    var y = Number(d.years) || 0, m = Number(d.months) || 0;
+    return m ? String(Math.round((y + m / 12) * 100) / 100) : (d.years || '');
+  }
+  function fillForm(){
+    var d = state.drafts[0] || calc.clean({});
+    $('histInitial').value = d.initial; $('histFrequency').value = d.frequency; $('histDeposit').value = d.deposit;
+    d._shownYears = yearsText(d); $('histYears').value = d._shownYears;
+    $('histRate').value = d.annualRate; $('histBalanceFee').value = d.balanceFee;
+    conditional();
+  }
+  function conditional(){
+    $('histDepositField').hidden = $('histFrequency').value === 'NONE';
+    var pair = state.drafts.length === 2;
+    $('histForm').hidden = pair; $('histPair').hidden = !pair;
+    var d = state.drafts[0], extra = [];
+    if (d && !pair) {
+      if (Number(d.depositFee)) extra.push('דמי הפקדה ' + d.depositFee + '%');
+      if (d.taxType !== 'NONE' && Number(d.taxRate)) extra.push('מס ' + d.taxRate + '% על הרווח' + (d.taxType === 'REAL' ? ' הריאלי' : ''));
+      if (Number(d.inflation)) extra.push('אינפלציה צפויה ' + d.inflation + '% (לתחזית)');
+      if (d.frequency !== 'NONE' && d.timing === 'START') extra.push('הפקדה בתחילת כל תקופה');
+    }
+    $('histExtra').hidden = !extra.length;
+    $('histExtra').textContent = extra.length ? 'נכלל גם מהמחשבון: ' + extra.join(', ') + '. לשינוי שלהם: עריכה במחשבון.' : '';
+  }
+  function save(){ try { localStorage.setItem(STORE, JSON.stringify(state.drafts)); } catch (e) {} }
+  function planOf(d){
+    var copy = calc.clean(d);
+    var y = Number(String(copy.years).replace(',', '.'));
+    if (copy.years && !copy.months && isFinite(y) && Math.floor(y) !== y) { var whole = Math.floor(y); copy.years = String(whole); copy.months = String(Math.round((y - whole) * 12)); }
+    return calc.planFrom(copy);
+  }
+  var LABELS = { initial: 'הסכום ההתחלתי', deposit: 'ההפקדה', annualRate: 'התשואה שאתם מצפים לה', years: 'התקופה', months: 'התקופה', balanceFee: 'דמי הניהול', depositFee: 'דמי ההפקדה', inflation: 'האינפלציה', taxRate: 'המס' };
+  var IDS = { initial: 'histInitial', deposit: 'histDeposit', annualRate: 'histRate', years: 'histYears', months: 'histYears', balanceFee: 'histBalanceFee' };
+
+  /* ---------- running ---------- */
+  function go(){
+    clearTimeout(timer);
+    var err = $('histError'); err.hidden = true;
+    Array.prototype.forEach.call($('histForm').querySelectorAll('[aria-invalid]'), function(x){ x.removeAttribute('aria-invalid'); });
+    if (!state.drafts.length) { $('histOut').hidden = true; $('histStatus').textContent = 'ממלאים סכום, תקופה ותשואה צפויה, ורואים מה היה קורה בכל תקופה בעבר.'; return; }
+    var plans;
+    try { plans = state.drafts.map(planOf); }
+    catch (e) {
+      if (!$('histInitial').value && !$('histYears').value && !$('histRate').value && state.drafts.length === 1) { $('histOut').hidden = true; $('histStatus').textContent = 'ממלאים סכום, תקופה ותשואה צפויה, ורואים מה היה קורה בכל תקופה בעבר.'; return; }
+      var name = LABELS[e.field] || 'אחד השדות';
+      err.textContent = (state.drafts.length === 2 ? 'באחת התוכניות: ' : '') + name + ': ' + (e.message || 'יש בעיה בשדה');
+      err.hidden = false;
+      if (IDS[e.field] && state.drafts.length === 1) $(IDS[e.field]).setAttribute('aria-invalid', 'true');
+      $('histOut').hidden = true; $('histStatus').textContent = '';
+      return;
+    }
+    var p = getPrep(), longest = Math.max.apply(null, plans.map(function(x){ return x.months; }));
+    var room = p.stock.length - 1;
+    if (longest > room - 11) {
+      $('histOut').hidden = true;
+      $('histStatus').textContent = 'יש נתונים רק מ' + month(p.start) + ', ולכן אפשר לבדוק תקופות של עד ' + Math.floor((room - 12) / 12) + ' שנים. כדאי לקצר את התקופה.';
+      return;
+    }
+    $('histStatus').textContent = 'מחשבים את כל התקופות…';
+    run(plans, $('histBank').checked);
+  }
+  function done(result, error){
+    if (!result) { $('histStatus').textContent = 'החישוב לא הצליח. אפשר לנסות שוב.' + (error ? '' : ''); $('histOut').hidden = true; return; }
+    state.result = result;
+    var main = result.plans[0];
+    state.order = main.cases.slice().sort(function(a, b){ return a.start < b.start ? -1 : 1; });
+    $('histStatus').textContent = '';
+    $('histOut').hidden = false;
+    render();
+  }
+
+  /* ---------- results ---------- */
+  function render(){
+    var r = state.result, main = r.plans[0], s = main.summary, tiles = $('histTiles');
+    tiles.textContent = '';
+    var lastStart = state.order[state.order.length - 1].start;
+    if (r.plans.length === 1) {
+      tile(tiles, 'במקרה הגרוע', ils(s.worst.end), 'מי שהתחיל ב' + month(s.worst.start), 'critical');
+      tile(tiles, 'במקרה האמצעי', ils(s.median.end), 'מי שהתחיל ב' + month(s.median.start));
+      tile(tiles, 'במקרה הטוב', ils(s.best.end), 'מי שהתחיל ב' + month(s.best.start), 'good');
+      tile(tiles, 'הגיעו לתחזית שלכם', share(s.reached, s.count) + '%', s.reached + ' מתוך ' + s.count + ' מקרים. התחזית: ' + ils(main.forecast));
+    } else {
+      var b = r.plans[1], c = r.compare;
+      tile(tiles, 'תוכנית א׳, במקרה האמצעי', ils(s.median.end), 'הגיעה לתחזית שלה ב-' + share(s.reached, s.count) + '% מהמקרים');
+      tile(tiles, 'תוכנית ב׳, במקרה האמצעי', ils(b.summary.median.end), 'הגיעה לתחזית שלה ב-' + share(b.summary.reached, b.summary.count) + '% מהמקרים');
+      tile(tiles, 'תוכנית א׳ יצאה טובה יותר', share(c.aWins, c.count) + '%', c.aWins + ' מתוך ' + c.count + ' מקרים', c.aWins >= c.bWins ? 'good' : '');
+      tile(tiles, 'תוכנית ב׳ יצאה טובה יותר', share(c.bWins, c.count) + '%', c.bWins + ' מתוך ' + c.count + ' מקרים', c.bWins > c.aWins ? 'good' : '');
+    }
+    var ties = r.compare ? r.compare.count - r.compare.aWins - r.compare.bWins : 0;
+    var parts = ['בדקנו ' + s.count + ' תקופות של ' + years(main.months) + ', שהתחילו בין ' + month(state.order[0].start) + ' ל' + month(lastStart) + '. הסכומים בכסף של היום.'];
+    if (r.compare && ties === r.compare.count) parts.push('בכל התקופות שתי התוכניות היו מגיעות לאותו סכום, כי ההבדל ביניהן הוא רק בתשואה הצפויה, וכאן משתמשים בתשואה שהייתה באמת.');
+    else if (ties) parts.push('ב-' + ties + ' תקופות שתיהן הגיעו לאותו סכום.');
+    if (main.medianRate != null) parts.push('במקרה האמצעי זו תשואה של כ-' + pf.format(main.medianRate) + '% בשנה מעל האינפלציה.');
+    if (main.bank) {
+      if (main.bank.compared) parts.push('מול כסף בבנק (מ' + month(addMonths(main.bank.from, 1)) + '): ההשקעה במדד יצאה טובה יותר ב-' + share(main.bank.stockWins, main.bank.compared) + '% מהתקופות (' + main.bank.stockWins + ' מתוך ' + main.bank.compared + '). בבנק, במקרה האמצעי: ' + ils(main.bank.median) + '.');
+      else parts.push('לתקופה כל כך ארוכה אין עדיין מספיק נתונים על ריבית בנק ישראל, שמתחילים ב-1993.');
+    }
+    var box = $('histInsight'); box.textContent = '';
+    var ib = el('div', 'info-box'); ib.textContent = parts.join(' '); box.appendChild(ib);
+    var slider = $('histSlider');
+    slider.max = String(state.order.length - 1);
+    pickCase(s[state.jump] || s.median, true);
+    $('histToCalcHint').textContent = main.medianRate != null ? 'נפתח עם אותם סכומים ועם התשואה של המקרה האמצעי, ' + pf.format(main.medianRate) + '% בשנה, בכסף של היום.' : '';
+  }
+  function pickCase(c, quiet){
+    state.pick = c;
+    var i = state.order.indexOf(c); if (i < 0) i = 0;
+    $('histSlider').value = String(i);
+    var end = addMonths(c.start, state.result.plans[0].months);
+    var text = 'התחלה ב' + month(c.start) + ', סיום ב' + month(end) + ': ' + ils(c.end) + ', אחרי הפקדות של ' + ils(c.contributed) + '.';
+    $('histSlider').setAttribute('aria-valuetext', 'התחלה ב' + month(c.start) + ': ' + ils(c.end));
+    $('histRead').textContent = text;
+    drawPaths(); drawDist();
+    if (!quiet) save();
+  }
+
+  function drawPaths(){
+    var r = state.result, main = r.plans[0], wrap = $('histChart');
+    var W = 720, Hh = 300, L = 64, R = 12, T = 12, B = 34, n = main.months;
+    var ends = main.cases.map(function(c){ return c.end; }).sort(function(a, b){ return a - b; });
+    var top = Math.max(ends[Math.floor(ends.length * 0.9)] * 1.15, main.forecast * 1.1, state.pick.end * 1.05, 1);
+    function x(m){ return L + (W - L - R) * m / n; }
+    function y(v){ return T + (Hh - T - B) * (1 - Math.min(v, top * 1.02) / top); }
+    wrap.textContent = '';
+    var over = main.cases.filter(function(c){ return c.path.some(function(v){ return v > top * 1.02; }); }).length;
+    var root = svg('svg', { viewBox: '0 0 ' + W + ' ' + Hh, role: 'img', class: 'hist-svg',
+      'aria-label': 'כל ' + main.cases.length + ' התקופות על גרף אחד, עם התחזית שלכם ועם התקופה שבחרתם: ' + ils(state.pick.end) + ' מול תחזית של ' + ils(main.forecast) + '.' });
+    for (var k = 0; k <= 4; k++) {
+      var v = top * k / 4, yy = y(v);
+      root.appendChild(svg('line', { x1: L, x2: W - R, y1: yy, y2: yy, class: 'hist-grid' }));
+      var t = svg('text', { x: L - 8, y: yy + 4, class: 'hist-axis', 'text-anchor': 'end' }); t.textContent = short(v); root.appendChild(t);
+    }
+    var step = n > 240 ? 60 : n > 120 ? 24 : 12;
+    for (var m = 0; m <= n; m += step) {
+      var tx = svg('text', { x: x(m), y: Hh - 10, class: 'hist-axis', 'text-anchor': 'middle' }); tx.textContent = String(m / 12); root.appendChild(tx);
+    }
+    var d = [];
+    main.cases.forEach(function(c){
+      var every = Math.max(1, Math.floor(n / 120)), s = 'M' + x(0).toFixed(1) + ' ' + y(c.path[0]).toFixed(1);
+      for (var m = every; m <= n; m += every) s += 'L' + x(m).toFixed(1) + ' ' + y(c.path[m]).toFixed(1);
+      if (n % every) s += 'L' + x(n).toFixed(1) + ' ' + y(c.path[n]).toFixed(1);
+      d.push(s);
+    });
+    root.appendChild(svg('path', { d: d.join(''), class: 'hist-paths' }));
+    function line(path, cls){
+      var s = '', every = Math.max(1, Math.floor(n / 240));
+      for (var m = 0; m <= n; m += every) s += (m ? 'L' : 'M') + x(m).toFixed(1) + ' ' + y(path[m]).toFixed(1);
+      s += 'L' + x(n).toFixed(1) + ' ' + y(path[n]).toFixed(1);
+      root.appendChild(svg('path', { d: s, class: cls }));
+    }
+    line(main.forecastPath, 'hist-forecast');
+    line(state.pick.path, 'hist-picked');
+    root.addEventListener('click', function(e){
+      var box = root.getBoundingClientRect(); if (!box.width) return;
+      var px = (e.clientX - box.left) / box.width * W, py = (e.clientY - box.top) / box.height * Hh;
+      var m = Math.max(0, Math.min(n, Math.round((px - L) / (W - L - R) * n)));
+      var best = null, dist = Infinity;
+      main.cases.forEach(function(c){ var dd = Math.abs(y(c.path[m]) - py); if (dd < dist) { dist = dd; best = c; } });
+      if (best) { setJump(null); pickCase(best); }
+    });
+    wrap.appendChild(root);
+    var key = el('div', 'hist-key');
+    [['hist-k-paths', 'כל התקופות'], ['hist-k-forecast', 'התחזית שלכם'], ['hist-k-picked', 'התקופה שבחרתם']].forEach(function(p){
+      var s = el('span'); s.appendChild(el('i', p[0])); s.appendChild(document.createTextNode(p[1])); key.appendChild(s);
+    });
+    wrap.appendChild(key);
+    var cap = el('p', 'hint', 'השנים מתחילת ההשקעה. לוחצים על הגרף כדי לבחור תקופה.' + (over ? ' ' + over + ' תקופות עולות מעל הגרף.' : ''));
+    wrap.appendChild(cap);
+  }
+
+  function drawDist(){
+    var r = state.result, main = r.plans[0], wrap = $('histDist');
+    var W = 720, Hh = 180, L = 12, R = 12, T = 12, B = 30, bins = 20;
+    var ends = main.cases.map(function(c){ return c.end; });
+    var lo = Math.min.apply(null, ends), hi = Math.max.apply(null, ends);
+    if (hi - lo < 1) hi = lo + 1;
+    var width = (hi - lo) / bins, counts = new Array(bins).fill(0), members = [];
+    for (var b = 0; b < bins; b++) members.push([]);
+    main.cases.forEach(function(c){ var i = Math.min(bins - 1, Math.floor((c.end - lo) / width)); counts[i]++; members[i].push(c); });
+    var most = Math.max.apply(null, counts);
+    function x(v){ return L + (W - L - R) * (v - lo) / (hi - lo); }
+    wrap.textContent = '';
+    var root = svg('svg', { viewBox: '0 0 ' + W + ' ' + Hh, role: 'img', class: 'hist-svg',
+      'aria-label': 'התפלגות הסכום בסוף: מ-' + ils(lo) + ' עד ' + ils(hi) + '. רוב התקופות הסתיימו בין ' + ils(main.summary.p10) + ' ל-' + ils(main.summary.p90) + '.' });
+    counts.forEach(function(cn, i){
+      if (!cn) return;
+      var h = (Hh - T - B) * cn / most, x0 = x(lo + i * width) + 1, x1 = x(lo + (i + 1) * width) - 1;
+      var picked = members[i].indexOf(state.pick) >= 0;
+      var rect = svg('rect', { x: x0, y: Hh - B - h, width: Math.max(1, x1 - x0), height: h, rx: 2, class: picked ? 'hist-bar hist-bar-on' : 'hist-bar' });
+      rect.addEventListener('click', function(){ var list = members[i].slice().sort(function(a, b){ return a.end - b.end; }); setJump(null); pickCase(list[Math.floor(list.length / 2)]); });
+      root.appendChild(rect);
+    });
+    if (main.forecast >= lo && main.forecast <= hi) {
+      var fx = x(main.forecast);
+      root.appendChild(svg('line', { x1: fx, x2: fx, y1: T - 4, y2: Hh - B, class: 'hist-mark' }));
+      var ft = svg('text', { x: fx, y: T + 6, class: 'hist-axis hist-mark-t', 'text-anchor': fx > W / 2 ? 'end' : 'start', dx: fx > W / 2 ? -6 : 6 }); ft.textContent = 'התחזית'; root.appendChild(ft);
+    }
+    [lo, (lo + hi) / 2, hi].forEach(function(v, i){
+      var t = svg('text', { x: x(v), y: Hh - 10, class: 'hist-axis', 'text-anchor': i === 0 ? 'start' : i === 2 ? 'end' : 'middle' }); t.textContent = short(v); root.appendChild(t);
+    });
+    wrap.appendChild(root);
+  }
+
+  function setJump(name){
+    state.jump = name;
+    Array.prototype.forEach.call($('histJump').querySelectorAll('button'), function(b){ b.setAttribute('aria-pressed', String(b.getAttribute('data-jump') === name)); });
+  }
+
+  /* ---------- wiring ---------- */
+  function changed(){ readForm(); conditional(); save(); clearTimeout(timer); timer = setTimeout(go, 300); }
+  $('histForm').addEventListener('input', changed);
+  $('histForm').addEventListener('change', function(e){ if (e.target.id === 'histBank') { clearTimeout(timer); timer = setTimeout(go, 50); return; } changed(); });
+  $('histForm').addEventListener('submit', function(e){ e.preventDefault(); });
+  $('histJump').addEventListener('click', function(e){
+    var b = e.target.closest('button'); if (!b || !state.result) return;
+    var name = b.getAttribute('data-jump'); setJump(name); pickCase(state.result.plans[0].summary[name]);
+  });
+  $('histSlider').addEventListener('input', function(){ if (!state.result) return; setJump(null); pickCase(state.order[Number(this.value)]); });
+  $('histPairOne').addEventListener('click', function(){ state.drafts = state.drafts.slice(0, 1); fillForm(); save(); go(); });
+  $('histPairCalc').addEventListener('click', function(){ toCalc(false); });
+
+  function toCalc(withRate){
+    var main = state.result && state.result.plans[0];
+    var drafts = state.drafts.map(function(d){
+      var o = calc.clean(d);
+      if (withRate && main && main.medianRate != null) { o.annualRate = String(Math.round(main.medianRate * 10) / 10); o.inflation = ''; }
+      return o;
+    });
+    if (!drafts.length) return;
+    var msg = withRate && main && main.medianRate != null ? 'התשואה שהוצעה היא של המקרה האמצעי בעבר, בכסף של היום. אפשר לשנות אותה.' : '';
+    openCalc(drafts, msg);
+  }
+  $('histToCalc').addEventListener('click', function(){ toCalc(true); });
+
+  function openCalc(drafts, msg){
+    var p = drafts.map(function(d){ var o = {}; for (var k in d) if (k.charAt(0) !== '_') o[k] = d[k]; return o; });
+    calc.set({ e: calc.engine, n: p.length, f: false, d: 'net', p: p }, msg);
+    if (window.compassSetMode) window.compassSetMode('calc', true);
+    var target = $('calcInitial') || $('calcApp');
+    if (target) { try { target.scrollIntoView({ block: 'start' }); } catch (e) {} if (target.focus) target.focus(); }
+  }
+
+  /* open this view with a calculator scenario (packed inputs) */
+  function open(packed){
+    var drafts = fromPacked(packed); if (!drafts) return;
+    state.drafts = drafts; state.jump = 'median'; setJump('median');
+    fillForm(); save();
+    var btn = $('tabbtn-hist'); if (btn) btn.click();
+    if (drafts.length === 2) $('histPairText').textContent = 'משווים בין שתי התוכניות מהמחשבון: ' + describe(drafts[0]) + ', מול ' + describe(drafts[1]) + '.';
+    go();
+    var head = $('tab-hist').querySelector('h2'); if (head) { head.setAttribute('tabindex', '-1'); try { head.scrollIntoView({ block: 'start' }); } catch (e) {} head.focus(); }
+  }
+  function describe(d){
+    var parts = [];
+    if (Number(d.initial)) parts.push('₪' + nf.format(Number(d.initial)));
+    if (d.frequency !== 'NONE' && Number(d.deposit)) parts.push('₪' + nf.format(Number(d.deposit)) + (d.frequency === 'MONTHLY' ? ' בחודש' : ' בשנה'));
+    if (d.annualRate) parts.push(d.annualRate + '%');
+    if (Number(d.balanceFee)) parts.push('דמי ניהול ' + d.balanceFee + '%');
+    var m = (Number(d.years) || 0) * 12 + (Number(d.months) || 0); if (m) parts.push(years(m));
+    return parts.join(' · ') || 'תוכנית ריקה';
+  }
+  window.compassHistoryOpen = open;
+
+  /* the calculator's own "מה היה קורה בעבר" button */
+  var past = $('calcPast');
+  if (past) past.addEventListener('click', function(){ open(calc.get()); });
+
+  /* "המשך במחשבון" from the other data views: the same sums, and the typical past return for that length */
+  function typical(yearsN){ var t = H.typicalRate(getPrep(), yearsN); return t ? Math.round(t.median * 10) / 10 : null; }
+  function fromView(draft, yearsN){
+    var rate = typical(yearsN);
+    var d = calc.clean(draft);
+    if (rate != null) d.annualRate = String(rate);
+    openCalc([d], rate != null ? 'התשואה שהוצעה, ' + rate + '% בשנה, היא האמצעית של S&P 500 בשקלים בכל התקופות של ' + years(Math.round(yearsN * 12)) + ' מאז 1957, בכסף של היום. אפשר לשנות אותה.' : '');
+  }
+  var dcaBtn = $('dcaToCalc');
+  if (dcaBtn) dcaBtn.addEventListener('click', function(){
+    var y = Number($('dcaPeriod').value) || 20;
+    var point = !!document.querySelector('#dcaScope button[data-val="point"][aria-pressed="true"]');
+    var from = $('dcaPointFrom').value, to = $('dcaPointTo').value;
+    if (point && from && to) y = Math.abs((+to.slice(0, 4) * 12 + +to.slice(5, 7)) - (+from.slice(0, 4) * 12 + +from.slice(5, 7))) / 12;
+    y = Math.max(1, Math.min(60, y));
+    var whole = Math.floor(y), rest = Math.round((y - whole) * 12);
+    fromView({ years: String(whole), months: rest ? String(rest) : '' }, y);
+  });
+  var fxBtn = $('fxToCalc');
+  if (fxBtn) fxBtn.addEventListener('click', function(){
+    var from = $('fxFrom').value, to = $('fxTo').value, amount = String(Math.max(0, Number($('fxAmount').value) || 0));
+    var months = from && to ? Math.abs((+to.slice(0, 4) * 12 + +to.slice(5, 7)) - (+from.slice(0, 4) * 12 + +from.slice(5, 7))) : 240;
+    var hedge = $('fxHedgeYears') && $('fxHedgeYearsField') && $('fxHedgeYearsField').style.display !== 'none';
+    if (hedge) months = (Number($('fxHedgeYears').value) || 20) * 12;
+    months = Math.max(12, Math.min(720, months));
+    var monthly = !!document.querySelector('#fxMode button[data-val="monthly"][aria-pressed="true"]');
+    var d = { years: String(Math.floor(months / 12)), months: String(months % 12) };
+    if (monthly) { d.frequency = 'MONTHLY'; d.deposit = amount; } else d.initial = amount;
+    fromView(d, months / 12);
+  });
+
+  /* start: the last plan used here, or the calculator's current one */
+  try { var saved = JSON.parse(localStorage.getItem(STORE) || 'null'); if (Array.isArray(saved) && saved.length) state.drafts = saved.slice(0, 2).map(calc.clean); } catch (e) {}
+  if (!state.drafts.length) { var cur = fromPacked(calc.get()); if (cur) state.drafts = cur.slice(0, 1); }
+  if (state.drafts.length === 2) $('histPairText').textContent = 'משווים בין שתי התוכניות מהמחשבון: ' + describe(state.drafts[0]) + ', מול ' + describe(state.drafts[1]) + '.';
+  fillForm();
+  function show(){ if (shown) return; shown = true; go(); }
+  var tabBtn = $('tabbtn-hist');
+  if (tabBtn) tabBtn.addEventListener('click', show);
+  if ($('tab-hist').getAttribute('data-active') === 'true') show();
 })();
 </script>
 </body>
