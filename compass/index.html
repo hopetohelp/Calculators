@@ -244,6 +244,31 @@
   .calc-share-row { display: flex; gap: 8px; }
   .calc-share-row input { flex: 1 1 auto; text-align: start; font-size: 14px; font-weight: 500; }
   .calc-share .hint { margin: 6px 0 0; font-size: 13px; color: var(--muted); }
+  .calc-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+  .calc-save-form { margin-top: 12px; background: var(--surface-2); border: 1px solid var(--line); border-radius: 14px; padding: 14px; display: grid; gap: 8px; max-width: 560px; }
+  .calc-save-form label, .calc-replace legend { font-size: 14px; font-weight: 700; }
+  .calc-save-form input[type="text"] { direction: rtl; text-align: start; }
+  .calc-replace { border: none; padding: 0; margin: 4px 0; display: grid; gap: 6px; }
+  .calc-replace label { display: flex; gap: 10px; align-items: center; font-weight: 600; min-height: 40px; cursor: pointer; }
+  .calc-replace input { width: 20px; height: 20px; accent-color: var(--accent); }
+  .calc-saved { margin-top: 24px; border-top: 1px solid var(--line); padding-top: 18px; }
+  .calc-saved-head h3 { margin: 0; font-size: 18px; font-weight: 800; }
+  .calc-saved-count { font-size: 14px; color: var(--muted); font-weight: 600; }
+  .calc-saved-where { font-size: 13.5px; color: var(--muted); margin: 4px 0 12px; }
+  .calc-move { margin: 0 0 12px; }
+  .calc-move p { margin: 0 0 10px; }
+  .calc-saved-list { list-style: none; margin: 0 0 12px; padding: 0; display: grid; gap: 8px; }
+  .calc-saved-list li { display: flex; gap: 10px; align-items: center; justify-content: space-between; flex-wrap: wrap; border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; background: var(--surface); }
+  .calc-saved-list li.calc-current { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+  .calc-saved-list li.calc-saved-empty { display: block; color: var(--muted); border-style: dashed; background: transparent; }
+  .calc-saved-info { min-width: 0; flex: 1 1 220px; }
+  .calc-saved-info strong { display: block; font-size: 15px; overflow-wrap: anywhere; }
+  .calc-saved-info span { display: block; font-size: 13px; color: var(--ink-soft); }
+  .calc-saved-acts { display: flex; gap: 6px; }
+  .calc-saved-acts button { min-height: 40px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--line-strong); background: var(--surface); color: var(--ink); font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
+  .calc-saved-acts button:hover { border-color: var(--accent); color: var(--accent); }
+  .calc-saved-acts .calc-del:hover { border-color: var(--critical); color: var(--critical); }
+  .calc-saved-status { font-size: 13.5px; font-weight: 600; min-height: 1em; margin: 8px 0 0; }
   .calc-table-wrap { overflow-x: auto; }
   .calc-table { width: 100%; border-collapse: collapse; font-size: 14px; }
   .calc-table th, .calc-table td { padding: 8px 10px; border-bottom: 1px solid var(--line); text-align: start; vertical-align: top; }
@@ -709,15 +734,6 @@
   .acct-who { margin: 0; font-weight: 700; }
   .acct-h { display: flex; align-items: center; gap: 6px; font-size: 15px; margin-top: 2px; }
   .acct-h .ico { width: 18px; height: 18px; }
-  .acct-hist { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; max-height: 46vh; overflow-y: auto; }
-  .acct-hist li { display: flex; gap: 8px; align-items: flex-start; border: 1px solid var(--line); border-radius: 12px; padding: 10px; background: var(--surface-2); }
-  .acct-hist li.acct-empty { display: block; color: var(--muted); font-size: 13.5px; background: transparent; border-style: dashed; }
-  .acct-item { flex: 1; min-width: 0; }
-  .acct-item p { margin: 0; }
-  .acct-item-top { display: flex; justify-content: space-between; gap: 8px; font-size: 14px; }
-  .acct-date { color: var(--muted); font-size: 12px; white-space: nowrap; }
-  .acct-item-title { font-size: 13px; color: var(--ink-soft); margin-top: 2px !important; overflow-wrap: anywhere; }
-  .acct-item-res { font-size: 13px; font-weight: 700; margin-top: 2px !important; overflow-wrap: anywhere; }
   .acct-item-acts { display: flex; flex-direction: column; gap: 4px; }
   .acct-item-acts button { min-height: 36px; padding: 0 10px; }
   .acct-del { color: var(--critical) !important; }
@@ -728,7 +744,6 @@
   .acct-status { margin: 0; font-size: 13.5px; font-weight: 600; color: var(--ink); min-height: 1em; }
   @media (max-width: 720px) {
     .acct-panel { inset: 0; width: auto; max-height: none; border-radius: 0; border: none; }
-    .acct-hist { max-height: none; }
   }
 
 </style>
@@ -787,7 +802,7 @@
           </div>
         </div>
       </div>
-      <button class="feedback-btn" id="acctBtn" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="acctPanel" aria-label="החשבון שלי והיסטוריית חישובים">
+      <button class="feedback-btn" id="acctBtn" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="acctPanel" aria-label="החשבון שלי">
         <svg class="ico"><use href="#i-user"/></svg><span class="btn-label" id="acctLabel">כניסה</span>
       </button>
       <button class="feedback-btn chat-btn" id="chatBtn" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="chatPanel" aria-label="צ׳אט עם צוות האתר">
@@ -1277,13 +1292,44 @@
         <div id="calcResult" aria-live="polite"><p class="calc-empty">ממלאים סכום, תשואה ותקופה, והתשובה מופיעה כאן.</p></div>
         <div class="chart-wrap calc-chart" id="calcChart" hidden></div>
         <div class="calc-actions" id="calcActions" hidden>
+          <button type="button" class="btn-primary" id="calcSave" aria-controls="calcSaveForm">שמירת התרחיש</button>
           <button type="button" class="calc-act" id="calcShare"><svg class="ico" aria-hidden="true"><use href="#i-share"/></svg>שיתוף קישור</button>
         </div>
+        <form class="calc-save-form" id="calcSaveForm" hidden>
+          <label for="calcSaveName">שם לתרחיש</label>
+          <input type="text" id="calcSaveName" maxlength="60" dir="auto" autocomplete="off">
+          <fieldset class="calc-replace" id="calcReplace" hidden>
+            <legend>יש כבר 10 תרחישים שמורים. במקום איזה תרחיש לשמור?</legend>
+            <div id="calcReplaceList"></div>
+          </fieldset>
+          <div class="calc-row">
+            <button type="submit" class="btn-primary" id="calcSaveGo">שמירה</button>
+            <button type="button" class="calc-act" id="calcSaveNew" hidden>שמירה כתרחיש חדש</button>
+            <button type="button" class="calc-act" id="calcSaveCancel">ביטול</button>
+          </div>
+        </form>
         <div class="calc-share" id="calcShareBox" hidden>
           <label for="calcShareLink">כל מי שיפתח את הקישור יראה את אותו חישוב</label>
           <div class="calc-share-row"><input type="text" id="calcShareLink" readonly dir="ltr"><button type="button" class="btn-primary" id="calcShareCopy">העתקה</button></div>
           <p class="hint" id="calcShareStatus" role="status"></p>
         </div>
+        <section class="calc-saved" aria-labelledby="calcSavedTitle">
+          <div class="calc-saved-head">
+            <h3 id="calcSavedTitle">התרחישים השמורים <span class="calc-saved-count" id="calcSavedCount"></span></h3>
+          </div>
+          <p class="calc-saved-where" id="calcSavedWhere"></p>
+          <div class="info-box calc-move" id="calcMove" hidden>
+            <p id="calcMoveText"></p>
+            <div class="calc-row"><button type="button" class="btn-primary" id="calcMoveYes">העברה לחשבון</button><button type="button" class="calc-act" id="calcMoveNo">לא עכשיו</button></div>
+          </div>
+          <ul class="calc-saved-list" id="calcSavedList"></ul>
+          <div class="calc-row calc-backup">
+            <button type="button" class="calc-act" id="calcExport">הורדת קובץ גיבוי</button>
+            <button type="button" class="calc-act" id="calcImportBtn">טעינת קובץ גיבוי</button>
+            <input type="file" id="calcImport" accept=".json,application/json" hidden>
+          </div>
+          <p class="calc-saved-status" id="calcSavedStatus" role="status" aria-live="polite"></p>
+        </section>
         <div class="more-group">
           <details class="more" id="calcDetails">
             <summary>פירוט מלא, שנה אחרי שנה</summary>
@@ -1330,8 +1376,8 @@
       <summary>מדיניות פרטיות</summary>
       <div class="more-body">
         <p><strong>בקצרה:</strong> אין באתר עוגיות, פרסומות, כלי מעקב או כלי סטטיסטיקה. כל החישובים נעשים אצלכם במכשיר.</p>
-        <p><strong>מה נשמר אצלכם במכשיר:</strong> מצב יום או לילה, הגדרות הנגישות, מספר אקראי שמאפשר לכם לראות את השיחה שלכם בצ׳אט, והחישובים האחרונים שעשיתם (עד 50). אם נכנסתם לחשבון, נשמר גם מפתח כניסה. אפשר למחוק את כל אלה דרך הגדרות הדפדפן.</p>
-        <p><strong>חשבון (לא חובה):</strong> אם פותחים חשבון, נשמרים המייל, הסיסמה בצורה מוצפנת שאי אפשר לשחזר ממנה את הסיסמה, והחישובים שעשיתם: איזה מחשבון, מה בחרתם והתוצאה. כך הם זמינים בכל מכשיר שתיכנסו ממנו, יחד עם השיחה בצ׳אט. הם נשמרים כל עוד החשבון קיים, ואפשר למחוק חישוב, את כל ההיסטוריה או את החשבון כולו בכל רגע בחלון "החשבון שלי". כניסה פגה אחרי 180 יום.</p>
+        <p><strong>מה נשמר אצלכם במכשיר:</strong> מצב יום או לילה, הגדרות הנגישות, מספר אקראי שמאפשר לכם לראות את השיחה שלכם בצ׳אט, התרחישים ששמרתם במחשבון ההשקעה (עד 10) והחישוב האחרון שהזנתם בו. אם נכנסתם לחשבון, נשמר גם מפתח כניסה. אפשר למחוק את כל אלה דרך הגדרות הדפדפן.</p>
+        <p><strong>חשבון (לא חובה):</strong> אם פותחים חשבון, נשמרים המייל, הסיסמה בצורה מוצפנת שאי אפשר לשחזר ממנה את הסיסמה, והתרחישים ששמרתם במחשבון ההשקעה (עד 10): השם שנתתם ונתוני הבסיס, כמו סכומים, תשואה ותקופה. התוצאה לא נשמרת, היא מחושבת מחדש בכל פתיחה. כך הם זמינים בכל מכשיר שתיכנסו ממנו, יחד עם השיחה בצ׳אט. הם נשמרים כל עוד החשבון קיים, ואפשר למחוק תרחיש במחשבון, או את החשבון כולו בחלון "החשבון שלי", בכל רגע. כניסה פגה אחרי 180 יום.</p>
         <p><strong>כניסה עם גוגל:</strong> אם תבחרו בה, גוגל מעבירה לאתר את כתובת המייל שלכם ומזהה קבוע, ולא את הסיסמה שלכם בגוגל. הכפתור של גוגל נטען רק כשפותחים את חלון הכניסה.</p>
         <p><strong>מה נשמר כשכותבים בצ׳אט:</strong> תוכן ההודעה, צילומי מסך שצירפתם, המקום שסימנתם באתר, ופרטים טכניים שעוזרים לתקן תקלות: גודל המסך, מצב התצוגה, הכתובת בדף וסוג הדפדפן. כתובת ה-IP לא נשמרת. כדי למנוע הצפה נשמר קוד מוצפן שלה לשעה, והוא נמחק תוך יומיים.</p>
         <p><strong>צילום מסך:</strong> כשמסמנים מקום עם תקלה, הדף מצלם את מה שמוצג על המסך, בלי חלון הצ׳אט. התמונה נשלחת רק כשלוחצים "שליחה", ואפשר להסיר אותה לפני כן.</p>
@@ -1396,7 +1442,7 @@
   </div>
   <div class="acct-body">
     <section id="acctOut">
-      <p class="acct-lead">עם חשבון, כל החישובים שלכם נשמרים ומסתנכרנים בין הטלפון למחשב, וגם השיחה בצ׳אט.</p>
+      <p class="acct-lead">עם חשבון, התרחישים ששמרתם במחשבון ההשקעה מופיעים בכל מכשיר שתיכנסו ממנו, וגם השיחה בצ׳אט.</p>
       <div class="acct-switch" role="tablist" aria-label="כניסה או הרשמה">
         <button type="button" role="tab" id="acctModeIn" aria-selected="true">כניסה</button>
         <button type="button" role="tab" id="acctModeUp" aria-selected="false">הרשמה</button>
@@ -1426,10 +1472,9 @@
     </section>
     <section id="acctIn" hidden>
       <p class="acct-who"><span id="acctEmailShow" dir="ltr"></span></p>
-      <h3 class="acct-h"><svg class="ico" aria-hidden="true"><use href="#i-history"/></svg>היסטוריית החישובים</h3>
-      <ul class="acct-hist" id="acctHist" aria-live="polite"></ul>
+      <p class="acct-small">התרחישים ששמרתם במחשבון ההשקעה נשמרים בחשבון, עד 10.</p>
       <div class="acct-actions">
-        <button type="button" id="acctClearHist">מחיקת כל ההיסטוריה</button>
+        <button type="button" id="acctOpenCalc">לתרחישים השמורים</button>
         <button type="button" id="acctLogout">יציאה</button>
       </div>
       <details class="acct-more">
@@ -1443,11 +1488,6 @@
         </form>
         <button type="button" class="acct-danger" id="acctDelete">מחיקת החשבון וכל המידע</button>
       </details>
-    </section>
-    <section id="acctLocal" hidden>
-      <h3 class="acct-h"><svg class="ico" aria-hidden="true"><use href="#i-history"/></svg>החישובים האחרונים במכשיר הזה</h3>
-      <ul class="acct-hist" id="acctLocalHist"></ul>
-      <p class="acct-small">הם יעברו לחשבון כשתיכנסו.</p>
     </section>
     <p class="acct-status" id="acctStatus" role="status" aria-live="polite"></p>
   </div>
@@ -3550,7 +3590,7 @@ recalc();
   var API = BASE + '/api/account/';
   var btn = $('acctBtn'), panel = $('acctPanel');
   if (!btn || !panel) return;
-  var S_KEY = 'compass-session', U_KEY = 'compass-user', H_KEY = 'compass-history';
+  var S_KEY = 'compass-session', U_KEY = 'compass-user';
   function store(k, v){ try { if (v === undefined) return localStorage.getItem(k); if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { return null; } }
   function session(){ return store(S_KEY); }
   function say(t){ $('acctStatus').textContent = t || ''; }
@@ -3570,161 +3610,30 @@ recalc();
     expired: 'עבר יותר מדי זמן. אפשר ללחוץ שוב על הכפתור של גוגל.', google: 'הכניסה עם גוגל לא הצליחה. אפשר לנסות שוב.'
   };
   function errText(e){ return (e && ERR[e.error]) || 'משהו לא הצליח. בדקו את החיבור ונסו שוב.'; }
-
-  /* ---------- calculation snapshots ---------- */
-  function tabName(tab){ var n = document.querySelector('#tabbtn-' + tab + ' .t-name'); return n ? n.textContent.trim() : tab; }
-  function visible(e){ return !!(e.offsetParent || e.getClientRects().length); }
-  function labelFor(inp){
-    var l = inp.id && document.querySelector('label[for="' + inp.id + '"]');
-    var t = (l && l.textContent) || inp.getAttribute('aria-label') || '';
-    return t.replace(/\s+/g, ' ').trim();
-  }
-  function snapshot(tab){
-    var sec = $('tab-' + tab); if (!sec) return null;
-    var st = { i: {}, r: {}, p: [] }, parts = [], any = false;
-    Array.prototype.forEach.call(sec.querySelectorAll('.radiogroup[id]'), function(g){
-      var b = g.querySelector('button[aria-pressed="true"]'); if (!b) return;
-      st.r[g.id] = b.getAttribute('data-val'); any = true;
-      if (visible(g)) parts.push(b.textContent.replace(/\s+/g, ' ').trim());
-    });
-    Array.prototype.forEach.call(sec.querySelectorAll('button[id][aria-pressed]'), function(b){
-      if (b.closest('.radiogroup') || b.closest('#chatPanel')) return;
-      if (b.getAttribute('aria-pressed') === 'true') { st.p.push(b.id); any = true; if (visible(b)) parts.push(b.textContent.replace(/\s+/g, ' ').trim()); }
-    });
-    Array.prototype.forEach.call(sec.querySelectorAll('input[id], select[id]'), function(inp){
-      if (inp.type === 'file' || inp.type === 'search') return;
-      st.i[inp.id] = inp.value; any = true;
-      if (!visible(inp)) return;
-      var v = inp.tagName === 'SELECT' ? (inp.options[inp.selectedIndex] || {}).text : inp.value;
-      var lab = labelFor(inp);
-      parts.push(lab && inp.type !== 'range' ? lab + ': ' + v : v);
-    });
-    if (!any) return null;
-    var res = sec.querySelector('#' + tab + 'Results > *, #big > *, .stat-grid > *, .calc-cards > *');
-    var result = res ? (res.innerText || res.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 160) : '';
-    return { tab: tab, state: st, title: parts.join(' · ').slice(0, 190), result: result };
-  }
-  function sameState(a, b){ return a && b && a.tab === b.tab && JSON.stringify(a.state) === JSON.stringify(b.state); }
-
-  var local = []; try { local = JSON.parse(store(H_KEY) || '[]') || []; } catch (e) { local = []; }
-  var remote = null;          /* the account's list, newest first, once loaded */
-  var last = null;            /* the newest entry this page saved: {tab, state, at, id} */
-  function saveLocal(){ store(H_KEY, JSON.stringify(local.slice(0, 50))); }
-
-  function record(tab){
-    var snap = snapshot(tab); if (!snap) return;
-    var list = session() ? (remote || []) : local;
-    if (list[0] && sameState(list[0], snap)) return;
-    var replace = last && last.tab === tab && (Date.now() - last.at) < 120000 && list[0] && list[0].tab === tab ? list[0] : null;
-    var item = { tab: tab, state: snap.state, title: snap.title, result: snap.result, created_at: new Date().toISOString() };
-    if (replace) { item.id = replace.id; list[0] = item; } else list.unshift(item);
-    last = { tab: tab, at: Date.now() };
-    if (session()) {
-      var data = { tab: tab, state: item.state, title: item.title, result: item.result };
-      if (replace && replace.id) data.replace_id = replace.id;
-      call('history/add', data).then(function(j){ item.id = j.ids && j.ids[0]; }, function(){});
-    } else { saveLocal(); }
-    if (!panel.hidden) renderLists();
-  }
-  var timer = null, pendingTab = null;
-  function schedule(tab, ms){
-    if (!tab || tab === 'raw') return;
-    if (pendingTab && pendingTab !== tab) record(pendingTab);
-    pendingTab = tab; clearTimeout(timer);
-    timer = setTimeout(function(){ var t = pendingTab; pendingTab = null; record(t); }, ms);
-  }
-  function tabOf(e){ var s = e.target.closest && e.target.closest('.tabpanel'); return s ? s.id.replace(/^tab-/, '') : null; }
-  document.addEventListener('click', function(e){
-    if (!e.isTrusted) return;
-    var t = tabOf(e); if (!t) return;
-    if (e.target.closest('.btn-primary')) schedule(t, 800);
-    else if (e.target.closest('.radiogroup button, button[aria-pressed]')) schedule(t, 2500);
-  }, true);
-  ['input', 'change'].forEach(function(ev){
-    document.addEventListener(ev, function(e){
-      if (!e.isTrusted || !e.target.matches || !e.target.matches('.tabpanel input, .tabpanel select')) return;
-      schedule(tabOf(e), 2500);
-    }, true);
-  });
-  window.addEventListener('pagehide', function(){ if (pendingTab) { clearTimeout(timer); record(pendingTab); pendingTab = null; } });
-
-  /* open a saved calculation again */
-  function restore(item){
-    closeP(false);
-    var tb = $('tabbtn-' + item.tab); if (tb && tb.getAttribute('aria-selected') !== 'true') tb.click();
-    var sec = $('tab-' + item.tab); if (!sec) return;
-    var st = item.state || {};
-    Object.keys(st.r || {}).forEach(function(id){
-      var b = document.querySelector('#' + CSS.escape(id) + ' button[data-val="' + String(st.r[id]).replace(/"/g, '') + '"]');
-      if (b && b.getAttribute('aria-pressed') !== 'true') b.click();
-    });
-    (st.p || []).forEach(function(id){ var b = $(id); if (b && b.getAttribute('aria-pressed') !== 'true') b.click(); });
-    Object.keys(st.i || {}).forEach(function(id){
-      var inp = $(id); if (!inp || !sec.contains(inp)) return;
-      inp.value = st.i[id];
-      inp.dispatchEvent(new Event('input', { bubbles: true }));
-      inp.dispatchEvent(new Event('change', { bubbles: true }));
-    });
-    var go = sec.querySelector('.btn-primary'); if (go) go.click();
-    last = null;
-    setTimeout(function(){ sec.scrollIntoView({ block: 'start' }); var h = sec.querySelector('h2'); if (h) { h.setAttribute('tabindex', '-1'); h.focus({ preventScroll: true }); } }, 60);
-  }
+  store('compass-history', null);   /* the old automatic history is gone; clear what this device kept */
 
   /* ---------- panel ---------- */
-  function renderList(ul, items, removable){
-    ul.innerHTML = '';
-    if (!items.length) { ul.appendChild(el('li', 'acct-empty', 'עוד אין חישובים. כל חישוב שתעשו יופיע כאן.')); return; }
-    items.slice(0, 200).forEach(function(it){
-      var li = el('li'), main = el('div', 'acct-item');
-      var top = el('p', 'acct-item-top'); top.appendChild(el('strong', null, tabName(it.tab))); top.appendChild(el('span', 'acct-date', fmt(it.created_at)));
-      main.appendChild(top);
-      if (it.title) main.appendChild(el('p', 'acct-item-title', it.title));
-      if (it.result) main.appendChild(el('p', 'acct-item-res', it.result));
-      li.appendChild(main);
-      var acts = el('div', 'acct-item-acts');
-      var o = el('button', null, 'פתיחה'); o.type = 'button'; o.setAttribute('aria-label', 'פתיחת החישוב: ' + tabName(it.tab) + ', ' + (it.title || '')); o.onclick = function(){ restore(it); };
-      acts.appendChild(o);
-      if (removable) {
-        var d = el('button', 'acct-del', '✕'); d.type = 'button'; d.setAttribute('aria-label', 'מחיקת החישוב: ' + tabName(it.tab) + ', ' + (it.title || ''));
-        d.onclick = function(){
-          if (session()) { if (!it.id) return; call('history/delete', { id: it.id }).then(function(){ remote = remote.filter(function(x){ return x !== it; }); renderLists(); }, function(e){ say(errText(e)); }); }
-          else { local = local.filter(function(x){ return x !== it; }); saveLocal(); renderLists(); }
-        };
-        acts.appendChild(d);
-      }
-      li.appendChild(acts); ul.appendChild(li);
-    });
-  }
   function renderLists(){
     var inside = !!session();
     $('acctOut').hidden = inside; $('acctIn').hidden = !inside;
-    $('acctLocal').hidden = inside || !local.length;
-    if (inside) renderList($('acctHist'), remote || [], true);
-    else renderList($('acctLocalHist'), local, true);
   }
   function paintBtn(){
     var u = store(U_KEY);
     $('acctLabel').textContent = session() ? 'החשבון שלי' : 'כניסה';
     if (u) $('acctEmailShow').textContent = u;
   }
-  function loadRemote(){
-    return call('history').then(function(j){ remote = j.items || []; renderLists(); }, function(e){ if (session()) say(errText(e)); });
-  }
   function signedIn(j, msg){
     store(S_KEY, j.token); store(U_KEY, j.user.email);
     $('acctPwOldLabel').hidden = $('acctPwOld').hidden = !j.user.password;
     paintBtn();
-    var up = local.slice();
-    var p = up.length ? call('history/add', { items: up }).then(function(){ local = []; saveLocal(); }, function(){}) : Promise.resolve();
-    p.then(loadRemote);
     $('acctPass').value = ''; $('acctLinkPass').value = ''; $('acctLinkForm').hidden = true;
-    say(msg || 'נכנסתם לחשבון. החישובים שלכם נשמרים בו מעכשיו.');
+    say(msg || 'נכנסתם לחשבון. תרחישים שתשמרו במחשבון יישמרו בו.');
     window.dispatchEvent(new Event('compass-account'));
     renderLists();
     var h = $('acctTitle'); h.setAttribute('tabindex', '-1'); h.focus();
   }
   function signedOut(){
-    store(S_KEY, null); store(U_KEY, null); remote = null; paintBtn(); renderLists();
+    store(S_KEY, null); store(U_KEY, null); paintBtn(); renderLists();
     window.dispatchEvent(new Event('compass-account'));
   }
 
@@ -3752,13 +3661,14 @@ recalc();
     if (mode === 'up' && pass.length < 8) { say(ERR.password); $('acctPass').focus(); return; }
     $('acctSubmit').disabled = true; say('רגע…');
     call(mode === 'in' ? 'login' : 'register', { email: email, password: pass, key: chatKey() })
-      .then(function(j){ signedIn(j, mode === 'up' ? 'החשבון נפתח. כל חישוב שתעשו יישמר בו.' : null); }, function(err){ say(errText(err)); })
+      .then(function(j){ signedIn(j, mode === 'up' ? 'החשבון נפתח. תרחישים שתשמרו במחשבון יישמרו בו.' : null); }, function(err){ say(errText(err)); })
       .then(function(){ $('acctSubmit').disabled = false; });
   });
   $('acctLogout').onclick = function(){ call('logout').then(signedOut, signedOut); say('יצאתם מהחשבון.'); };
-  $('acctClearHist').onclick = function(){
-    if (!window.confirm('למחוק את כל היסטוריית החישובים בחשבון?')) return;
-    call('history/delete', { all: true }).then(function(){ remote = []; renderLists(); say('ההיסטוריה נמחקה.'); }, function(e){ say(errText(e)); });
+  $('acctOpenCalc').onclick = function(){
+    closeP(false);
+    if (window.compassSetMode) window.compassSetMode('calc', true);
+    var h = $('calcSavedTitle'); if (h) { h.setAttribute('tabindex', '-1'); h.scrollIntoView({ block: 'start' }); h.focus({ preventScroll: true }); }
   };
   $('acctPwForm').addEventListener('submit', function(e){
     e.preventDefault();
@@ -3768,7 +3678,7 @@ recalc();
   });
   $('acctDelete').onclick = function(){
     var needPass = !$('acctPwOld').hidden;
-    if (!window.confirm('למחוק את החשבון, את כל היסטוריית החישובים ואת השיחה בצ׳אט? אי אפשר לשחזר.')) return;
+    if (!window.confirm('למחוק את החשבון, את התרחישים השמורים בו ואת השיחה בצ׳אט? אי אפשר לשחזר.')) return;
     var pw = needPass ? window.prompt('כדי למחוק, הקלידו את הסיסמה:') : '';
     if (needPass && !pw) return;
     call('delete', { password: pw }).then(function(){ signedOut(); say('החשבון וכל המידע שבו נמחקו.'); }, function(err){ say(errText(err)); });
@@ -3810,7 +3720,7 @@ recalc();
     panel.hidden = false; btn.setAttribute('aria-expanded', 'true');
     if (window.matchMedia('(max-width: 720px)').matches) panel.setAttribute('aria-modal', 'true'); else panel.removeAttribute('aria-modal');
     say(''); renderLists();
-    if (session()) loadRemote(); else googleSetup();
+    if (!session()) googleSetup();
     setTimeout(function(){ var f = session() ? $('acctClose') : $('acctEmail'); if (f && window.matchMedia('(hover: hover)').matches) f.focus(); else $('acctClose').focus(); }, 40);
   }
   function closeP(back){ panel.hidden = true; btn.setAttribute('aria-expanded', 'false'); if (back) btn.focus(); }
@@ -3821,6 +3731,7 @@ recalc();
   ['chatBtn', 'a11yBtn'].forEach(function(id){ var b = $(id); if (b) b.addEventListener('click', function(){ if (!panel.hidden) closeP(false); }); });
   btn.addEventListener('click', function(){ var c = $('chatPanel'); if (c && !c.hidden && $('chatClose')) $('chatClose').click(); var a = $('a11yPanel'); if (a && !a.hidden) { a.hidden = true; $('a11yBtn').setAttribute('aria-expanded', 'false'); } }, true);
 
+  window.compassAccount = { session: session, call: call, open: function(){ if (panel.hidden) openP(); } };
   paintBtn();
   if (session()) call('me').then(function(j){ store(U_KEY, j.user.email); $('acctPwOldLabel').hidden = $('acctPwOld').hidden = !j.user.password; paintBtn(); }, function(){});
 })();
@@ -4362,13 +4273,192 @@ recalc();
     engine: ENGINE,
     get: function(){ stash(); return packed(); },
     set: function(obj, message){ if (!load(obj)) return false; fillForm(); setAdv(advancedUsed()); chartMonth = null; compute(); saveDraft(); note(message || ''); return true; },
-    planFrom: planFrom, finance: finance
+    planFrom: planFrom, clean: cleanDraft, finance: finance
   };
   function advancedUsed(){ return state.drafts.some(function(d){ return d.depositFee || d.balanceFee || d.inflation || d.taxType !== 'NONE'; }); }
 
   var shared = openShared();
   if (!shared) { try { load(JSON.parse(localStorage.getItem(DRAFT_KEY) || 'null')); } catch (e) {} }
   fillForm(); setAdv(advancedUsed()); compute();
+})();
+</script>
+<script id="calc-saved">
+/* Saved scenarios: up to 10, only the base inputs (never the results). On this
+   device for a guest, in the account once signed in. Results are recomputed on
+   open; if the engine changed since the save, a short note says so. */
+(function(){
+  var calc = window.compassCalc; if (!calc) return;
+  var MAX = 10, LS = 'compass-scenarios';
+  var $ = function(id){ return document.getElementById(id); };
+  var items = [], current = null, choosing = null, dismissedMove = false;
+  function acct(){ return window.compassAccount && window.compassAccount.session() ? window.compassAccount : null; }
+  function status(t){ $('calcSavedStatus').textContent = t || ''; }
+  function el(tag, cls, text){ var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+  function valid(it){ return it && typeof it === 'object' && typeof it.name === 'string' && it.name && it.inputs && Array.isArray(it.inputs.p) && it.inputs.p.length; }
+  function localList(){ try { var a = JSON.parse(localStorage.getItem(LS) || '[]'); return Array.isArray(a) ? a.filter(valid).slice(0, MAX) : []; } catch (e) { return []; } }
+  function saveLocal(a){ try { if (a.length) localStorage.setItem(LS, JSON.stringify(a)); else localStorage.removeItem(LS); } catch (e) { status('לא הצלחנו לשמור במכשיר הזה.'); } }
+  function freeSlot(list){ for (var i = 1; i <= MAX; i++) if (!list.some(function(x){ return x.slot === i; })) return i; return 0; }
+  function errText(){ return 'משהו לא הצליח. בדקו את החיבור ונסו שוב.'; }
+
+  /* a short line that says what the scenario is, built from its inputs */
+  function shekel(v){ return '₪' + Number(v).toLocaleString('he-IL', { maximumFractionDigits: 0 }); }
+  function brief(d){
+    try {
+      var p = calc.planFrom(calc.clean(d)), parts = [];
+      if (Number(p.initial)) parts.push(shekel(p.initial));
+      if (p.frequency !== 'NONE' && Number(p.deposit)) parts.push((parts.length ? '+ ' : '') + shekel(p.deposit) + (p.frequency === 'MONTHLY' ? ' בחודש' : ' בשנה'));
+      var y = Math.floor(p.months / 12), m = p.months % 12;
+      parts.push(p.annualRate + '%');
+      parts.push(y && m ? y + ' שנים ו-' + m + ' חודשים' : y ? (y === 1 ? 'שנה' : y + ' שנים') : m + ' חודשים');
+      return parts.join(' · ');
+    } catch (e) { return 'חסרים בו פרטים'; }
+  }
+  function summary(inputs){
+    var a = brief(inputs.p[0]);
+    if (inputs.n === 2 && inputs.p[1]) return 'השוואה: ' + a + '  מול  ' + brief(inputs.p[1]);
+    return a;
+  }
+  function suggestName(){
+    var g = calc.get();
+    return (g.n === 2 ? 'השוואה: ' : '') + brief(g.p[0]);
+  }
+
+  /* ---------- load + render ---------- */
+  function load(){
+    var a = acct();
+    if (!a) { items = localList(); render(); return; }
+    a.call('scenarios').then(function(j){ items = j.items || []; render(); }, function(){ items = []; render(); status('לא הצלחנו לטעון את התרחישים מהחשבון. בדקו את החיבור.'); });
+  }
+  function render(){
+    var a = acct(), ul = $('calcSavedList');
+    $('calcSavedCount').textContent = '(' + items.length + ' מתוך ' + MAX + ')';
+    $('calcSavedWhere').textContent = a ? 'שמורים בחשבון שלכם ומופיעים בכל מכשיר שתיכנסו ממנו.' : 'שמורים במכשיר הזה בלבד. עם חשבון הם יופיעו בכל מכשיר.';
+    ul.textContent = '';
+    if (!items.length) ul.appendChild(el('li', 'calc-saved-empty', 'עוד אין תרחישים שמורים. מחשבים, לוחצים על "שמירת התרחיש", וכאן אפשר לפתוח אותו שוב.'));
+    items.forEach(function(it){
+      var li = el('li', current && current.slot === it.slot ? 'calc-current' : null);
+      var info = el('div', 'calc-saved-info'); info.appendChild(el('strong', null, it.name)); info.appendChild(el('span', null, summary(it.inputs)));
+      li.appendChild(info);
+      var acts = el('div', 'calc-saved-acts');
+      var o = el('button', null, 'פתיחה'); o.type = 'button'; o.setAttribute('aria-label', 'פתיחת התרחיש ' + it.name); o.onclick = function(){ openItem(it); };
+      var d = el('button', 'calc-del', 'מחיקה'); d.type = 'button'; d.setAttribute('aria-label', 'מחיקת התרחיש ' + it.name); d.onclick = function(){ removeItem(it); };
+      acts.appendChild(o); acts.appendChild(d); li.appendChild(acts); ul.appendChild(li);
+    });
+    var local = a ? localList() : [];
+    $('calcMove').hidden = !(a && local.length && !dismissedMove);
+    if (!$('calcMove').hidden) $('calcMoveText').textContent = (local.length === 1 ? 'יש תרחיש אחד ששמרתם במכשיר הזה לפני הכניסה.' : 'יש ' + local.length + ' תרחישים ששמרתם במכשיר הזה לפני הכניסה.') + ' להעביר לחשבון?';
+    $('calcExport').disabled = !items.length;
+  }
+
+  function openItem(it){
+    var changed = it.engine !== calc.engine;
+    calc.set(it.inputs, changed ? 'פתחתם את "' + it.name + '". החישוב עודכן מאז שנשמר, ולכן המספרים עשויים להיות מעט שונים ממה שראיתם אז.' : 'פתחתם את "' + it.name + '".');
+    current = { slot: it.slot, name: it.name };
+    try { history.replaceState(null, '', '#calc'); } catch (e) {}
+    render(); closeForm();
+    var h = document.querySelector('#tab-calc h2'); if (h) { h.setAttribute('tabindex', '-1'); h.scrollIntoView({ block: 'start' }); h.focus({ preventScroll: true }); }
+  }
+  function removeItem(it){
+    if (!window.confirm('למחוק את התרחיש "' + it.name + '"?')) return;
+    var a = acct();
+    function done(){ if (current && current.slot === it.slot) current = null; render(); status('התרחיש "' + it.name + '" נמחק.'); }
+    if (a) a.call('scenarios/delete', { slot: it.slot }).then(function(j){ items = j.items || []; done(); }, function(){ status(errText()); });
+    else { items = items.filter(function(x){ return x !== it; }); saveLocal(items); done(); }
+  }
+
+  /* ---------- save form ---------- */
+  function openForm(){
+    var f = $('calcSaveForm'); f.hidden = false; choosing = null;
+    $('calcReplace').hidden = true; $('calcReplaceList').textContent = '';
+    $('calcSaveName').value = current ? current.name : suggestName();
+    $('calcSaveGo').textContent = current ? 'עדכון "' + current.name + '"' : 'שמירה';
+    $('calcSaveNew').hidden = !current;
+    $('calcSaveName').focus(); $('calcSaveName').select();
+  }
+  function closeForm(){ $('calcSaveForm').hidden = true; choosing = null; }
+  function askReplace(list){
+    choosing = list; var box = $('calcReplaceList'); box.textContent = '';
+    list.forEach(function(it, i){
+      var lab = el('label'), r = el('input'); r.type = 'radio'; r.name = 'calcReplaceSlot'; r.value = it.slot; if (!i) r.checked = true;
+      lab.appendChild(r); lab.appendChild(document.createTextNode(it.name)); box.appendChild(lab);
+    });
+    $('calcReplace').hidden = false; $('calcSaveGo').textContent = 'שמירה במקום התרחיש שבחרתם'; $('calcSaveNew').hidden = true;
+    var first = box.querySelector('input'); if (first) first.focus();
+  }
+  function save(asNew){
+    var name = $('calcSaveName').value.replace(/\s+/g, ' ').trim().slice(0, 60);
+    if (!name) { status('צריך לתת שם לתרחיש.'); $('calcSaveName').focus(); return; }
+    var slot = null;
+    if (choosing) { var r = document.querySelector('input[name="calcReplaceSlot"]:checked'); slot = r ? Number(r.value) : null; if (!slot) return; }
+    else if (current && !asNew) slot = current.slot;
+    var data = { name: name, inputs: calc.get(), engine: calc.engine };
+    var a = acct();
+    function done(s){ current = { slot: s, name: name }; closeForm(); render(); status('התרחיש "' + name + '" נשמר.'); $('calcSave').focus(); }
+    if (a) {
+      data.slot = slot;
+      a.call('scenarios/save', data).then(function(j){ items = j.items || []; done(j.slot); }, function(e){
+        if (e && e.error === 'full') { items = e.items || items; render(); askReplace(items); } else status(errText());
+      });
+      return;
+    }
+    if (!slot) slot = freeSlot(items);
+    if (!slot) { askReplace(items); return; }
+    data.slot = slot; data.updated_at = new Date().toISOString();
+    items = items.filter(function(x){ return x.slot !== slot; }).concat([data]).sort(function(x, y){ return x.slot - y.slot; });
+    saveLocal(items); done(slot);
+  }
+  $('calcSave').addEventListener('click', function(){ if ($('calcSaveForm').hidden) openForm(); else closeForm(); });
+  $('calcSaveForm').addEventListener('submit', function(e){ e.preventDefault(); save(false); });
+  $('calcSaveNew').addEventListener('click', function(){ save(true); });
+  $('calcSaveCancel').addEventListener('click', function(){ closeForm(); $('calcSave').focus(); });
+
+  /* ---------- move device scenarios into the account after sign-in ---------- */
+  $('calcMoveYes').addEventListener('click', function(){
+    var a = acct(), local = localList(); if (!a || !local.length) return;
+    a.call('scenarios/import', { items: local }).then(function(j){
+      items = j.items || [];
+      saveLocal(local.slice(j.saved));      /* what did not fit stays on the device */
+      dismissedMove = true; render();
+      status(j.skipped ? 'הועברו ' + j.saved + '. ' + j.skipped + ' לא נכנסו כי בחשבון כבר יש 10, והם נשארו במכשיר.' : 'התרחישים הועברו לחשבון.');
+    }, function(){ status(errText()); });
+  });
+  $('calcMoveNo').addEventListener('click', function(){ dismissedMove = true; render(); });
+  window.addEventListener('compass-account', function(){ current = null; dismissedMove = false; load(); });
+
+  /* ---------- backup file ---------- */
+  $('calcExport').addEventListener('click', function(){
+    var data = { app: 'calc.hopetohelp.net', kind: 'scenarios', engine: calc.engine, saved_at: new Date().toISOString(),
+      scenarios: items.map(function(it){ return { name: it.name, inputs: it.inputs, engine: it.engine }; }) };
+    var url = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }));
+    var a = el('a'); a.href = url; a.download = 'calc-scenarios.json'; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function(){ URL.revokeObjectURL(url); }, 1000);
+    status('קובץ הגיבוי ירד למכשיר.');
+  });
+  $('calcImportBtn').addEventListener('click', function(){ $('calcImport').click(); });
+  $('calcImport').addEventListener('change', function(){
+    var file = this.files && this.files[0]; this.value = '';
+    if (!file) return;
+    if (file.size > 200000) { status('הקובץ גדול מדי לקובץ גיבוי של תרחישים.'); return; }
+    var reader = new FileReader();
+    reader.onload = function(){
+      var list;
+      try { var j = JSON.parse(reader.result); list = (j && j.kind === 'scenarios' && Array.isArray(j.scenarios)) ? j.scenarios : null; } catch (e) { list = null; }
+      if (!list) { status('זה לא קובץ גיבוי של תרחישים מהאתר הזה.'); return; }
+      list = list.filter(valid).map(function(it){ return { name: String(it.name).slice(0, 60), inputs: it.inputs, engine: Number(it.engine) || 1 }; });
+      if (!list.length) { status('לא מצאנו תרחישים בקובץ.'); return; }
+      var a = acct();
+      if (a) a.call('scenarios/import', { items: list }).then(function(j){ items = j.items || []; render(); status('נטענו ' + j.saved + ' תרחישים' + (j.skipped ? ', ו-' + j.skipped + ' לא נכנסו כי אין מקום (עד 10).' : '.')); }, function(){ status(errText()); });
+      else {
+        var saved = 0;
+        list.forEach(function(it){ var s = freeSlot(items); if (!s) return; it.slot = s; it.updated_at = new Date().toISOString(); items.push(it); saved++; });
+        items.sort(function(x, y){ return x.slot - y.slot; }); saveLocal(items); render();
+        status('נטענו ' + saved + ' תרחישים' + (list.length > saved ? ', ו-' + (list.length - saved) + ' לא נכנסו כי אין מקום (עד 10).' : '.'));
+      }
+    };
+    reader.readAsText(file);
+  });
+
+  load();
 })();
 </script>
 </body>
