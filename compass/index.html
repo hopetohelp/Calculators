@@ -150,7 +150,7 @@
   .legal-notice a { color: var(--muted); }
 
   /* ---------- navigation: question cards (desktop) / bottom bar (phone) ---------- */
-  nav.tabs { display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px; margin: 6px 0 18px; }
+  nav.tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 6px 0 18px; }
   nav.tabs button {
     position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 8px; text-align: start;
     background: var(--surface); border: 1px solid var(--line); border-radius: var(--r);
@@ -205,9 +205,10 @@
   .calc-disclosure::after { content: ""; width: 7px; height: 7px; border-inline-end: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(45deg); margin-top: -4px; transition: transform .15s; }
   .calc-disclosure[aria-expanded="true"]::after { transform: rotate(-135deg); margin-top: 4px; }
   .calc-adv { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 16px; }
-  .calc-adv[hidden], .calc-form [hidden], #tab-calc [hidden] { display: none !important; }
+  .calc-adv[hidden], .calc-form [hidden], #tab-calc [hidden], #tab-hist [hidden] { display: none !important; }
   .calc-check label { display: flex; gap: 10px; align-items: flex-start; font-weight: 600; font-size: 14px; line-height: 1.4; cursor: pointer; }
   .calc-check input { width: 20px; height: 20px; flex: 0 0 auto; margin-top: 1px; accent-color: var(--accent); }
+  #histForm input[aria-invalid="true"],
   .calc-form input[aria-invalid="true"] { border-color: var(--critical); box-shadow: 0 0 0 3px color-mix(in srgb, var(--critical) 18%, transparent); }
   .calc-error { grid-column: 1 / -1; margin: 0; color: var(--critical); font-weight: 700; font-size: 14px; }
   .calc-money { max-width: 360px; margin: 0 0 12px; }
@@ -517,7 +518,7 @@
 
   /* ---------- tablet ---------- */
   @media (max-width: 980px) {
-    nav.tabs { grid-template-columns: repeat(3, 1fr); }
+    nav.tabs { grid-template-columns: repeat(4, 1fr); }
     nav.tabs button { min-height: 0; }
   }
 
@@ -1122,7 +1123,7 @@
       <form class="controls" id="histForm" novalidate>
         <div class="field half">
           <label for="histInitial">סכום התחלתי (₪)</label>
-          <input id="histInitial" name="initial" inputmode="decimal" autocomplete="off" placeholder="0">
+          <input type="text" id="histInitial" maxlength="24" name="initial" inputmode="decimal" autocomplete="off" placeholder="0">
         </div>
         <div class="field half">
           <label for="histFrequency">הפקדה חוזרת</label>
@@ -1130,20 +1131,20 @@
         </div>
         <div class="field half" id="histDepositField" hidden>
           <label for="histDeposit">סכום כל הפקדה (₪)</label>
-          <input id="histDeposit" name="deposit" inputmode="decimal" autocomplete="off" placeholder="0">
+          <input type="text" id="histDeposit" maxlength="24" name="deposit" inputmode="decimal" autocomplete="off" placeholder="0">
         </div>
         <div class="field half">
           <label for="histYears">לכמה שנים</label>
-          <input id="histYears" name="years" inputmode="numeric" autocomplete="off" placeholder="למשל 20">
+          <input type="text" id="histYears" maxlength="24" name="years" inputmode="numeric" autocomplete="off" placeholder="למשל 20">
         </div>
         <div class="field half">
           <label for="histRate">התשואה השנתית שאתם מצפים לה (%)</label>
-          <input id="histRate" name="annualRate" inputmode="decimal" autocomplete="off" placeholder="למשל 6">
+          <input type="text" id="histRate" maxlength="24" name="annualRate" inputmode="decimal" autocomplete="off" placeholder="למשל 6">
           <span class="hint">רק כדי להשוות. ההיסטוריה משתמשת בתשואה שהייתה באמת.</span>
         </div>
         <div class="field half">
           <label for="histBalanceFee">דמי ניהול מהצבירה בשנה (%)</label>
-          <input id="histBalanceFee" name="balanceFee" inputmode="decimal" autocomplete="off" placeholder="0">
+          <input type="text" id="histBalanceFee" maxlength="24" name="balanceFee" inputmode="decimal" autocomplete="off" placeholder="0">
         </div>
         <div class="field calc-check">
           <label><input type="checkbox" id="histBank"> להשוות גם לכסף שנשאר בבנק, בריבית בנק ישראל (מ-1993)</label>
