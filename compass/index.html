@@ -205,7 +205,7 @@
   .calc-disclosure::after { content: ""; width: 7px; height: 7px; border-inline-end: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(45deg); margin-top: -4px; transition: transform .15s; }
   .calc-disclosure[aria-expanded="true"]::after { transform: rotate(-135deg); margin-top: 4px; }
   .calc-adv { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 16px; }
-  .calc-adv[hidden], .calc-form [hidden] { display: none !important; }
+  .calc-adv[hidden], .calc-form [hidden], #tab-calc [hidden] { display: none !important; }
   .calc-check label { display: flex; gap: 10px; align-items: flex-start; font-weight: 600; font-size: 14px; line-height: 1.4; cursor: pointer; }
   .calc-check input { width: 20px; height: 20px; flex: 0 0 auto; margin-top: 1px; accent-color: var(--accent); }
   .calc-form input[aria-invalid="true"] { border-color: var(--critical); box-shadow: 0 0 0 3px color-mix(in srgb, var(--critical) 18%, transparent); }
